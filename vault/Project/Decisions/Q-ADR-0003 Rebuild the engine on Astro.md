@@ -47,3 +47,6 @@ Option 2, accepted by Daniel on 2026-12-17, in phases ([[Backlog A Astro Rebuild
   configuration; `site/build.sh` keeps its arguments, so a site's switch is one commit.
 - Upstream Quartz fixes no longer arrive by merge; this repository owns all of its code.
 - The landing pages of mathstruct.org can move into the same engine.
+- Version: the engine started (A3, 2026-12-17) on Astro 7.5, the current major then; Astro 5,
+  named when this was decided, was the version of mathstruct.org's `landing/`, which moves to the
+  engine with A12.

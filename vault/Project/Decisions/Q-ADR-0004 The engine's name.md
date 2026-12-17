@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-17, Claude, at Daniel's request).** Related: [[Q-ADR-0003 Rebuild the engine on Astro]].
+> **Status: accepted (2026-12-17, Daniel: "Name it icosahedrite"; proposed by Claude the same day).** Related: [[Q-ADR-0003 Rebuild the engine on Astro]].
 
 > Sources: Daniel, 2026-12-17 ("rename the project to some stone/mineral whose name has not been taken"); measured 2026-12-17: `https://registry.npmjs.org/<name>` (404 = free) and GitHub repository search `<name> in:name`.
 
@@ -30,8 +30,9 @@ What to: one of the free names above, or another.
 
 ## Decision
 
-Open: Daniel chooses the name. Proposed: option 2, rename when the first site builds with the new engine
-(the repository and `QUARTZ_*` variables change then anyway); GitHub redirects the old
+The engine is called **icosahedrite**. When: option 2. The new engine carries the name from its
+first commit (`engine/package.json`, A3); the repository, `MATHSTRUCT.md` and the `QUARTZ_*`
+variables are renamed when the first site builds with it (A11). GitHub redirects the old
 repository URL, so existing `site/build.sh` scripts keep working.
 
 ## Consequences

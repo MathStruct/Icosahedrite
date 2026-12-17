@@ -5,7 +5,9 @@
  *
  *   npx tsx tools/parity.ts weigh DIR [--name NAME] [--base /PATH/] [--external /PATH/]...
  *                                     [--browser N] [--out FILE.json]
- *   npx tsx tools/parity.ts compare OLD.json NEW.json        # two results of `weigh`
+ *   npx tsx tools/parity.ts compare OLD.json NEW.json        # two results of `weigh`; exit 2 if
+ *                                                            # a URL went missing, a link broke
+ *                                                            # or a page's content links changed
  *   npx tsx tools/parity.ts summary A.json B.json ...        # a markdown table, one row per site
  *
  * `--base` is the site's path on its domain (default `/`); `--external` names the paths of other
@@ -38,6 +40,8 @@ export interface Page {
   styles: string[]
   external: string[]
   links: string[]
+  /** the internal links inside the page's first `<article>` (its content), resolved, in order */
+  contentLinks: string[]
   inlineScriptBytes: number
 }
 
@@ -142,6 +146,7 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
     styles: [],
     external: [],
     links: [],
+    contentLinks: [],
     inlineScriptBytes: 0,
   }
   const local = (ref: string, into: string[]) => {
@@ -168,6 +173,17 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
     }
     if (e.tagName === "a" && typeof p.href === "string") page.links.push(p.href)
   })
+  let article: Element | undefined
+  walk(tree, (e) => {
+    if (e.tagName === "article") article ??= e
+  })
+  if (article) {
+    walk(article, (e) => {
+      if (e.tagName !== "a" || typeof e.properties.href !== "string") return
+      const r = resolveLink(page.url, e.properties.href, root)
+      if (r !== null) page.contentLinks.push(r)
+    })
+  }
   return page
 }
 
@@ -389,6 +405,19 @@ export interface Comparison {
   retitled: { url: string; old: string; new: string }[]
   newlyBroken: { from: string; href: string }[]
   fixed: { from: string; href: string }[]
+  /** pages in both builds whose content links to other targets (`lost` in the old build only) */
+  relinked: { url: string; lost: string[]; gained: string[] }[]
+}
+
+/** the elements of `a` not matched by one in `b`, counting repeats */
+function without(a: string[], b: string[]): string[] {
+  const left = new Map<string, number>()
+  for (const x of b) left.set(x, (left.get(x) ?? 0) + 1)
+  return a.filter((x) => {
+    const n = left.get(x) ?? 0
+    if (n > 0) left.set(x, n - 1)
+    return n === 0
+  })
 }
 
 /** what changed from `a` to `b`: URLs are compared as served (`x` and `x.html` are one URL) */
@@ -402,19 +431,28 @@ export function compare(a: SiteWeight, b: SiteWeight): Comparison {
   // a page that became another kind of file (e.g. a PDF) still answers
   const missingReally = missing.filter((u) => !exists(filesB, u.replace(/\/index$/, "/")))
   const retitled: Comparison["retitled"] = []
+  const relinked: Comparison["relinked"] = []
   for (const [u, p] of urlsA) {
     const q = urlsB.get(u)
-    if (q && q.title !== p.title) retitled.push({ url: u, old: p.title, new: q.title })
+    if (!q) continue
+    if (q.title !== p.title) retitled.push({ url: u, old: p.title, new: q.title })
+    const lost = without(p.contentLinks ?? [], q.contentLinks ?? [])
+    const gained = without(q.contentLinks ?? [], p.contentLinks ?? [])
+    if (lost.length || gained.length) relinked.push({ url: u, lost, gained })
   }
-  const id = (x: { from: string; href: string }) => `${x.from} -> ${x.href}`
-  const brokenA = new Set(a.broken.map(id))
-  const brokenB = new Set(b.broken.map(id))
+  // a broken link is identified by its page and target, not by how its href is written
+  // (relative in one build, root-relative in the other)
+  const id = (root: SiteRoot) => (x: { from: string; href: string }) =>
+    `${x.from} -> ${resolveLink(x.from, x.href, root) ?? x.href}`
+  const brokenA = new Set(a.broken.map(id(a.root)))
+  const brokenB = new Set(b.broken.map(id(b.root)))
   return {
     missing: missingReally,
     added,
     retitled,
-    newlyBroken: b.broken.filter((x) => !brokenA.has(id(x))),
-    fixed: a.broken.filter((x) => !brokenB.has(id(x))),
+    newlyBroken: b.broken.filter((x) => !brokenA.has(id(b.root)(x))),
+    fixed: a.broken.filter((x) => !brokenB.has(id(a.root)(x))),
+    relinked,
   }
 }
 
@@ -459,6 +497,12 @@ function report(c: Comparison): string {
     list(
       "links fixed",
       c.fixed.map((x) => `${x.from} -> ${x.href}`),
+    ) +
+    list(
+      "pages whose content links elsewhere",
+      c.relinked.map(
+        (r) => `${r.url}: lost [${r.lost.join(", ")}] gained [${r.gained.join(", ")}]`,
+      ),
     )
   )
 }
@@ -475,7 +519,7 @@ async function main(argv: string[]) {
     const c = compare(a, b)
     process.stdout.write(report(c))
     process.stdout.write("\n" + summaryTable([a, b]))
-    if (c.missing.length || c.newlyBroken.length) process.exitCode = 2
+    if (c.missing.length || c.newlyBroken.length || c.relinked.length) process.exitCode = 2
     return
   }
   if (cmd !== "weigh")

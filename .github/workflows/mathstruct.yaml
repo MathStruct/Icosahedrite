@@ -16,6 +16,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            engine/package-lock.json
       - run: npm ci
       - name: Types and formatting
         run: npm run check
@@ -23,3 +26,12 @@ jobs:
         run: npm test
       - name: Build Quartz's docs with the preset
         run: npx quartz build -d docs
+      - name: The new engine (engine/)
+        working-directory: engine
+        env:
+          ASTRO_TELEMETRY_DISABLED: 1
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build

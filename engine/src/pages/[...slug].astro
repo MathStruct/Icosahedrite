@@ -1,0 +1,16 @@
+---
+import { getCollection } from "astro:content"
+import Note from "../layouts/Note.astro"
+import { routeOf } from "../lib/route"
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes")
+  return notes.map((note) => ({ params: { slug: routeOf(note.id) }, props: { note } }))
+}
+
+const { note } = Astro.props
+---
+
+<Note title={note.data.title} slug={note.id}>
+  <Fragment set:html={note.rendered?.html} />
+</Note>

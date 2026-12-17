@@ -89,3 +89,9 @@ Quartz is MIT-licensed ([LICENSE.txt](LICENSE.txt)), and so are the additions he
 work stands (`vault/Project/Status.md`), decisions, problems, specifications and the feature
 backlog. `AGENTS.md` gives the working conventions; `vault/Start Here.md` the conventions of the
 notes.
+
+## The new engine
+
+`engine/` holds icosahedrite, this engine rebuilt on Astro (`vault/Project/Decisions/`, Q-ADR-0003
+and Q-ADR-0004). No site builds with it yet; until they switch one by one, everything above stays
+as it is.

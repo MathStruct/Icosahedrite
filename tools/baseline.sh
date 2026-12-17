@@ -12,6 +12,8 @@
 #             docs/site/build.sh (the sites that stage their notes into ENGINE_DIR/content)
 #
 # Environment: BROWSER_PAGES (default 5) pages per site loaded in Chromium; 0 for none.
+# ICOSAHEDRITE=1 builds with the new engine in ENGINE_DIR/engine instead of Quartz (through
+# tools/icosahedrite-site.sh, which stands in for mathstruct/site.sh).
 # Then: npx tsx tools/survey.ts table OUT_DIR/*.survey.json
 #       npx tsx tools/parity.ts summary OUT_DIR/*.weight.json
 set -euo pipefail
@@ -23,6 +25,14 @@ OUT="$(cd "$2" && pwd)"
 shift 2
 BROWSER_PAGES="${BROWSER_PAGES:-5}"
 TSX="$TOOLS/../node_modules/.bin/tsx"
+if [[ "${ICOSAHEDRITE:-0}" == 1 ]]; then
+  [[ -x "$ENGINE/engine/node_modules/.bin/astro" ]] || { echo "run npm ci in $ENGINE/engine first"; exit 1; }
+  shim="$(mktemp -d)"
+  trap 'rm -rf "$shim"' EXIT
+  mkdir -p "$shim/mathstruct"
+  ln -s "$ENGINE/tools/icosahedrite-site.sh" "$shim/mathstruct/site.sh"
+  ENGINE="$shim" # the staged sites copy their notes into $ENGINE/content
+fi
 
 # a site's config file, and its path on the domain from its baseUrl ("mathstruct.org/Sophia" -> /Sophia/)
 config_of() { if [[ -x "$1/site/build.sh" ]]; then echo "$1/site/quartz.config.ts"; else echo "$1/docs/site/quartz.config.ts"; fi; }

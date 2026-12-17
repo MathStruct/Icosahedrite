@@ -117,8 +117,10 @@ The budget (proposed; the baseline is [[QP-001 Every page downloads every featur
 ## Checked by
 
 `tools/parity.ts` (A2): §4 (URLs missing or added between two builds, broken links from every URL
-a page is served at) and §6 (bytes per page, static and in the browser); `tools/survey.ts` (A1):
-§3; `tools/baseline.sh` runs both over the sites. The budget is not yet enforced in CI (A10).
+a page is served at, the pages each page's content links to) and §6 (bytes per page, static and
+in the browser); `tools/survey.ts` (A1): §3; `tools/baseline.sh` runs both over the sites, with
+Quartz or (`ICOSAHEDRITE=1`) the new engine. `tools/slugs.test.ts`: §4.1, §4.2 and link
+resolution, the new engine against Quartz's functions. The budget is not yet enforced in CI (A10).
 
 ## Open
 

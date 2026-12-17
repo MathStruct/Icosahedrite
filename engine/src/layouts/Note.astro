@@ -1,0 +1,28 @@
+---
+import { loadSite } from "../lib/site"
+
+interface Props {
+  title: string
+  slug: string
+}
+
+const { title, slug } = Astro.props
+const site = loadSite()
+---
+
+<!doctype html>
+<html lang={site.locale.split("-")[0]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title + site.pageTitleSuffix}</title>
+  </head>
+  <body data-slug={slug}>
+    <main>
+      <article>
+        <h1>{title}</h1>
+        <slot />
+      </article>
+    </main>
+  </body>
+</html>

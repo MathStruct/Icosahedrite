@@ -14,4 +14,4 @@ their status line.
 | [[Q-ADR-0001 One shared engine for every site]] | Every MathStruct site builds with this repository; a site keeps only its configuration | accepted (retrospective) |
 | [[Q-ADR-0002 Static, small and not bound to Obsidian]] | The output stays static, every page stays small, every feature is for all sites; Obsidian parity is not a goal | accepted 2026-12-17 |
 | [[Q-ADR-0003 Rebuild the engine on Astro]] | Rebuild the engine on Astro, reusing the unified plugins, in phases checked against the Quartz builds | accepted 2026-12-17 |
-| [[Q-ADR-0004 The engine's name]] | A new name for the rebuilt engine | proposed 2026-12-17 |
+| [[Q-ADR-0004 The engine's name]] | The rebuilt engine is called icosahedrite; the repository is renamed when the first site switches | accepted 2026-12-17 |

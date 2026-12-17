@@ -4,6 +4,8 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { candidates, compare, readPage, resolveLink, urlOf, weighStatic } from "./parity"
+import type { SiteWeight } from "./parity"
+import { siteJson, stringOption } from "./site-json"
 import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
 describe("parity: URLs and links", () => {
@@ -102,7 +104,42 @@ describe("parity: URLs and links", () => {
       { from: "b/", href: "../gone" },
       { from: "b", href: "../gone" },
     ])
+    assert.deepStrictEqual(c.relinked, [])
     fs.rmSync(tmp, { recursive: true })
+  })
+
+  test("content links are compared by target, however they are written", () => {
+    const root = { base: "/S/", external: [] }
+    const article = (links: string[]) =>
+      `<nav><a href="./nav">n</a></nav><article>${links.map((l) => `<a href="${l}">x</a>`).join("")}</article>`
+    const page = (file: string, links: string[]) => readPage(file, article(links), root)
+    // relative (Quartz) and root-relative (the new engine) links to the same targets
+    const old = readPage(
+      "a/b.html",
+      article(["../c", "./d#h", "../e/", "https://x.org", "../c"]),
+      root,
+    )
+    assert.deepStrictEqual(old.contentLinks, ["c", "a/d", "e/", "c"])
+    const same = page("a/b.html", ["/S/c", "/S/a/d", "/S/e/", "/S/c"])
+    const other = page("a/b.html", ["/S/c", "/S/a/d", "/S/f"])
+    const site = (pages: ReturnType<typeof readPage>[]): SiteWeight => ({
+      name: "",
+      dir: "",
+      root,
+      pages,
+      assets: {},
+      files: [],
+      broken: [],
+    })
+    assert.deepStrictEqual(compare(site([old]), site([same])).relinked, [])
+    // the same broken target, written two ways, is neither newly broken nor fixed
+    const brokenOld = { ...site([old]), broken: [{ from: "a/b", href: "../gone" }] }
+    const brokenNew = { ...site([same]), broken: [{ from: "a/b", href: "/S/gone" }] }
+    assert.deepStrictEqual(compare(brokenOld, brokenNew).newlyBroken, [])
+    assert.deepStrictEqual(compare(brokenOld, brokenNew).fixed, [])
+    assert.deepStrictEqual(compare(site([old]), site([other])).relinked, [
+      { url: "a/b", lost: ["e/", "c"], gained: ["f"] },
+    ])
   })
 })
 
@@ -222,5 +259,25 @@ describe("survey", () => {
       ".tikz-cache",
     ])
     assert.throws(() => ignorePatternsOf("ignorePatterns: [...shared, 'x']"))
+  })
+})
+
+describe("site-json", () => {
+  test("options are read from a Quartz configuration, defaults after ?? included", () => {
+    const config = `const baseUrl = 1
+    configuration: {
+      pageTitle: "Sophia",
+      baseUrl: process.env.VAULT_BASEURL ?? "mathstruct.org/Sophia",
+      ignorePatterns: ["target", "**/*.rs"], // comment
+    }`
+    assert.deepStrictEqual(siteJson(config, "/v"), {
+      vault: "/v",
+      baseUrl: "mathstruct.org/Sophia",
+      pageTitle: "Sophia",
+      pageTitleSuffix: "",
+      // with the patterns every site ignores, which the engine adds again (harmless)
+      ignorePatterns: ["private", ".obsidian", ".tikz-cache", "target", "**/*.rs"],
+    })
+    assert.strictEqual(stringOption(config, "missing"), undefined)
   })
 })
