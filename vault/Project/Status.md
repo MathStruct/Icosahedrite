@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-17: A4 done, the new engine renders the six vaults' notes as Quartz
+**Last updated:** 2026-12-17: backlog sections C–E added from Daniel's specification v2; A4 done, the new engine renders the six vaults' notes as Quartz
 does (content links, text and elements compared page by page).
 
 ## Branches
@@ -42,8 +42,11 @@ does (content links, text and elements compared page by page).
    `data.description`, `data.features` are there for it) can go beside it; A8 loads each
    feature's script where `data.features` names it.
 3. A10 and A15 can start any time.
-4. Daniel: the size budget of Q-SPEC-001 §6; whether section B is worth doing; the list of
-   improvements.
+4. Daniel: the size budget of Q-SPEC-001 §6; whether section B is worth doing.
+5. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
+   C22, the two-pass build. While doing A5–A7, keep content loading apart from rendering so
+   cards and the pass-1 index plug in without rewriting templates; settle C16 (prefetch or client
+   router) and C19 (popovers in place of link previews) when designing A8.
 
 ## How to rerun the comparisons
 
@@ -73,5 +76,7 @@ The engine alone: `cd engine && npm run build` builds this vault into `engine/di
   switch.
 - Building Lenticulum.jl rewrites its `vault/Bibliography.md` (the site's own step, with either
   engine); restore it in the site checkout after a comparison.
+- Sections C–E are not specified beyond Daniel's v2 list: card format, edge types and the
+  pass-1 index want a `Q-SPEC` before D1 and C22 start; their costs are expectations.
 - Quartz's docs build (CI) runs with the committed `quartz.config.ts`, which is Lenticulum's
   (title suffix " · Lenticulum"); harmless for the smoke test, but misleading.
