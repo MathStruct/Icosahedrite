@@ -1,6 +1,7 @@
 /**
  * Writes the new engine's site configuration (`engine/src/lib/site.ts`) for a site that is
- * configured for Quartz: baseUrl, pageTitle, pageTitleSuffix and ignorePatterns read from its quartz.config.ts.
+ * configured for Quartz: baseUrl, pageTitle, pageTitleSuffix, ignorePatterns, math and dateSources
+ * read from its quartz.config.ts; the TikZ cache is the site directory's `.tikz-cache/`.
  * Used by `tools/icosahedrite-site.sh` until A9 defines how a site configures the new engine.
  *
  *   npx tsx tools/site-json.ts SITE_DIR/quartz.config.ts CONTENT_DIR > site.json
@@ -19,7 +20,13 @@ export function stringOption(source: string, key: string): string | undefined {
     ?.slice(1, -1)
 }
 
-export function siteJson(configSource: string, vault: string) {
+/** the string literals of the first line that sets `key`: `math: ["typst", "katex"]` */
+export function listOption(source: string, key: string): string[] | undefined {
+  const line = source.split("\n").find((l) => new RegExp(`^\\s*${key}\\s*:`).test(l))
+  return line?.match(/"([^"]*)"/g)?.map((s) => s.slice(1, -1))
+}
+
+export function siteJson(configSource: string, vault: string, siteDir = "") {
   const baseUrl = stringOption(configSource, "baseUrl")
   if (!baseUrl) throw new Error("no baseUrl in the configuration")
   return {
@@ -28,11 +35,15 @@ export function siteJson(configSource: string, vault: string) {
     pageTitle: stringOption(configSource, "pageTitle") ?? baseUrl,
     pageTitleSuffix: stringOption(configSource, "pageTitleSuffix") ?? "",
     ignorePatterns: ignorePatternsOf(configSource),
+    math: listOption(configSource, "math") ?? "katex",
+    dateSources: listOption(configSource, "dateSources") ?? ["frontmatter", "git", "filesystem"],
+    tikzCache: path.resolve(siteDir, ".tikz-cache"),
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [config, vault] = process.argv.slice(2)
   if (!config || !vault) throw new Error("usage: site-json.ts QUARTZ_CONFIG CONTENT_DIR")
-  process.stdout.write(JSON.stringify(siteJson(fs.readFileSync(config, "utf8"), vault), null, 2))
+  const json = siteJson(fs.readFileSync(config, "utf8"), vault, path.dirname(config))
+  process.stdout.write(JSON.stringify(json, null, 2))
 }

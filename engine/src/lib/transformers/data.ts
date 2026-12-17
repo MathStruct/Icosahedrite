@@ -1,0 +1,54 @@
+/**
+ * What the markdown pipeline learns about a note besides its HTML, kept on the vfile while it
+ * runs (as Quartz keeps it in `vfile.data`) and returned with the page.
+ */
+import type { Element, Root as Hast } from "hast"
+
+export interface TocEntry {
+  /** relative to the highest heading in the table of contents, from 0 */
+  depth: number
+  text: string
+  /** the heading's id, without `#` */
+  slug: string
+}
+
+/** what a page uses that needs a stylesheet or a script (A7, A8 load them only there) */
+export type Feature =
+  | "katex"
+  | "mathjax"
+  | "typst"
+  | "tikz"
+  | "mermaid"
+  | "tabs"
+  | "callouts"
+  | "code"
+  | "transclusion"
+
+declare module "vfile" {
+  interface DataMap {
+    /** the note's slug */
+    slug: string
+    /** the note's path in the vault, with `/` */
+    relativePath: string
+    frontmatter: Record<string, unknown> & { title: string; tags?: string[] }
+    /** block ids (`^id`) to their elements, for block transclusion */
+    blocks: Record<string, Element>
+    /** the note's tree, kept for heading and page transclusion */
+    htmlAst: Hast
+    toc: TocEntry[]
+    description: string
+    /** the note's text, for search (A6) */
+    text: string
+    /** root-relative targets of the note's internal links and resources, without anchors */
+    links: string[]
+    features: Set<Feature>
+    /** set on a translation */
+    translation: { lang: string; original?: string }
+    /** set on an original: its translations' slugs by language */
+    translations: Record<string, string>
+  }
+}
+
+export function useFeature(data: { features?: Set<Feature> }, feature: Feature) {
+  ;(data.features ??= new Set()).add(feature)
+}

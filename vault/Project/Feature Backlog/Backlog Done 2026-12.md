@@ -7,6 +7,29 @@
 
 ## 2026-12-17
 
+A4: the markdown pipeline (`engine/src/lib/markdown.ts`, the steps in
+`engine/src/lib/transformers/`), ported from the transformers of Quartz's preset and run in the
+same order: comments, callouts, wikilinks and embeds, highlights, arrows, inline tags, Mermaid,
+GFM and smart quotes, the title heading, the table of contents, TikZ (from the site's
+`.tikz-cache/`), tabs, syntax highlighting (rehype-pretty-code), block ids, YouTube and video,
+heading ids and anchors, links, translations, the description, math (the site's chain of Typst,
+KaTeX, MathJax and `math:` per page; `remark-math` parses math with the rest, so `$[[a,b]]$`
+stays math), tables in their scrolling container. Embeds of notes, sections and blocks are
+expanded once every note is rendered (`transformers/transclude.ts`); dates come from frontmatter,
+one `git log` per repository, or the filesystem (`transformers/dates.ts`). The frontmatter is read
+with YAML's JSON schema and normalised as Quartz does (`engine/src/lib/vault.ts`); aliases are
+slugs links resolve to. Each page records the features it uses; KaTeX's and TikZ's stylesheets
+are linked only from pages that use them. KaTeX is pinned to Quartz's 0.16.21. One deliberate
+departure: KaTeX's macros hold within a page, not across pages (Quartz shares them per worker
+thread, in an order that depends on the build).
+`tools/site-json.ts` passes `math`, `dateSources` and the TikZ cache; `tools/parity.ts compare`
+now also compares each article's text (whitespace aside) and its elements. Result:
+[[Markdown Pipeline 2026-12-17]], no content link differs on the six sites; the text differs only
+in quotes the engine closes correctly, the elements only in seven notes' loose lists (CommonMark);
+what is missing is A5's and A6's. Tests: `engine/test/` (25), `tools/tools.test.ts` (one more).
+Not checked: a TikZ diagram rendered anew, MathJax on a site, the table of contents and dates on a
+page (A7), the dev server, the browser loads.
+
 A3: the engine skeleton, icosahedrite ([[Q-ADR-0004 The engine's name]]), in `engine/` (Astro
 7.5, its own `package.json`). A content loader (`engine/src/loader.ts`) reads the vault
 (`engine/src/lib/vault.ts`: Quartz's file set, drafts left out, a slug shared by two files

@@ -39,7 +39,7 @@ describe("the vault", () => {
   test("a frontmatter that does not parse leaves the note as text", () => {
     const n = parseNote("x/Bad.md", "---\n: : :\n---\ntext")
     assert.equal(n.title, "Bad")
-    assert.deepEqual(n.frontmatter, {})
+    assert.deepEqual(n.frontmatter, { title: "Bad" })
   })
 
   test("folder pages are rendered at a stand-in route", () => {

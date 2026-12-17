@@ -42,6 +42,11 @@ export interface Page {
   links: string[]
   /** the internal links inside the page's first `<article>` (its content), resolved, in order */
   contentLinks: string[]
+  /** the article's text, whitespace collapsed */
+  contentText?: string
+  /** the article's elements, counted by tag and by `tag.class` (`span.katex`, `div.callout`) and
+   * by id (`#id`) */
+  contentMarks?: Record<string, number>
   inlineScriptBytes: number
 }
 
@@ -178,11 +183,19 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
     if (e.tagName === "article") article ??= e
   })
   if (article) {
+    const marks: Record<string, number> = {}
+    const mark = (k: string) => (marks[k] = (marks[k] ?? 0) + 1)
     walk(article, (e) => {
+      mark(e.tagName)
+      for (const c of ([] as unknown[]).concat(e.properties.className ?? []))
+        mark(`${e.tagName}.${c}`)
+      if (typeof e.properties.id === "string") mark(`#${e.properties.id}`)
       if (e.tagName !== "a" || typeof e.properties.href !== "string") return
       const r = resolveLink(page.url, e.properties.href, root)
       if (r !== null) page.contentLinks.push(r)
     })
+    page.contentText = toString(article).replace(/\s+/g, " ").trim()
+    page.contentMarks = marks
   }
   return page
 }
@@ -407,6 +420,19 @@ export interface Comparison {
   fixed: { from: string; href: string }[]
   /** pages in both builds whose content links to other targets (`lost` in the old build only) */
   relinked: { url: string; lost: string[]; gained: string[] }[]
+  /** pages in both builds whose article text differs other than in whitespace (Quartz drops the
+   * whitespace between table cells): where it starts to */
+  retexted: { url: string; old: string; new: string }[]
+  /** pages in both builds whose article's elements differ: the marks whose counts differ */
+  reshaped: { url: string; marks: string[] }[]
+}
+
+/** the two texts from shortly before the first character where they differ */
+export function firstDifference(a: string, b: string, context = 40): [string, string] {
+  let i = 0
+  while (i < a.length && i < b.length && a[i] === b[i]) i++
+  const from = Math.max(0, i - context)
+  return [a.slice(from, i + context), b.slice(from, i + context)]
 }
 
 /** the elements of `a` not matched by one in `b`, counting repeats */
@@ -432,6 +458,8 @@ export function compare(a: SiteWeight, b: SiteWeight): Comparison {
   const missingReally = missing.filter((u) => !exists(filesB, u.replace(/\/index$/, "/")))
   const retitled: Comparison["retitled"] = []
   const relinked: Comparison["relinked"] = []
+  const retexted: Comparison["retexted"] = []
+  const reshaped: Comparison["reshaped"] = []
   for (const [u, p] of urlsA) {
     const q = urlsB.get(u)
     if (!q) continue
@@ -439,6 +467,23 @@ export function compare(a: SiteWeight, b: SiteWeight): Comparison {
     const lost = without(p.contentLinks ?? [], q.contentLinks ?? [])
     const gained = without(q.contentLinks ?? [], p.contentLinks ?? [])
     if (lost.length || gained.length) relinked.push({ url: u, lost, gained })
+    const bare = (t: string) => t.replace(/\s+/g, "")
+    if (
+      p.contentText !== undefined &&
+      q.contentText !== undefined &&
+      bare(p.contentText) !== bare(q.contentText)
+    ) {
+      const [old, neu] = firstDifference(bare(p.contentText), bare(q.contentText))
+      retexted.push({ url: u, old, new: neu })
+    }
+    if (p.contentMarks && q.contentMarks) {
+      const keys = new Set([...Object.keys(p.contentMarks), ...Object.keys(q.contentMarks)])
+      const marks = [...keys]
+        .filter((k) => (p.contentMarks![k] ?? 0) !== (q.contentMarks![k] ?? 0))
+        .sort()
+        .map((k) => `${k} ${p.contentMarks![k] ?? 0}→${q.contentMarks![k] ?? 0}`)
+      if (marks.length) reshaped.push({ url: u, marks })
+    }
   }
   // a broken link is identified by its page and target, not by how its href is written
   // (relative in one build, root-relative in the other)
@@ -453,6 +498,8 @@ export function compare(a: SiteWeight, b: SiteWeight): Comparison {
     newlyBroken: b.broken.filter((x) => !brokenA.has(id(b.root)(x))),
     fixed: a.broken.filter((x) => !brokenB.has(id(a.root)(x))),
     relinked,
+    retexted,
+    reshaped,
   }
 }
 
@@ -502,6 +549,16 @@ function report(c: Comparison): string {
       "pages whose content links elsewhere",
       c.relinked.map(
         (r) => `${r.url}: lost [${r.lost.join(", ")}] gained [${r.gained.join(", ")}]`,
+      ),
+    ) +
+    list(
+      "pages whose content text differs",
+      c.retexted.map((r) => `${r.url}:\n      old …${r.old}…\n      new …${r.new}…`),
+    ) +
+    list(
+      "pages whose content elements differ",
+      c.reshaped.map(
+        (r) => `${r.url}: ${r.marks.slice(0, 12).join(", ")}${r.marks.length > 12 ? ", …" : ""}`,
       ),
     )
   )

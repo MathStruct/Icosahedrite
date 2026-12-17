@@ -1,26 +1,39 @@
 ---
 import { loadSite } from "../lib/site"
+import { tikzFontCss } from "../lib/transformers/tikz"
 
 interface Props {
   title: string
   slug: string
+  /** what the page uses (`lib/transformers/data.ts`), for its stylesheets */
+  features: string[]
+  lang?: string
+  /** the note's `cssclasses` */
+  classes?: string[]
+  description?: string
 }
 
-const { title, slug } = Astro.props
+const { title, slug, features, lang, classes = [], description } = Astro.props
 const site = loadSite()
+// the stylesheets of a feature only on the pages that use it (Q-SPEC-001 §6.3); the page shell
+// and the rest of its styles are A7's
+const katexCss = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
 ---
 
 <!doctype html>
-<html lang={site.locale.split("-")[0]}>
+<html lang={lang ?? site.locale.split("-")[0]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title + site.pageTitleSuffix}</title>
+    {description && <meta name="description" content={description} />}
+    {features.includes("katex") && <link rel="stylesheet" href={katexCss} />}
+    {features.includes("tikz") && <link rel="stylesheet" href={tikzFontCss} />}
   </head>
   <body data-slug={slug}>
     <main>
-      <article>
-        <h1>{title}</h1>
+      <h1 class="article-title">{title}</h1>
+      <article class={["popover-hint", ...classes].join(" ")}>
         <slot />
       </article>
     </main>

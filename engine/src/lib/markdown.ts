@@ -1,161 +1,199 @@
 /**
- * The markdown pipeline: a note's body to HTML, with every internal link resolved against the
- * whole vault and written root-relative (Q-SPEC-001 §4.5). A3 covers wikilinks, GFM and links;
- * the rest of the syntax of Q-SPEC-001 §3 arrives with A4.
+ * The markdown pipeline: a note's body to an HTML tree, with what the page needs to know about
+ * it (table of contents, description, tags, links, translations, the features it uses), the
+ * syntax of Q-SPEC-001 §3. The steps are ported from the transformers of Quartz's preset
+ * (`mathstruct/config.ts`) and run in the same order, so that a note renders as it does today:
  *
- * Wikilinks follow Quartz's `ObsidianFlavoredMarkdown` (`quartz/plugins/transformers/ofm.ts`)
- * and links its `CrawlLinks` with "shortest" resolution and pretty links
- * (`quartz/plugins/transformers/links.ts`).
+ * - before parsing: comments, callout titles, wikilinks (`ofmText`);
+ * - markdown: the title heading, TikZ, tabs, wikilinks and embeds, highlights, arrows, tags,
+ *   video embeds, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
+ *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
+ * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
+ *   links (root-relative, Q-SPEC-001 §4.5), translations, the description, math.
+ *
+ * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
+ * rendered. Every internal link is resolved against the whole vault (`transformers/links.ts`).
  */
-import type { Element, ElementContent, Root as Hast } from "hast"
+import type { Element, Root as Hast } from "hast"
 import { toHtml } from "hast-util-to-html"
-import isAbsoluteUrl from "is-absolute-url"
-import type { PhrasingContent, Root as Mdast } from "mdast"
-import { findAndReplace } from "mdast-util-find-and-replace"
+import rehypeAutolinkHeadings from "rehype-autolink-headings"
+import rehypePrettyCode from "rehype-pretty-code"
+import rehypeRaw from "rehype-raw"
+import rehypeSlug from "rehype-slug"
 import remarkGfm from "remark-gfm"
+import remarkMath from "remark-math"
 import remarkParse from "remark-parse"
 import remarkRehype from "remark-rehype"
-import { unified } from "unified"
+import remarkSmartypants from "remark-smartypants"
+import { unified, type Processor } from "unified"
 import { visit } from "unist-util-visit"
-import { rootRelative, slugifyFilePath, splitAnchor, type SlugIndex } from "./path"
+import { VFile } from "vfile"
+import { slugIndex, type SlugIndex } from "./path"
+import { useFeature, type Feature, type TocEntry } from "./transformers/data"
+import { rehypeLinks } from "./transformers/links"
+import { rehypeMath, remarkTypstFences, type MathEngine } from "./transformers/math"
+import {
+  headingAnchor,
+  rehypeDescription,
+  rehypeTableContainers,
+  remarkDropTitleHeading,
+  remarkTableOfContents,
+} from "./transformers/notes"
+import {
+  ofmText,
+  rehypeBlockReferences,
+  rehypeMermaid,
+  rehypeYouTube,
+  remarkCallouts,
+  remarkMermaid,
+  remarkOfm,
+  remarkVideoEmbed,
+} from "./transformers/ofm"
+import { remarkTabs } from "./transformers/tabs"
+import { remarkTikz } from "./transformers/tikz"
+import { rehypeTranslations } from "./transformers/translations"
 
 export interface RenderContext {
   index: SlugIndex
   /** the site's base path, `""` or `/path` */
   base: string
+  /** every slug of the build (default: those of `index`) */
+  slugs?: ReadonlySet<string>
+  /** the math engines, tried in order (default KaTeX) */
+  math?: MathEngine[]
+  /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
+  tikzCache?: string
 }
 
-export interface Rendered {
-  html: string
+export interface NoteInput {
+  slug: string
+  /** path in the vault, with `/` */
+  file: string
+  frontmatter: Record<string, unknown> & { title: string; tags?: string[] }
+  body: string
+}
+
+export interface RenderedNote {
+  tree: Hast
+  /** the title after the pipeline (a translation's loses its language suffix) */
+  title: string
+  frontmatter: NoteInput["frontmatter"]
+  /** tags from the frontmatter and the text, as slugs */
+  tags: string[]
+  toc: TocEntry[]
+  description: string
+  text: string
   /** root-relative targets of the note's internal links and resources, without anchors */
   links: string[]
+  blocks: Record<string, Element>
+  features: Feature[]
+  translation?: { lang: string; original?: string }
+  translations?: Record<string, string>
+  /** problems to report (math or a diagram that did not render) */
+  messages: string[]
 }
 
-const externalLinkRegex = /^https?:\/\//i
-export const wikilinkRegex = /!?\[\[([^\[\]\|\#\\]+)?(#+[^\[\]\|\#\\]+)?(\\?\|[^\[\]\#]*)?\]\]/g
-const tableRegex = /^\|([^\n])+\|\n(\|)( ?:?-{3,}:? ?\|)+\n(\|([^\n])+\|\n?)+/gm
-const tableWikilinkRegex = /(!?\[\[[^\]]*?\]\]|\[\^[^\]]*?\])/g
-const imageEmbedRegex = /^(?<alt>(?!^\d*x?\d*$).*?)?(\|?\s*?(?<width>\d+)(x(?<height>\d+))?)?$/
-const imageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".svg", ".webp"]
+/** the dark theme's text and background colours (`mathstruct/config.ts`), for TikZ */
+const darkPalette = { foreground: "#f4f4f3", background: "#0a0a0a" }
 
-/**
- * Wikilinks normalised before parsing (Quartz's `textTransform`): pipes and anchors escaped in
- * tables, a label with math or code turned into a markdown link so that its label is parsed.
- */
-export function normaliseWikilinks(src: string): string {
-  src = src.replace(tableRegex, (table) =>
-    table.replace(tableWikilinkRegex, (_value, raw: string | undefined) =>
-      (raw ?? "").replace("#", "\\#").replace(/((^|[^\\])(\\\\)*)\|/g, "$1\\|"),
-    ),
-  )
-  return src.replace(wikilinkRegex, (value, ...capture: (string | undefined)[]) => {
-    const [rawFp, rawHeader, rawAlias] = capture
-    const [fp, anchor] = splitAnchor(`${rawFp ?? ""}${rawHeader ?? ""}`)
-    const blockRef = rawHeader?.startsWith("#^") ? "^" : ""
-    const displayAnchor = anchor ? `#${blockRef}${anchor.trim().replace(/^#+/, "")}` : ""
-    const displayAlias = rawAlias ?? rawHeader?.replace("#", "|") ?? ""
-    const embed = value.startsWith("!") ? "!" : ""
-    if (rawFp?.match(externalLinkRegex)) {
-      return `${embed}[${displayAlias.replace(/^\|/, "")}](${rawFp})`
-    }
-    const aliasText = rawAlias?.replace(/^\\?\|/, "")
-    if (!embed && aliasText && /[$`]/.test(aliasText)) {
-      return `[${aliasText}](<${fp}${displayAnchor}>)`
-    }
-    return `${embed}[[${fp}${displayAnchor}${displayAlias}]]`
-  })
-}
-
-/** wikilinks in the text to links and images; their targets are resolved with the others */
-function remarkWikilinks() {
-  return (tree: Mdast) => {
-    findAndReplace(tree, [
-      wikilinkRegex,
-      (value: string, rawFp?: string, rawHeader?: string, rawAlias?: string) => {
-        const fp = rawFp?.trim() ?? ""
-        const anchor = rawHeader?.trim() ?? ""
-        const alias = rawAlias?.slice(1).trim()
-        if (value.startsWith("!")) {
-          const ext = (fp.match(/\.[^./]+$/)?.[0] ?? "").toLowerCase()
-          if (imageExtensions.includes(ext)) {
-            const match = imageEmbedRegex.exec(alias ?? "")
-            return {
-              type: "image",
-              url: slugifyFilePath(fp),
-              data: {
-                hProperties: {
-                  width: match?.groups?.width ?? "auto",
-                  height: match?.groups?.height ?? "auto",
-                  alt: match?.groups?.alt ?? "",
-                },
-              },
-            } as PhrasingContent
-          }
-          // other embeds (transclusion, video, PDF) arrive with A4; until then a link
-        }
-        return {
-          type: "link",
-          url: fp + anchor,
-          children: [{ type: "text", value: alias ?? fp }],
-        } as PhrasingContent
-      },
-    ])
-  }
-}
-
-function isInternal(href: string): boolean {
-  return !(isAbsoluteUrl(href, { httpOnly: false }) || href.startsWith("#"))
-}
-
-function basename(s: string): string {
-  return s.replace(/\/+$/, "").split("/").at(-1) ?? s
-}
-
-/** every internal `href` and `src` resolved and written root-relative (Quartz's CrawlLinks) */
-function rehypeLinks(slug: string, ctx: RenderContext, links: Set<string>) {
-  return () => (tree: Hast) => {
-    visit(tree, "element", (node: Element) => {
-      const props = node.properties
-      if (node.tagName === "a" && typeof props.href === "string") {
-        const href = props.href
-        const classes = [...((props.className as string[] | undefined) ?? [])]
-        classes.push(isAbsoluteUrl(href, { httpOnly: false }) ? "external" : "internal")
-        const only = node.children.length === 1 ? node.children[0] : undefined
-        if (only?.type === "text" && only.value !== href) classes.push("alias")
-        props.className = classes
-        if (isInternal(href)) {
-          props.href = rootRelative(slug, href, ctx.index, ctx.base)
-          links.add(props.href.split("#")[0])
-          // pretty links: a label that is a path shows only its last segment
-          if (only?.type === "text" && !only.value.startsWith("#")) {
-            ;(only as ElementContent & { value: string }).value = basename(only.value)
-          }
-        }
-      }
-      if (
-        ["img", "video", "audio", "iframe"].includes(node.tagName) &&
-        typeof props.src === "string" &&
-        !isAbsoluteUrl(props.src, { httpOnly: false })
-      ) {
-        props.src = rootRelative(slug, props.src, ctx.index, ctx.base)
-        links.add(props.src.split("#")[0])
+function rehypeCodeFeature() {
+  return (tree: Hast, file: VFile) => {
+    visit(tree, "element", (node) => {
+      // rehype-pretty-code writes the attribute's name as in HTML; rehype-raw camel-cases it later
+      const p = node.properties ?? {}
+      if ("data-rehype-pretty-code-figure" in p || "dataRehypePrettyCodeFigure" in p) {
+        useFeature(file.data, "code")
       }
     })
   }
 }
 
+export function createPipeline(ctx: RenderContext): Processor<any, any, any, any, any> {
+  const slugs = ctx.slugs ?? new Set([...ctx.index.values()].flat())
+  return unified()
+    .use(remarkParse)
+    .use(remarkDropTitleHeading)
+    .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
+    .use(remarkTabs)
+    .use(remarkOfm)
+    .use(remarkVideoEmbed)
+    .use(remarkCallouts)
+    .use(remarkMermaid)
+    .use(remarkGfm)
+    .use(remarkSmartypants)
+    .use(remarkTableOfContents)
+    .use(remarkMath)
+    .use(remarkTypstFences)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(rehypePrettyCode, {
+      theme: { light: "github-light", dark: "github-dark" },
+      keepBackground: false,
+    })
+    .use(rehypeCodeFeature)
+    .use(rehypeRaw)
+    .use(rehypeBlockReferences)
+    .use(rehypeYouTube)
+    .use(rehypeMermaid)
+    .use(rehypeSlug)
+    .use(rehypeAutolinkHeadings, headingAnchor)
+    .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
+    .use(rehypeTranslations(slugs, ctx.base))
+    .use(rehypeDescription)
+    .use(
+      rehypeMath({
+        engines: ctx.math ?? ["katex"],
+        katexOptions: { throwOnError: false, strict: false },
+      }),
+    )
+    .use(rehypeTableContainers) as any
+}
+
+export async function renderNote(
+  pipeline: Processor<any, any, any, any, any>,
+  note: NoteInput,
+): Promise<RenderedNote> {
+  const frontmatter = structuredClone(note.frontmatter)
+  const file = new VFile({ path: note.file, value: ofmText(note.body) })
+  file.data.slug = note.slug
+  file.data.relativePath = note.file
+  file.data.frontmatter = frontmatter
+  const tree = (await pipeline.run(pipeline.parse(file), file)) as Hast
+  return {
+    tree,
+    title: frontmatter.title,
+    frontmatter,
+    tags: frontmatter.tags ?? [],
+    toc: file.data.toc ?? [],
+    description: file.data.description ?? "",
+    text: file.data.text ?? "",
+    links: file.data.links ?? [],
+    blocks: file.data.blocks ?? {},
+    features: [...(file.data.features ?? [])].sort(),
+    translation: file.data.translation,
+    translations: file.data.translations,
+    messages: file.messages.map((m) => m.reason),
+  }
+}
+
+export function toHtmlString(tree: Hast): string {
+  return toHtml(tree, { allowDangerousHtml: true })
+}
+
+/** one note alone, for tests: its HTML and links */
 export async function renderMarkdown(
   slug: string,
   body: string,
   ctx: RenderContext,
-): Promise<Rendered> {
-  const links = new Set<string>()
-  const processor = unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkWikilinks)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeLinks(slug, ctx, links))
-  const tree = (await processor.run(processor.parse(normaliseWikilinks(body)))) as Hast
-  return { html: toHtml(tree, { allowDangerousHtml: true }), links: [...links] }
+  frontmatter: Record<string, unknown> = {},
+): Promise<RenderedNote & { html: string }> {
+  const title = String(frontmatter.title ?? slug.split("/").at(-1))
+  const rendered = await renderNote(createPipeline(ctx), {
+    slug,
+    file: slug + ".md",
+    frontmatter: { ...frontmatter, title },
+    body,
+  })
+  return { ...rendered, html: toHtmlString(rendered.tree) }
 }
+
+export { slugIndex }

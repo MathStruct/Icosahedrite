@@ -7,36 +7,41 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-17: A3 done, the new engine (icosahedrite) builds all six vaults;
-Q-ADR-0004 (the name) accepted.
+**Last updated:** 2026-12-17: A4 done, the new engine renders the six vaults' notes as Quartz
+does (content links, text and elements compared page by page).
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what every site builds from; Quartz 4.5.2 with MathStruct's plugins (4e13764) |
-| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine's skeleton); Quartz unchanged; not merged |
+| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline); Quartz unchanged; not merged |
 
 ## Done last
 
-- A3 ([[Backlog Done 2026-12]]): `engine/`, Astro 7.5, a content loader over the whole vault,
-  Quartz's slugs and link resolution (checked against Quartz's functions in
-  `tools/slugs.test.ts`), links root-relative. Folder pages are rendered at `a/_index` and
-  renamed after the build, because Astro cannot write both `a.html` and `a/index.html`
-  (`engine/src/lib/route.ts`).
-- [[Engine Skeleton 2026-12-17]]: the six sites built with it and compared page by page with
-  their Quartz builds. Every note is at its URL; every difference in content links is explained by
-  A4 (tags, tabs, math, translations) or A5 (folder listings).
-- `tools/parity.ts compare` now compares each page's content links and identifies broken links
-  by target; its first real use was this comparison.
+- A4 ([[Backlog Done 2026-12]]): the markdown pipeline, `engine/src/lib/markdown.ts` and
+  `engine/src/lib/transformers/`, Quartz's preset transformers ported and run in the same order;
+  embeds of notes expanded after every note is rendered; dates; each page records the features it
+  uses (`transformers/data.ts`), and KaTeX's and TikZ's stylesheets are linked only where used.
+- [[Markdown Pipeline 2026-12-17]]: on the six sites no content link differs from Quartz's; the
+  text differs only in quote marks (the engine's smartypants is right), the elements only in seven
+  of Sophia's notes with a loose list (CommonMark, the engine's mdast is right). Newly broken links:
+  only tag pages (A5) and mathstruct.org's attachments (A6).
+- `tools/parity.ts compare` now compares each article's text (whitespace aside) and elements
+  (*text differs*, *elements differ*); `tools/site-json.ts` passes `math`, `dateSources` and the
+  TikZ cache.
 
 ## Next
 
-1. A4, the markdown pipeline. Facts it needs: what still differs is listed in
-   [[Engine Skeleton 2026-12-17]]; math has to be parsed before wikilinks; the plugins to reuse are
-   in `quartz/plugins/transformers/` (they expect Quartz's `BuildCtx` and `vfile.data`).
-2. A5 (list pages) and A6 (feeds, attachments, search index) can go beside it; A7 (layout) too.
-3. A10 can start any time (the budget check in CI).
+1. A5 (folder pages, tag pages, alias redirects, 404): closes every missing URL and every newly
+   broken link but the attachments. Facts: tags are in each entry's `data.tags` (slugs, inline
+   tags included), aliases in `data.aliases` (slugs); folder pages are written at the stand-in
+   route of `engine/src/lib/route.ts`; translations are left out of listings
+   (`data.translation` is set on them).
+2. A6 (attachments, feeds, search index) and A7 (layout; `data.toc`, `data.dates`,
+   `data.description`, `data.features` are there for it) can go beside it; A8 loads each
+   feature's script where `data.features` names it.
+3. A10 and A15 can start any time.
 4. Daniel: the size budget of Q-SPEC-001 §6; whether section B is worth doing; the list of
    improvements.
 
@@ -48,7 +53,9 @@ new engine: `npm ci` in `engine/`, then `ICOSAHEDRITE=1 tools/baseline.sh <this 
 <site repos…>`. Tables with `npx tsx tools/survey.ts table <out>/*.survey.json` and
 `npx tsx tools/parity.ts summary <out>/*.weight.json`; per site
 `npx tsx tools/parity.ts compare <out>/<site>.weight.json <out2>/<site>.weight.json`. About two
-minutes of builds each, plus the browser runs.
+minutes of builds each, plus the browser runs. Both builds must be weighed by the same
+`tools/parity.ts`: a weight file from before A4 has no article text or elements to compare (weigh
+it again with `tools/parity.ts weigh <out>/<site>/public --name <site> --base /<path>/ --out …`).
 
 The engine alone: `cd engine && npm run build` builds this vault into `engine/dist/`;
 `ICOSAHEDRITE_SITE=<site.json> ICOSAHEDRITE_OUT=<dir> npx astro build` builds another
@@ -61,5 +68,10 @@ The engine alone: `cd engine && npm run build` builds this vault into `engine/di
 - `astro dev` serves folder pages only at their stand-in route (A9).
 - The repository is to be renamed icosahedrite when the first site switches (A11,
   [[Q-ADR-0004 The engine's name]]).
+- The parity harness counts quote marks and list looseness as differences, where the engine is the
+  correct one ([[Markdown Pipeline 2026-12-17]]); they will show in every comparison until the
+  switch.
+- Building Lenticulum.jl rewrites its `vault/Bibliography.md` (the site's own step, with either
+  engine); restore it in the site checkout after a comparison.
 - Quartz's docs build (CI) runs with the committed `quartz.config.ts`, which is Lenticulum's
   (title suffix " · Lenticulum"); harmless for the smoke test, but misleading.

@@ -3,9 +3,17 @@ import assert from "node:assert"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { candidates, compare, readPage, resolveLink, urlOf, weighStatic } from "./parity"
+import {
+  candidates,
+  compare,
+  firstDifference,
+  readPage,
+  resolveLink,
+  urlOf,
+  weighStatic,
+} from "./parity"
 import type { SiteWeight } from "./parity"
-import { siteJson, stringOption } from "./site-json"
+import { listOption, siteJson, stringOption } from "./site-json"
 import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
 describe("parity: URLs and links", () => {
@@ -143,6 +151,47 @@ describe("parity: URLs and links", () => {
   })
 })
 
+describe("content comparison", () => {
+  test("article text without whitespace, and elements by tag, class and id", () => {
+    const root = { base: "/", external: [] }
+    const site = (html: string): SiteWeight => ({
+      name: "",
+      dir: "",
+      root,
+      pages: [readPage("a.html", html, root)],
+      assets: {},
+      files: [],
+      broken: [],
+    })
+    const old = site(
+      '<h1>T</h1><article><p id="x">a b</p><table><tr><td>1</td></tr></table></article>',
+    )
+    const p = old.pages[0]
+    assert.strictEqual(p.contentText, "a b1")
+    assert.deepStrictEqual(p.contentMarks, {
+      article: 1,
+      p: 1,
+      "#x": 1,
+      table: 1,
+      tbody: 1,
+      tr: 1,
+      td: 1,
+    })
+    // whitespace alone is no difference (Quartz drops it between table cells)
+    const spaced = site(
+      '<article><p id="x">a  b</p>\n<table><tr><td> 1</td></tr></table></article>',
+    )
+    assert.deepStrictEqual(compare(old, spaced).retexted, [])
+    assert.deepStrictEqual(compare(old, spaced).reshaped, [])
+    const changed = site('<article><p class="c">a c</p></article>')
+    assert.deepStrictEqual(compare(old, changed).retexted, [{ url: "a", old: "ab1", new: "ac" }])
+    assert.deepStrictEqual(compare(old, changed).reshaped, [
+      { url: "a", marks: ["#x 1→0", "p.c 0→1", "table 1→0", "tbody 1→0", "td 1→0", "tr 1→0"] },
+    ])
+    assert.deepStrictEqual(firstDifference("abcdef", "abXdef", 1), ["bc", "bX"])
+  })
+})
+
 describe("survey", () => {
   const empty = (): SiteSurvey => ({
     name: "t",
@@ -269,15 +318,22 @@ describe("site-json", () => {
       pageTitle: "Sophia",
       baseUrl: process.env.VAULT_BASEURL ?? "mathstruct.org/Sophia",
       ignorePatterns: ["target", "**/*.rs"], // comment
+      math: ["typst", "katex"],
     }`
-    assert.deepStrictEqual(siteJson(config, "/v"), {
+    assert.deepStrictEqual(siteJson(config, "/v", "/site"), {
       vault: "/v",
       baseUrl: "mathstruct.org/Sophia",
       pageTitle: "Sophia",
       pageTitleSuffix: "",
       // with the patterns every site ignores, which the engine adds again (harmless)
       ignorePatterns: ["private", ".obsidian", ".tikz-cache", "target", "**/*.rs"],
+      math: ["typst", "katex"],
+      dateSources: ["frontmatter", "git", "filesystem"],
+      tikzCache: "/site/.tikz-cache",
     })
     assert.strictEqual(stringOption(config, "missing"), undefined)
+    assert.deepStrictEqual(listOption('  dateSources: ["frontmatter"],', "dateSources"), [
+      "frontmatter",
+    ])
   })
 })

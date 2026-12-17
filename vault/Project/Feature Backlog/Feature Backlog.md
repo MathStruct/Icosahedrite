@@ -40,13 +40,11 @@ below, mark it done there or remove it.
 
 ```mermaid
 graph LR
-  A4[A4 markdown<br/>pipeline]
   A5[A5 list pages<br/>and redirects]
   A6[A6 feeds<br/>and indexes]
   A7[A7 layout and<br/>components] --> A8[A8 client<br/>features]
-  A4 --> A15[A15 unresolved<br/>links]
-  A4 --> A9[A9 site<br/>interface]
-  A5 --> A9
+  A15[A15 unresolved<br/>links]
+  A5 --> A9[A9 site<br/>interface]
   A6 --> A9
   A8 --> A9
   A9 --> A11[A11 switch<br/>the sites]
@@ -57,7 +55,8 @@ graph LR
 
 ## Proposed order
 
-A1–A3 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]]). Next A4–A7, which
-can go beside each other (A4 first: it closes most of the differences the skeleton's comparison
-found); A10 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
+A1–A4 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
+[[Markdown Pipeline 2026-12-17]]). Next A5–A7, which can go beside each other (A5 first: tag and
+folder pages are all that the comparison still misses besides attachments); A10 and A15 can start
+now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
 their links now. A14 (this vault as a site) can be done any time with the current engine.
