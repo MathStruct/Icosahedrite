@@ -1,0 +1,17 @@
+#overview
+
+> The decisions recorded for MathStruct's site engine, numbered `Q-ADR-nnnn`. A decision is
+> `proposed` until Daniel accepts it. An accepted decision is not reopened without a new ADR that
+> supersedes it. Use the ADR template (`vault/templates/ADR Template.md`) for a new one.
+
+> Sources: original to this repository.
+
+The log starts on 2026-12-17. Decisions taken before then and recorded retrospectively say so in
+their status line.
+
+| # | Decision | Status |
+|---|---|---|
+| [[Q-ADR-0001 One shared engine for every site]] | Every MathStruct site builds with this repository; a site keeps only its configuration | accepted (retrospective) |
+| [[Q-ADR-0002 Static, small and not bound to Obsidian]] | The output stays static, every page stays small, every feature is for all sites; Obsidian parity is not a goal | accepted 2026-12-17 |
+| [[Q-ADR-0003 Rebuild the engine on Astro]] | Rebuild the engine on Astro, reusing the unified plugins, in phases checked against the Quartz builds | proposed 2026-12-17 |
+| [[Q-ADR-0004 The engine's name]] | A new name for the rebuilt engine | proposed 2026-12-17 |

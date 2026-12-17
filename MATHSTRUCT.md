@@ -82,3 +82,10 @@ Our changes are small and listed above, so conflicts stay small. After merging, 
 couple of sites with `QUARTZ_DIR` before pushing.
 
 Quartz is MIT-licensed ([LICENSE.txt](LICENSE.txt)), and so are the additions here.
+
+## The project's records
+
+`vault/` holds this repository's own notes, as in the other MathStruct repositories: where the
+work stands (`vault/Project/Status.md`), decisions, problems, specifications and the feature
+backlog. `AGENTS.md` gives the working conventions; `vault/Start Here.md` the conventions of the
+notes.
