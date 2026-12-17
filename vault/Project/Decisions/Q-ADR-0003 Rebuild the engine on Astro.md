@@ -1,8 +1,8 @@
 #design
 
-> **Status: proposed (2026-12-17, Claude, at Daniel's request).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-SPEC-001 What a Site Relies On]], [[Backlog A Astro Rebuild]].
+> **Status: accepted (2026-12-17, Daniel; proposed by Claude the same day).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-SPEC-001 What a Site Relies On]], [[Backlog A Astro Rebuild]].
 
-> Sources: Daniel, 2026-12-17 (the question); code: `quartz/`, `mathstruct/`; MathStruct/MathStruct.github.io `landing/` (Astro 5.18); measured: [[QP-001 Every page downloads every feature]].
+> Sources: Daniel, 2026-12-17 (the question, and the acceptance: "Accept and start A1 A2"); code: `quartz/`, `mathstruct/`; MathStruct/MathStruct.github.io `landing/` (Astro 5.18); measured: [[QP-001 Every page downloads every feature]].
 
 ## Context
 
@@ -33,7 +33,7 @@
 
 ## Decision
 
-Proposed: option 2, in phases ([[Backlog A Astro Rebuild]]):
+Option 2, accepted by Daniel on 2026-12-17, in phases ([[Backlog A Astro Rebuild]]):
 
 1. a parity contract ([[Q-SPEC-001 What a Site Relies On]]) and a harness that compares two
    builds of the same site (URLs, links, titles, page weight);

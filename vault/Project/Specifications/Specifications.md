@@ -10,6 +10,6 @@
 
 | # | Specification | Status |
 |---|---|---|
-| [[Q-SPEC-001 What a Site Relies On]] | The interface between a site and the engine: the build entry point, the options, URLs, the markdown syntax in use, the emitted files, the client features, the size budget | draft (2026-12-17); §3 surveys 2 of 6 vaults |
+| [[Q-SPEC-001 What a Site Relies On]] | The interface between a site and the engine: the build entry point, the options, URLs, the markdown syntax in use, the emitted files, the client features, the size budget | draft (2026-12-17); §3 and §6 measured on the six sites |
 
 The features still to implement are listed in [[Feature Backlog]].

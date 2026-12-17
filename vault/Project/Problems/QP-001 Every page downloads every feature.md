@@ -16,8 +16,13 @@
 | Google Fonts CSS for Inter Tight, Inter, JetBrains Mono | not measured | | every page |
 
 So a reader of a plain text note downloads about 280 KB gzipped of scripts and data before the
-note's own HTML, and the content index grows with the vault (76 notes here; the Lenticulum.jl
-vault has 288, the sites were not measured).
+note's own HTML, and the content index grows with the vault.
+
+**On the six sites** ([[Baseline 2026-12-17]], five pages each, loaded in Chromium): the same
+214 KB of script on every Quartz page, and a content index of 27 KB (LenticulumLM), 568 KB
+(Sophia), 679 KB (CT-ML Wiki), 1.3 MB (Lenticulum.jl, Moonkale) gzipped, fetched by every page.
+A page totals 0.26 MB (LenticulumLM) to 2.5 MB (Moonkale's front page) gzipped, before fonts and
+CDN styles. mathstruct.org's Astro pages, for comparison, load 146 KB and no script.
 
 **Options.**
 1. Inside Quartz: split `componentResources` so each component's script is its own file loaded
@@ -26,6 +31,8 @@ vault has 288, the sites were not measured).
    no script by default; search through a chunked index (Pagefind) instead of the whole content
    index; graph and Mermaid as dynamic imports.
 
-**Leaning.** Option 2 if the rebuild is accepted, with the numbers above as the baseline the new
-engine must beat ([[Backlog A Astro Rebuild]], A2 and A10). Not measured: the six real sites,
-transfer with HTTP caching across pages, the CDN resources.
+**Leaning.** Option 2 (the rebuild is accepted), with the numbers above as the baseline the new
+engine must beat ([[Backlog A Astro Rebuild]], A10). The content index is the larger half on
+every site but the smallest, and search, the graph and the explorer read it; fetching it only when
+search or the graph is first used, with the explorer's tree written at build time (B3), would cut
+most of it while the sites stay on Quartz. Not measured: transfer with HTTP caching across pages, the CDN resources.

@@ -1,0 +1,510 @@
+/**
+ * A2: the parity harness. Reads built sites (output folders) and reports what a reader would
+ * notice between two builds: URLs that disappeared or appeared, broken internal links, changed
+ * titles, and how many bytes a page downloads.
+ *
+ *   npx tsx tools/parity.ts weigh DIR [--name NAME] [--base /PATH/] [--external /PATH/]...
+ *                                     [--browser N] [--out FILE.json]
+ *   npx tsx tools/parity.ts compare OLD.json NEW.json        # two results of `weigh`
+ *   npx tsx tools/parity.ts summary A.json B.json ...        # a markdown table, one row per site
+ *
+ * `--base` is the site's path on its domain (default `/`); `--external` names the paths of other
+ * sites on the same domain, so that absolute links to them are not taken for broken links.
+ *
+ * `weigh` reads every HTML file. Static weight: the page's HTML plus the local scripts and
+ * stylesheets it references, gzipped (level 9; GitHub Pages serves gzip). Resources on other
+ * hosts are listed by host, without bytes. `--browser N` also loads N pages (the front page and
+ * pages spread over the site) in Chromium from a local server and records every request the
+ * page makes until the network is idle, which catches what scripts fetch (e.g. the content index).
+ * Requests to other hosts are recorded but may fail in a sandbox; their bytes are not counted.
+ */
+import fs from "node:fs"
+import path from "node:path"
+import zlib from "node:zlib"
+import http from "node:http"
+import { pathToFileURL } from "node:url"
+import { createRequire } from "node:module"
+import { fromHtml } from "hast-util-from-html"
+import { toString } from "hast-util-to-string"
+import type { Element, Root, RootContent } from "hast"
+
+export interface Page {
+  url: string
+  title: string
+  redirect?: string
+  htmlBytes: number
+  htmlGzip: number
+  scripts: string[]
+  styles: string[]
+  external: string[]
+  links: string[]
+  inlineScriptBytes: number
+}
+
+export interface Asset {
+  bytes: number
+  gzip: number
+}
+
+export interface BrowserLoad {
+  url: string
+  requests: { url: string; type: string; status: number; bytes: number; gzip: number }[]
+  local: Record<string, Asset>
+  externalHosts: string[]
+  failed: string[]
+}
+
+export interface SiteWeight {
+  name: string
+  dir: string
+  root: SiteRoot
+  pages: Page[]
+  assets: Record<string, Asset>
+  files: string[]
+  broken: { from: string; href: string }[]
+  browser?: BrowserLoad[]
+}
+
+const gz = (b: Buffer | string) => zlib.gzipSync(b, { level: 9 }).length
+
+/** the URL path a file is served at: `a/b.html` → `a/b`, `a/index.html` → `a/` */
+export function urlOf(file: string): string {
+  const f = file.split(path.sep).join("/")
+  if (f === "index.html") return ""
+  if (f.endsWith("/index.html")) return f.slice(0, -"index.html".length)
+  return f.replace(/\.html$/, "")
+}
+
+/** the files a URL path may be served from, in GitHub Pages' order */
+export function candidates(url: string): string[] {
+  const u = url.replace(/^\/+/, "")
+  if (u === "" || u.endsWith("/")) return [u + "index.html"]
+  return [u, u + ".html", u + "/index.html"]
+}
+
+/**
+ * Where a site sits on its domain: `base` is the path of its baseUrl (`/` for mathstruct.org,
+ * `/Sophia/` for Sophia), `external` the paths of other sites on the same domain, whose
+ * absolute links leave this site.
+ */
+export interface SiteRoot {
+  base: string
+  external: string[]
+}
+export const domainRoot: SiteRoot = { base: "/", external: [] }
+
+/** resolves a link on page `from` to a site-relative path, or null if it leaves the site */
+export function resolveLink(
+  from: string,
+  href: string,
+  root: SiteRoot = domainRoot,
+): string | null {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) return null
+  let bare = href.split("#")[0].split("?")[0]
+  if (bare === "") return null
+  if (bare.startsWith("/")) {
+    if (root.external.some((p) => bare.startsWith(p) || bare === p.replace(/\/$/, ""))) return null
+    const base = root.base.endsWith("/") ? root.base : root.base + "/"
+    if (bare === base.replace(/\/$/, "")) bare = "/"
+    else if (bare.startsWith(base)) bare = "/" + bare.slice(base.length)
+    else return null
+  }
+  // a page `a/b` is the file a/b.html, so its links resolve from a/; a page `a/` from a/
+  const dir = from.endsWith("/") || from === "" ? from : from.slice(0, from.lastIndexOf("/") + 1)
+  const joined = bare.startsWith("/") ? bare : dir + bare
+  const parts: string[] = []
+  for (const p of joined.split("/")) {
+    if (p === "..") parts.pop()
+    else if (p !== "." && p !== "") parts.push(p)
+  }
+  let out = parts.join("/")
+  if (bare.endsWith("/") && out !== "") out += "/"
+  try {
+    return decodeURIComponent(out)
+  } catch {
+    return out
+  }
+}
+
+function walk(node: Root | RootContent, visit: (e: Element) => void) {
+  if (node.type === "element") visit(node)
+  if ("children" in node) for (const c of node.children) walk(c, visit)
+}
+
+export function readPage(file: string, html: string, root: SiteRoot = domainRoot): Page {
+  const tree = fromHtml(html)
+  const page: Page = {
+    url: urlOf(file),
+    title: "",
+    htmlBytes: Buffer.byteLength(html),
+    htmlGzip: gz(html),
+    scripts: [],
+    styles: [],
+    external: [],
+    links: [],
+    inlineScriptBytes: 0,
+  }
+  const local = (ref: string, into: string[]) => {
+    if (/^(https?:)?\/\//.test(ref)) page.external.push(ref)
+    else {
+      const r = resolveLink(page.url, ref, root)
+      if (r !== null) into.push(r)
+    }
+  }
+  walk(tree, (e) => {
+    const p = e.properties
+    if (e.tagName === "title" && !page.title) page.title = toString(e).trim()
+    if (e.tagName === "meta" && String(p.httpEquiv ?? "").toLowerCase() === "refresh") {
+      page.redirect = String(p.content ?? "").replace(/^\s*\d+\s*;\s*url=/i, "")
+    }
+    if (e.tagName === "script") {
+      if (typeof p.src === "string") local(p.src, page.scripts)
+      else page.inlineScriptBytes += Buffer.byteLength(toString(e))
+    }
+    if (e.tagName === "link" && typeof p.href === "string") {
+      const rel = ([] as unknown[]).concat(p.rel ?? []).map(String)
+      if (rel.includes("stylesheet")) local(p.href, page.styles)
+      else if (rel.includes("preload") || rel.includes("modulepreload")) local(p.href, page.scripts)
+    }
+    if (e.tagName === "a" && typeof p.href === "string") page.links.push(p.href)
+  })
+  return page
+}
+
+function listFiles(dir: string): string[] {
+  const out: string[] = []
+  const rec = (d: string) => {
+    for (const e of fs.readdirSync(path.join(dir, d), { withFileTypes: true })) {
+      const rel = d ? `${d}/${e.name}` : e.name
+      if (e.isDirectory()) rec(rel)
+      else out.push(rel)
+    }
+  }
+  rec("")
+  return out.sort()
+}
+
+export function exists(files: Set<string>, sitePath: string): boolean {
+  return candidates(sitePath).some((c) => files.has(c))
+}
+
+/**
+ * Reads every page of a built site. A folder page (`a/index.html`) is served at both `a/` and
+ * `a` (GitHub Pages answers both without a redirect, and sites link to both), so its links are
+ * checked from both URLs; a link broken from either is reported with the URL it fails from.
+ */
+export function weighStatic(dir: string, name: string, root: SiteRoot = domainRoot): SiteWeight {
+  const files = listFiles(dir)
+  const fileSet = new Set(files)
+  const pages: Page[] = []
+  const assets: Record<string, Asset> = {}
+  const broken: SiteWeight["broken"] = []
+  for (const f of files.filter((f) => f.endsWith(".html"))) {
+    const page = readPage(f, fs.readFileSync(path.join(dir, f), "utf8"), root)
+    pages.push(page)
+    for (const a of [...page.scripts, ...page.styles]) {
+      if (assets[a] || !fileSet.has(a)) continue
+      const b = fs.readFileSync(path.join(dir, a))
+      assets[a] = { bytes: b.length, gzip: gz(b) }
+    }
+    const froms = page.url.endsWith("/") ? [page.url, page.url.slice(0, -1)] : [page.url]
+    for (const href of page.links) {
+      for (const from of froms) {
+        const target = resolveLink(from, href, root)
+        if (target !== null && !exists(fileSet, target)) broken.push({ from, href })
+      }
+    }
+  }
+  return { name, dir, root, pages, assets, files, broken }
+}
+
+/** the pages a browser run loads: the front page and n-1 content pages spread over the site */
+export function sample(pages: Page[], n: number): Page[] {
+  const content = pages.filter((p) => !p.redirect && p.url !== "" && p.url !== "404")
+  const front = pages.find((p) => p.url === "")
+  const picked: Page[] = front ? [front] : []
+  const k = Math.max(0, n - picked.length)
+  for (let i = 0; i < k && i < content.length; i++) {
+    picked.push(content[Math.floor((i * content.length) / k)])
+  }
+  return picked
+}
+
+/** the part of Playwright's API the harness uses (Playwright is not a dependency, see below) */
+interface Chromium {
+  launch(): Promise<{
+    newContext(): Promise<{
+      newPage(): Promise<{
+        on(event: "requestfailed", f: (r: { url(): string }) => void): void
+        on(
+          event: "response",
+          f: (r: {
+            url(): string
+            status(): number
+            body(): Promise<Buffer>
+            request(): { resourceType(): string }
+          }) => void,
+        ): void
+        goto(url: string, o: { waitUntil: "load" }): Promise<unknown>
+        waitForLoadState(state: "networkidle", o: { timeout: number }): Promise<void>
+      }>
+      close(): Promise<void>
+    }>
+    close(): Promise<void>
+  }>
+}
+
+async function serve(dir: string): Promise<{ origin: string; close: () => void }> {
+  const handler = (await import("serve-handler")).default
+  const server = http.createServer((req, res) =>
+    handler(req, res, { public: dir, cleanUrls: true }),
+  )
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r))
+  const port = (server.address() as { port: number }).port
+  return { origin: `http://127.0.0.1:${port}`, close: () => server.close() }
+}
+
+export async function weighBrowser(dir: string, pages: Page[]): Promise<BrowserLoad[]> {
+  // Playwright is installed globally where the harness runs (NODE_PATH, which only require
+  // honours); it is not a dependency of the engine
+  const { chromium } = createRequire(import.meta.url)("playwright") as { chromium: Chromium }
+  const { origin, close } = await serve(dir)
+  const browser = await chromium.launch()
+  const loads: BrowserLoad[] = []
+  try {
+    for (const page of pages) {
+      const ctx = await browser.newContext()
+      const tab = await ctx.newPage()
+      const load: BrowserLoad = {
+        url: page.url,
+        requests: [],
+        local: {},
+        externalHosts: [],
+        failed: [],
+      }
+      const pending: Promise<void>[] = []
+      tab.on("requestfailed", (r) => load.failed.push(r.url()))
+      tab.on("response", (r) => {
+        const u = r.url()
+        if (!u.startsWith(origin)) {
+          const host = new URL(u).host
+          if (!load.externalHosts.includes(host)) load.externalHosts.push(host)
+          load.requests.push({
+            url: u,
+            type: r.request().resourceType(),
+            status: r.status(),
+            bytes: 0,
+            gzip: 0,
+          })
+          return
+        }
+        pending.push(
+          r
+            .body()
+            .then((b) => {
+              const rel = decodeURIComponent(u.slice(origin.length + 1).split("?")[0])
+              const entry = {
+                url: rel,
+                type: r.request().resourceType(),
+                status: r.status(),
+                bytes: b.length,
+                gzip: gz(b),
+              }
+              load.requests.push(entry)
+              load.local[rel] = { bytes: b.length, gzip: entry.gzip }
+            })
+            .catch(() => {}),
+        )
+      })
+      await tab.goto(`${origin}/${encodeURI(page.url)}`, { waitUntil: "load" })
+      await tab.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {})
+      await Promise.all(pending)
+      loads.push(load)
+      await ctx.close()
+    }
+  } finally {
+    await browser.close()
+    close()
+  }
+  return loads
+}
+
+/** static bytes of one page: HTML plus its local scripts and stylesheets, gzipped */
+export function staticGzip(site: SiteWeight, p: Page): number {
+  return (
+    p.htmlGzip + [...p.scripts, ...p.styles].reduce((t, a) => t + (site.assets[a]?.gzip ?? 0), 0)
+  )
+}
+
+const pct = (xs: number[], q: number) => {
+  if (xs.length === 0) return 0
+  const s = [...xs].sort((a, b) => a - b)
+  return s[Math.min(s.length - 1, Math.floor(q * s.length))]
+}
+const kb = (b: number) => `${(b / 1024).toFixed(b < 10240 ? 1 : 0)} KB`
+
+export function summarise(site: SiteWeight) {
+  const pages = site.pages.filter((p) => !p.redirect)
+  const staticBytes = pages.map((p) => staticGzip(site, p))
+  const js = (p: Page) => p.scripts.reduce((t, a) => t + (site.assets[a]?.gzip ?? 0), 0)
+  const hosts = new Map<string, number>()
+  for (const p of pages)
+    for (const h of new Set(p.external.map((u) => new URL(u, "https://x/").host)))
+      hosts.set(h, (hosts.get(h) ?? 0) + 1)
+  const browserTotals = (site.browser ?? []).map((l) => ({
+    url: l.url,
+    gzip: Object.values(l.local).reduce((t, a) => t + a.gzip, 0),
+    js: l.requests
+      .filter((r) => r.type === "script" && !r.url.startsWith("http"))
+      .reduce((t, r) => t + r.gzip, 0),
+    data: l.requests
+      .filter((r) => (r.type === "fetch" || r.type === "xhr") && !r.url.startsWith("http"))
+      .reduce((t, r) => t + r.gzip, 0),
+    requests: l.requests.length,
+    external: l.externalHosts,
+  }))
+  return {
+    name: site.name,
+    pages: pages.length,
+    redirects: site.pages.length - pages.length,
+    files: site.files.length,
+    outputBytes: site.files.reduce((t, f) => t + fs.statSync(path.join(site.dir, f)).size, 0),
+    htmlGzipMedian: pct(
+      pages.map((p) => p.htmlGzip),
+      0.5,
+    ),
+    htmlGzipMax: Math.max(0, ...pages.map((p) => p.htmlGzip)),
+    staticMedian: pct(staticBytes, 0.5),
+    staticMax: Math.max(0, ...staticBytes),
+    jsMedian: pct(pages.map(js), 0.5),
+    broken: site.broken.length,
+    externalHosts: [...hosts.entries()].sort((a, b) => b[1] - a[1]),
+    browser: browserTotals,
+  }
+}
+
+export interface Comparison {
+  missing: string[]
+  added: string[]
+  retitled: { url: string; old: string; new: string }[]
+  newlyBroken: { from: string; href: string }[]
+  fixed: { from: string; href: string }[]
+}
+
+/** what changed from `a` to `b`: URLs are compared as served (`x` and `x.html` are one URL) */
+export function compare(a: SiteWeight, b: SiteWeight): Comparison {
+  const key = (p: Page) => p.url.replace(/\/$/, "/index")
+  const urlsA = new Map(a.pages.map((p) => [key(p), p]))
+  const urlsB = new Map(b.pages.map((p) => [key(p), p]))
+  const filesB = new Set(b.files)
+  const missing = [...urlsA.keys()].filter((u) => !urlsB.has(u)).sort()
+  const added = [...urlsB.keys()].filter((u) => !urlsA.has(u)).sort()
+  // a page that became another kind of file (e.g. a PDF) still answers
+  const missingReally = missing.filter((u) => !exists(filesB, u.replace(/\/index$/, "/")))
+  const retitled: Comparison["retitled"] = []
+  for (const [u, p] of urlsA) {
+    const q = urlsB.get(u)
+    if (q && q.title !== p.title) retitled.push({ url: u, old: p.title, new: q.title })
+  }
+  const id = (x: { from: string; href: string }) => `${x.from} -> ${x.href}`
+  const brokenA = new Set(a.broken.map(id))
+  const brokenB = new Set(b.broken.map(id))
+  return {
+    missing: missingReally,
+    added,
+    retitled,
+    newlyBroken: b.broken.filter((x) => !brokenA.has(id(x))),
+    fixed: a.broken.filter((x) => !brokenB.has(id(x))),
+  }
+}
+
+export function summaryTable(sites: SiteWeight[]): string {
+  let out =
+    "| site | pages | redirects | output | HTML per page (median / max) | static per page (median / max) | JS per page (median) | broken links | other hosts (pages) |\n" +
+    "|---|---|---|---|---|---|---|---|---|\n"
+  for (const s of sites.map(summarise)) {
+    out += `| ${s.name} | ${s.pages} | ${s.redirects} | ${(s.outputBytes / 1048576).toFixed(1)} MB | ${kb(s.htmlGzipMedian)} / ${kb(s.htmlGzipMax)} | ${kb(s.staticMedian)} / ${kb(s.staticMax)} | ${kb(s.jsMedian)} | ${s.broken} | ${s.externalHosts.map(([h, n]) => `${h} (${n})`).join(", ")} |\n`
+  }
+  const withBrowser = sites.filter((s) => s.browser?.length)
+  if (withBrowser.length) {
+    out +=
+      "\n| site | page | loaded in the browser (gzip) | of it scripts | of it fetched data | requests | other hosts |\n" +
+      "|---|---|---|---|---|---|---|\n"
+    for (const s of withBrowser.map(summarise))
+      for (const l of s.browser)
+        out += `| ${s.name} | \`/${l.url}\` | ${kb(l.gzip)} | ${kb(l.js)} | ${kb(l.data)} | ${l.requests} | ${l.external.join(", ")} |\n`
+  }
+  return out
+}
+
+function report(c: Comparison): string {
+  const list = (title: string, xs: string[]) =>
+    `${title}: ${xs.length}\n` +
+    xs
+      .slice(0, 50)
+      .map((x) => `  ${x}\n`)
+      .join("") +
+    (xs.length > 50 ? `  … ${xs.length - 50} more\n` : "")
+  return (
+    list("URLs missing in the new build", c.missing) +
+    list("URLs only in the new build", c.added) +
+    list(
+      "titles changed",
+      c.retitled.map((r) => `${r.url}: "${r.old}" -> "${r.new}"`),
+    ) +
+    list(
+      "links newly broken",
+      c.newlyBroken.map((x) => `${x.from} -> ${x.href}`),
+    ) +
+    list(
+      "links fixed",
+      c.fixed.map((x) => `${x.from} -> ${x.href}`),
+    )
+  )
+}
+
+async function main(argv: string[]) {
+  const [cmd, ...rest] = argv
+  const read = (f: string) => JSON.parse(fs.readFileSync(f, "utf8")) as SiteWeight
+  if (cmd === "summary") {
+    process.stdout.write(summaryTable(rest.map(read)))
+    return
+  }
+  if (cmd === "compare") {
+    const [a, b] = rest.map(read)
+    const c = compare(a, b)
+    process.stdout.write(report(c))
+    process.stdout.write("\n" + summaryTable([a, b]))
+    if (c.missing.length || c.newlyBroken.length) process.exitCode = 2
+    return
+  }
+  if (cmd !== "weigh")
+    throw new Error("usage: parity.ts weigh DIR ... | compare A.json B.json | summary A.json ...")
+  let dir = "",
+    name = "",
+    out = "",
+    browser = 0
+  const root: SiteRoot = { base: "/", external: [] }
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i]
+    if (a === "--name") name = rest[++i]
+    else if (a === "--base") root.base = rest[++i]
+    else if (a === "--external") root.external.push(rest[++i])
+    else if (a === "--out") out = rest[++i]
+    else if (a === "--browser") browser = Number(rest[++i])
+    else dir = a
+  }
+  if (!dir) throw new Error("no directory given")
+  dir = path.resolve(dir)
+  const site = weighStatic(dir, name || path.basename(dir), root)
+  if (browser > 0) site.browser = await weighBrowser(dir, sample(site.pages, browser))
+  if (out) fs.writeFileSync(out, JSON.stringify(site))
+  process.stdout.write(summaryTable([site]))
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch((e) => {
+    console.error(e instanceof Error ? e.message : e)
+    process.exit(1)
+  })
+}

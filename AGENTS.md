@@ -16,12 +16,13 @@ or say so plainly.
 
 ## The repository
 
-| where         | what                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `quartz/`     | Quartz 4 with MathStruct's plugins and fixes (`MATHSTRUCT.md` lists them)                                                |
-| `mathstruct/` | the shared preset (`config.ts`, `layout.ts`), the wordmark, and `site.sh`, which builds one site                         |
-| `docs/`       | upstream Quartz's documentation; CI builds it with the preset as a smoke test                                            |
-| `vault/`      | this project's own notes: `Project/` (status, decisions, problems, specifications, the feature backlog) and `templates/` |
+| where         | what                                                                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quartz/`     | Quartz 4 with MathStruct's plugins and fixes (`MATHSTRUCT.md` lists them)                                                                                                              |
+| `mathstruct/` | the shared preset (`config.ts`, `layout.ts`), the wordmark, and `site.sh`, which builds one site                                                                                       |
+| `docs/`       | upstream Quartz's documentation; CI builds it with the preset as a smoke test                                                                                                          |
+| `tools/`      | `survey.ts` (what a vault uses), `parity.ts` (URLs, links and bytes per page of a built site; two builds compared), `baseline.sh` (builds sites with an engine checkout and runs both) |
+| `vault/`      | this project's own notes: `Project/` (status, decisions, problems, specifications, the feature backlog) and `templates/`                                                               |
 
 `vault/Start Here.md` gives the conventions; read it before writing a note.
 
@@ -43,7 +44,9 @@ These are decided (`vault/Project/Decisions/Q-ADR-0002 Static, small and not bou
 **Gates.** Before a commit: `npx tsc --noEmit`, `npx prettier --check .`, `npm test`, and
 `npx quartz build -d docs` (CI runs the same, `.github/workflows/mathstruct.yaml`). A change to
 rendering is also tried on at least one real site: `QUARTZ_DIR=<this checkout> site/build.sh` in
-that site's repository. Say which sites were built and which were not.
+that site's repository, and its output compared with a build from `main` by `tools/parity.ts
+compare` (no URL may go missing, no link newly break). Say which sites were built and which were
+not.
 
 **Feature backlog.** `vault/Project/Feature Backlog/` is kept current without being asked:
 `Feature Backlog.md` is the index (conventions, the dependency graph), each section has its own

@@ -15,6 +15,7 @@
 | `Project/Problems/` | problems (`QP-nnn`), indexed in [[Problem Log]] |
 | `Project/Specifications/` | contracts the sites rely on (`Q-SPEC-nnn`), indexed in [[Specifications]] |
 | `Project/Feature Backlog/` | the [[Feature Backlog]]: an index and one note per section |
+| `Project/Measurements/` | measurements of the sites, each named by its date, e.g. [[Baseline 2026-12-17]] |
 | `templates/` | templates for the three record types above (not published) |
 
 The `Q` prefix keeps these records apart from Lenticulum.jl's (`L-ADR`, `LP`), Sophia's

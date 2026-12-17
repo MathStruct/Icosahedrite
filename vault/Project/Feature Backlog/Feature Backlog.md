@@ -23,12 +23,13 @@ section.
 
 | id | section | what |
 |---|---|---|
-| A | [[Backlog A Astro Rebuild]] | the engine rebuilt on Astro, checked against the Quartz builds, and the sites switched one by one ([[Q-ADR-0003 Rebuild the engine on Astro]], proposed) |
+| A | [[Backlog A Astro Rebuild]] | the engine rebuilt on Astro, checked against the Quartz builds, and the sites switched one by one ([[Q-ADR-0003 Rebuild the engine on Astro]], accepted 2026-12-17) |
+| B | [[Backlog B Bridge]] | fixes to the Quartz engine the sites run on until they switch; each superseded by an A row |
 
 Further sections are added for the improvements Daniel lists (asked for 2026-12-17, list not yet
 given).
 
-Done rows: none yet. Each month gets a note `Backlog Done <yyyy-mm>`, newest first.
+Done rows: [[Backlog Done 2026-12]] (one note per month, newest first).
 
 **Keeping it current.** A new row goes into its section's note with the next free number of that
 section. A row that is done is removed from its section's note and written, with its id, at the top
@@ -39,25 +40,24 @@ below, mark it done there or remove it.
 
 ```mermaid
 graph LR
-  A1[A1 survey<br/>the vaults] --> A3[A3 engine<br/>skeleton]
-  A2[A2 parity<br/>harness] --> A10[A10 size<br/>budget in CI]
-  A3 --> A4[A4 markdown<br/>pipeline]
+  A3[A3 engine<br/>skeleton] --> A4[A4 markdown<br/>pipeline]
   A3 --> A5[A5 list pages<br/>and redirects]
   A3 --> A6[A6 feeds<br/>and indexes]
   A3 --> A7[A7 layout and<br/>components]
   A7 --> A8[A8 client<br/>features]
+  A4 --> A15[A15 unresolved<br/>links]
   A4 --> A9[A9 site<br/>interface]
   A5 --> A9
   A6 --> A9
   A8 --> A9
   A9 --> A11[A11 switch<br/>the sites]
-  A10 --> A11
+  A10[A10 size<br/>budget in CI] --> A11
   A11 --> A12[A12 landing pages<br/>into the engine]
   A11 --> A13[A13 retire<br/>Quartz]
 ```
 
 ## Proposed order
 
-A1 and A2 first: they cost little, are useful whether or not the rebuild is accepted, and give
-the numbers the rest is judged by. A3 waits for [[Q-ADR-0003 Rebuild the engine on Astro]] to be
-accepted. A14 (this vault as a site) can be done any time with the current engine.
+A1 and A2 are done ([[Baseline 2026-12-17]]). Next A3, then A4–A7 beside each other; A10 can
+start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
+their links now. A14 (this vault as a site) can be done any time with the current engine.

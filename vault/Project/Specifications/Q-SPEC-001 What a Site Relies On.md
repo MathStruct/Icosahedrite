@@ -1,15 +1,14 @@
 #design
 
-> **Status: draft (2026-12-17, Claude).** Related: [[Q-ADR-0001 One shared engine for every site]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Backlog A Astro Rebuild]]. Code: `mathstruct/site.sh`, `mathstruct/config.ts`, `mathstruct/layout.ts`.
+> **Status: draft (2026-12-17, Claude; §3 and §6 from the baseline of the six sites).** Related: [[Q-ADR-0001 One shared engine for every site]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Backlog A Astro Rebuild]]. Code: `mathstruct/site.sh`, `mathstruct/config.ts`, `mathstruct/layout.ts`.
 
-> Sources: code at commit 4e13764; `MATHSTRUCT.md`; surveyed 2026-12-17: the Lenticulum.jl vault (`vault/`, 288 notes) and mathstruct.org (`content/`, 24 notes) by `grep -rlE` counts; measured: [[QP-001 Every page downloads every feature]].
+> Sources: code at commit 4e13764; `MATHSTRUCT.md`; measured 2026-12-17: [[Baseline 2026-12-17]] (`tools/baseline.sh` over the six sites), [[QP-001 Every page downloads every feature]].
 
 ## Scope
 
 What the six sites rely on from the engine today, written down so that a rebuilt engine can be
 checked against it (the parity harness, A2) and a change to it is a visible decision. It
 describes the Quartz engine as it is; where the rebuild may differ on purpose, it says so.
-Not yet surveyed: the vaults of the CT-ML Wiki, LenticulumLM, Sophia and Moonkale (A1).
 
 ## The contract
 
@@ -43,29 +42,33 @@ The rebuild may rename these options; it must offer each of them or record in an
 
 ### §3 Markdown syntax in use
 
-Notes are markdown with YAML frontmatter. Files counted per vault (Lenticulum.jl / mathstruct.org):
+Notes are markdown with optional YAML frontmatter. The full counts per site are in
+[[Baseline 2026-12-17]]; in short (files that use it, of 1,505 notes on the six sites):
 
-| syntax | Lenticulum.jl | mathstruct.org | today |
-|---|---|---|---|
-| wikilinks `[[Note]]`, `[[Note\|label]]`, `[[Note#Heading]]`, labels with math or code | 285 | 21 | resolved by note name ("shortest"), across the whole vault |
-| embeds `![[…]]` | 0 | 1 | Obsidian embeds (images, notes) |
-| callouts `> [!type]` (foldable with `+`/`-`) | 45 | 4 | |
-| inline tags `#tag` (the tag line) | 288 | 2 | tag pages |
-| display math `$$…$$` (fences on their own lines), inline `$…$` | 85 | 4 | KaTeX by default; `math:` in frontmatter pins `typst` or `latex` |
-| ` ```typst ` fences, `math: typst` | 0 | 3 | Typst |
-| ` ```tikz ` fences (TikZJax format) | 12 | 3 | SVG at build time, cached, dark-mode variant |
-| ` ```tabs ` fences | 6 | 1 | tabs |
-| ` ```mermaid ` fences | 2 | 0 | rendered in the browser |
-| block ids `^id` | 5 | 1 | link targets |
-| highlights `==…==` | 5 | 0 | `<mark>` |
-| comments `%%…%%` | 0 | 5 | removed from the output |
-| footnotes `[^1]` | 1 | 0 | GFM footnotes |
-| GFM tables, task lists, strikethrough; code with syntax highlighting | yes | yes | |
+| syntax | used by | today |
+|---|---|---|
+| wikilinks `[[Note]]`, `[[Note\|label]]`, `[[Note#Heading]]`, labels with math or code | all six (1,460 notes, 18,759 links) | resolved by note name ("shortest"), across the whole vault |
+| inline math `$…$`, display math `$$…$$` (fences on their own lines) | five (25,566 inline formulas) | KaTeX by default; `math:` in frontmatter pins `typst` or `latex`; a chain per site |
+| inline tags `#tag` (the tag line) | four (1,229 notes) | tag pages |
+| tables | all six | GFM |
+| ` ```tabs ` fences | CT-ML Wiki (321 notes), Lenticulum.jl | tabs |
+| ` ```tikz ` fences (TikZJax format) | four (72 notes) | SVG at build time, cached, dark-mode variant |
+| ` ```mermaid ` fences | Moonkale (26 notes), Lenticulum.jl | rendered in the browser |
+| callouts `> [!type]` (note, important, warning, success, tip, info, quote) | four (113 notes) | |
+| code with syntax highlighting (sh, haskell, julia, rust, toml, sql, cypher, datalog, …) | all six | |
+| markdown links to notes `[a](b)`, images `![](…)` | five | |
+| block ids `^id` | LenticulumLM, Lenticulum.jl (292 uses) | link targets |
+| ` ```typst ` fences | mathstruct.org | Typst |
+| embeds `![[…]]` | Moonkale, CT-ML Wiki (6 uses) | Obsidian embeds |
+| comments `%%…%%` | mathstruct.org (5 uses) | removed from the output |
+| task lists | Moonkale (16 uses) | GFM |
+| footnotes, highlights `==…==`, foldable callouts | none | (supported today, unused) |
 
 Frontmatter keys the engine reads: `title`, `description`, `tags`, `aliases` (redirect pages),
 `created`/`modified`/`date`, `authors` (or `author`), `math` (or `mathEngine`), `lang`,
-`comments: false`, `draft: true`. mathstruct.org uses `title`, `description`, `tags`, `math`,
-`created`, `authors`; the Lenticulum.jl vault uses no frontmatter.
+`comments: false`, `draft: true`. In use: mathstruct.org `title`, `description`, `tags`, `math`,
+`created`, `authors`; Moonkale `title`, `tags`, `description`, `status`, `phase`, `date`; the
+other four almost none (their notes open with a tag line).
 
 Under [[Q-ADR-0002 Static, small and not bound to Obsidian]], syntax not in this table (Roam,
 ox-hugo, Obsidian features no vault uses) need not be supported.
@@ -82,6 +85,10 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
    `aliases:` entry, `404.html`.
 4. Every URL a site serves today keeps working after the rebuild, as the page or as a redirect.
    This is what the parity harness checks first.
+5. A folder page `a/index.html` is served at both `a/` and `a` (GitHub Pages answers both without
+   a redirect), and sites link to both. A page's links work from every URL it is served at; the
+   rebuild writes internal links root-relative with the base path (`/Sophia/a/b`), which meets this
+   by construction. Today's engine does not ([[QP-002 Folder pages beside a same-named note break their links]]).
 
 ### §5 Emitted files besides pages
 
@@ -100,7 +107,8 @@ The budget (proposed; the baseline is [[QP-001 Every page downloads every featur
 
 1. a page loads only the scripts and styles of the features on it;
 2. a text note with no math, diagram or comments loads at most 30 KB of gzipped JavaScript
-   before interaction (today: about 218 KB plus a 50 KB index on Quartz's docs);
+   and data before interaction (today: 214 KB of script plus the content index, 27 KB to 1.3 MB,
+   on every page of the five Quartz sites; [[Baseline 2026-12-17]]);
 3. KaTeX and TikZ styles and fonts load only on pages with math or diagrams;
 4. search, graph and Mermaid load their code and data when first used;
 5. the parity harness reports the bytes per page for both engines, and CI fails a change that
@@ -108,11 +116,13 @@ The budget (proposed; the baseline is [[QP-001 Every page downloads every featur
 
 ## Checked by
 
-Nothing yet: the parity harness (A2) and the budget check (A10) will check §1–§6.
+`tools/parity.ts` (A2): §4 (URLs missing or added between two builds, broken links from every URL
+a page is served at) and §6 (bytes per page, static and in the browser); `tools/survey.ts` (A1):
+§3; `tools/baseline.sh` runs both over the sites. The budget is not yet enforced in CI (A10).
 
 ## Open
 
 - §2: whether the rebuild keeps `siteConfig`/`siteLayout` as they are or a site's configuration
   is rewritten once at the switch ([[Q-ADR-0003 Rebuild the engine on Astro]]).
-- §3: the four vaults not yet surveyed (A1).
-- §6: the budget's numbers are proposals until measured on the sites (A2) and accepted.
+- §6: the budget's numbers are proposals until Daniel accepts them; they are now measured on the
+  sites ([[Baseline 2026-12-17]]).
