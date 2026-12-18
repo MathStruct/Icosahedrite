@@ -197,3 +197,13 @@ export function rootRelative(src: string, target: string, index: SlugIndex, base
   const url = new URL(transformLink(src, target, index), "https://site.invalid/" + src)
   return base + decode(url.pathname) + decode(url.hash)
 }
+
+/** Root-relative URL for an already resolved page slug. */
+export function pageHref(slug: string, base: string): string {
+  return base + "/" + stripSlashes(simplifySlug(slug), true)
+}
+
+export function segmentPrefixes(slug: string): string[] {
+  const segments = slug.split("/")
+  return segments.map((_, i) => segments.slice(0, i + 1).join("/"))
+}

@@ -3,13 +3,49 @@ import { getCollection } from "astro:content"
 import Note from "../layouts/Note.astro"
 import { routeOf } from "../lib/route"
 
+import Listing from "../layouts/Listing.astro"
+import { buildListings } from "../lib/listing"
+import { loadSite, splitBaseUrl } from "../lib/site"
+
 export async function getStaticPaths() {
   const notes = await getCollection("notes")
-  return notes.map((note) => ({ params: { slug: routeOf(note.id) }, props: { note } }))
+  const bySlug = new Map(notes.map((note) => [note.id, note]))
+  const { base } = splitBaseUrl(loadSite().baseUrl)
+  const { noteSlugs, folderPages, tagPages, redirects, warnings } = buildListings(notes, base)
+  for (const warning of warnings) console.warn(warning)
+
+  const listPages = [...new Map([...folderPages, ...tagPages].map((page) => [page.slug, page])).values()]
+  return [
+    ...noteSlugs.map((slug) => {
+      const note = bySlug.get(slug)!
+      return {
+        params: { slug: routeOf(slug) },
+        props: { slug, title: note.data.title, note, sections: [], redirect: undefined },
+      }
+    }),
+    ...listPages.map((page) => ({
+      params: { slug: routeOf(page.slug) },
+      props: {
+        slug: page.slug,
+        title: page.title,
+        note: page.content ? bySlug.get(page.content) : undefined,
+        sections: page.sections.map((section) => {
+          const description = section.content ? bySlug.get(section.content) : undefined
+          return { ...section, html: description?.rendered?.html, features: description?.data.features ?? [] }
+        }),
+        redirect: undefined,
+      },
+    })),
+    ...redirects.map(({ slug, href }) => ({
+      params: { slug: routeOf(slug) },
+      props: { slug, title: href, note: undefined, sections: [], redirect: href },
+    })),
+  ]
 }
 
-const { note } = Astro.props
-const { lang, cssclasses, description } = note.data.frontmatter
+const { note, slug, title, sections, redirect } = Astro.props
+const { lang, cssclasses, description } = note?.data.frontmatter ?? {}
+const features = [...new Set([...(note?.data.features ?? []), ...sections.flatMap((section) => section.features)])]
 const unescape = (s: string) =>
   s
     .replaceAll("&amp;", "&")
@@ -19,16 +55,31 @@ const unescape = (s: string) =>
     .replaceAll("&#039;", "'")
 // as Quartz's head: the frontmatter's description as written, else the one the pipeline found
 const metaDescription =
-  typeof description === "string" ? description : unescape(note.data.description.trim())
+  typeof description === "string" ? description : unescape(note?.data.description.trim() ?? "")
 ---
 
-<Note
-  title={note.data.title}
-  slug={note.id}
-  features={note.data.features}
-  lang={typeof lang === "string" ? lang : undefined}
-  classes={Array.isArray(cssclasses) ? cssclasses : []}
-  description={metaDescription}
->
-  <Fragment set:html={note.rendered?.html} />
-</Note>
+{
+  redirect ? (
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <title>{title}</title>
+        <link rel="canonical" href={redirect} />
+        <meta name="robots" content="noindex" />
+        <meta http-equiv="refresh" content={`0; url=${redirect}`} />
+      </head>
+    </html>
+  ) : (
+    <Note
+      title={title}
+      slug={slug}
+      features={features}
+      lang={typeof lang === "string" ? lang : undefined}
+      classes={Array.isArray(cssclasses) ? cssclasses : []}
+      description={metaDescription}
+    >
+      <Fragment set:html={note?.rendered?.html} />
+      <Listing slot="listing" sections={sections} />
+    </Note>
+  )
+}

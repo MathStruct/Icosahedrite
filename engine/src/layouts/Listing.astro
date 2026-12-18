@@ -1,0 +1,30 @@
+---
+import type { ListingSection } from "../lib/listing"
+
+interface Props {
+  sections: (ListingSection & { html?: string })[]
+}
+
+const { sections } = Astro.props
+---
+
+{
+  sections.map(({ heading, html, entries }) => (
+    <section>
+      {heading && <h2><a href={heading.href}>{heading.title}</a></h2>}
+      <Fragment set:html={html} />
+      <ul>
+        {entries.map((entry) => (
+          <li>
+            <a href={entry.href}>{entry.title}</a>
+            {entry.tags.length > 0 && (
+              <ul>
+                {entry.tags.map((tag) => <li><a href={tag.href}>{tag.title}</a></li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}

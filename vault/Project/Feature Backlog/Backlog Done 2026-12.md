@@ -5,6 +5,34 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-18
+
+A5: list pages and redirects. `engine/src/lib/listing.ts` computes, from the notes' data alone
+(tested without Astro, `engine/test/listing.test.ts`), the folder pages (every folder with notes,
+with or without `index.md`; a folder's own note, or a note `X.md` beside `X/`, above the listing;
+notes and subfolders, folders first, then by modified date, as Quartz's `PageList`), the tag pages
+(`tags/<tag>`, nested tags giving their prefixes, a vault note `tags/<tag>.md` above the listing;
+`tags/index` with up to ten notes per tag) and the alias redirects (meta refresh and canonical
+link, as `quartz/plugins/emitters/aliases.ts`; a relative alias resolved from the note's parent as
+Quartz does; skipped with a warning only when its output file is another page's).
+`engine/src/pages/[...slug].astro` renders them through the stand-in route; `404.astro` writes
+`404.html` with Quartz's English strings. Translations are left out of every listing. Links are
+root-relative, so a folder page's links work from `X` and `X/`
+([[QP-002 Folder pages beside a same-named note break their links]] solved in the engine).
+Measured in [[List Pages 2026-12-18]]: no URL missing on the six sites, 87 links fixed, newly
+broken only mathstruct.org's `/index.xml` (A6).
+
+Written by Codex (gpt-6.2-sol) from a brief; reviewed by Claude Opus headless (not the author).
+Review triage: (1) an alias named like a folder was skipped as colliding with the folder page:
+right, Quartz writes `X.html` beside `X/index.html`; fixed, and Codex's own test that expected the
+skip corrected. (2) an alias `a/index` beside a note `a` was skipped: right, same cause, fixed.
+(3) an alias at the path of a note that is never emitted (`tags/<unused>`) was skipped: right,
+fixed (only emitted pages claim a path). (4) a relative alias on the root `index` was rejected:
+right, fixed. Each with a test written first that failed. (5) a vault note `404.md` is not built:
+a choice, Quartz's result there is a race between two emitters; left, noted in Status. (6) listing
+order ignores `defaultDateType`: right, the engine has no such site option yet; open for A9.
+(7) listing titles and the 404's strings are English only (Quartz's i18n): right; open for A7.
+
 ## 2026-12-17
 
 A4: the markdown pipeline (`engine/src/lib/markdown.ts`, the steps in

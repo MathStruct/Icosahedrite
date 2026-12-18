@@ -7,46 +7,40 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-17: backlog sections C–E added from Daniel's specification v2; A4 done, the new engine renders the six vaults' notes as Quartz
-does (content links, text and elements compared page by page).
+**Last updated:** 2026-12-18: A5 done; the new engine writes folder pages, tag pages, alias
+redirects and `404.html`, and on the six sites no URL Quartz serves is missing.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what every site builds from; Quartz 4.5.2 with MathStruct's plugins (4e13764) |
-| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline); Quartz unchanged; not merged |
+| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects); Quartz unchanged; not merged |
 
 ## Done last
 
-- A4 ([[Backlog Done 2026-12]]): the markdown pipeline, `engine/src/lib/markdown.ts` and
-  `engine/src/lib/transformers/`, Quartz's preset transformers ported and run in the same order;
-  embeds of notes expanded after every note is rendered; dates; each page records the features it
-  uses (`transformers/data.ts`), and KaTeX's and TikZ's stylesheets are linked only where used.
-- [[Markdown Pipeline 2026-12-17]]: on the six sites no content link differs from Quartz's; the
-  text differs only in quote marks (the engine's smartypants is right), the elements only in seven
-  of Sophia's notes with a loose list (CommonMark, the engine's mdast is right). Newly broken links:
-  only tag pages (A5) and mathstruct.org's attachments (A6).
-- `tools/parity.ts compare` now compares each article's text (whitespace aside) and elements
-  (*text differs*, *elements differ*); `tools/site-json.ts` passes `math`, `dateSources` and the
-  TikZ cache.
+- A5 ([[Backlog Done 2026-12]]): `engine/src/lib/listing.ts` (folder pages, tag pages, alias
+  redirects, computed from the notes' data, tested without Astro), rendered by
+  `engine/src/pages/[...slug].astro` and `engine/src/layouts/Listing.astro`; `404.astro`.
+  Implemented by Codex, reviewed by Claude headless; four alias defects found and fixed with tests
+  (triage in the done note).
+- [[List Pages 2026-12-18]]: no URL missing on any of the six sites; the 87 links of QP-002 work in
+  the engine; newly broken only mathstruct.org's `/index.xml` (33 pages, A6). The 33 links counted
+  as attachments on 2026-12-17 are these RSS links. Element differences are the listing pages'
+  `<article>` (A7) and the seven loose lists.
 
 ## Next
 
-1. A5 (folder pages, tag pages, alias redirects, 404): closes every missing URL and every newly
-   broken link but the attachments. Facts: tags are in each entry's `data.tags` (slugs, inline
-   tags included), aliases in `data.aliases` (slugs); folder pages are written at the stand-in
-   route of `engine/src/lib/route.ts`; translations are left out of listings
-   (`data.translation` is set on them).
-2. A6 (attachments, feeds, search index) and A7 (layout; `data.toc`, `data.dates`,
-   `data.description`, `data.features` are there for it) can go beside it; A8 loads each
-   feature's script where `data.features` names it.
-3. A10 and A15 can start any time.
-4. Daniel: the size budget of Q-SPEC-001 §6; whether section B is worth doing.
-5. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
-   C22, the two-pass build. While doing A5–A7, keep content loading apart from rendering so
-   cards and the pass-1 index plug in without rewriting templates; settle C16 (prefetch or client
-   router) and C19 (popovers in place of link previews) when designing A8.
+1. A6 (attachments, feeds, search index): `index.xml` is the last newly broken link. A7 (layout;
+   `data.toc`, `data.dates`, `data.description`, `data.features` are there, and the listing's
+   markup in `Listing.astro` is a stand-in) can go beside it; A8 loads each feature's script where
+   `data.features` names it.
+2. A10 and A15 can start any time.
+3. Daniel: the size budget of Q-SPEC-001 §6; whether section B is worth doing.
+4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
+   C22, the two-pass build. Listings are computed apart from rendering (`lib/listing.ts`); keep it
+   so in A6–A7, so cards and the pass-1 index plug in without rewriting templates; settle C16
+   (prefetch or client router) and C19 (popovers in place of link previews) when designing A8.
 
 ## How to rerun the comparisons
 
@@ -65,6 +59,15 @@ The engine alone: `cd engine && npm run build` builds this vault into `engine/di
 (`engine/src/lib/site.ts` names the fields).
 
 ## Open
+
+- Listing order follows the modified date always; Quartz follows the site's `defaultDateType`
+  (the preset's default is `modified`). The engine's site options have no such field yet (A9).
+- Listing titles (`Folder: …`, `Tag: …`, `Tag Index`) and the 404 page are in English only;
+  Quartz takes them from `i18n(locale)` (A7).
+- A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two
+  emitters race for that file).
+- `engine/src/layouts/Note.astro` links KaTeX's CSS 0.16.11 while KaTeX is pinned to 0.16.21
+  (seen 2026-12-18, not checked whether it matters).
 
 - The baseline counts no bytes from other hosts (fonts, KaTeX and TikZJax CSS, giscus).
 - The vault itself is not published (A14).
