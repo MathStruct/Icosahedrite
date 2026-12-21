@@ -15,7 +15,9 @@ test("entries are sorted by the site's date type", () => {
     note("a/Second", { dates: { created: "2025-02-01", modified: "2025-03-01" } }),
   ]
   const order = (type?: "created") =>
-    buildListings(notes, "", type).folderPages[0].sections[0].entries.map((e) => e.title)
+    buildListings(notes, "", { defaultDateType: type }).folderPages[0].sections[0].entries.map(
+      (e) => e.title,
+    )
   assert.deepEqual(order(), ["a/First", "a/Second"])
   assert.deepEqual(order("created"), ["a/Second", "a/First"])
 })
@@ -164,4 +166,33 @@ test("a relative alias resolves as Quartz resolves it", () => {
     ],
   )
   assert.deepEqual(warnings, [])
+})
+
+test("entries have their date, byline and tags; sections say how many there are", () => {
+  const notes = [
+    note("a/First", {
+      dates: { modified: "2026-01-01T00:00:00.000Z" },
+      frontmatter: { authors: ["Ada Lovelace"] },
+      tags: ["t"],
+    }),
+    note("a/b/c/Deep", { dates: { modified: "2026-02-01T00:00:00.000Z" }, tags: ["t"] }),
+  ]
+  const { folderPages, tagPages } = buildListings(notes, "/S")
+  const [{ summary, entries }] = folderPages[0].sections
+  assert.equal(summary, "2 items under this folder.")
+  // a folder without a note has the date of the newest note in it, at any depth
+  assert.deepEqual(
+    entries.map(({ title, date }) => [title, date]),
+    [
+      ["b", "2026-02-01T00:00:00.000Z"],
+      ["a/First", "2026-01-01T00:00:00.000Z"],
+    ],
+  )
+  assert.deepEqual(entries[1].authors, [
+    { name: "Ada Lovelace", href: "https://mathstruct.org/people/ada-lovelace" },
+  ])
+  assert.deepEqual(entries[1].tags, [{ title: "t", href: "/S/tags/t" }])
+  const index = tagPages.find(({ slug }) => slug === "tags/index")!
+  assert.equal(index.summary, "Found 1 total tags.")
+  assert.equal(index.sections[0].summary, "2 items with this tag.")
 })

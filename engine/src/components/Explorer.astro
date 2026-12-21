@@ -1,0 +1,211 @@
+---
+/**
+ * The site's folders and notes. The page has the list open down to itself; the content of the
+ * other folders is in `static/explorer.json`, fetched when one is opened (or was left open on an
+ * earlier page). Without scripts a folder's name still leads to its page.
+ *
+ * On a phone the list is a popover under a menu button; on wider screens the same element is
+ * simply in the sidebar.
+ *
+ * The script in the list's element scrolls the list to the page it is on before the first paint.
+ */
+import { loadSite, splitBaseUrl } from "../lib/site"
+import { stringsFor } from "../lib/strings"
+import { siteShell } from "../siteShell"
+
+interface Props {
+  locale: string
+  slug: string
+}
+
+const site = loadSite()
+const strings = stringsFor(Astro.props.locale)
+const list = (await siteShell()).explorer(Astro.props.slug)
+const { base } = splitBaseUrl(site.baseUrl)
+---
+
+<nav class="explorer" aria-label={strings.explorer} data-base={`${base}/`}>
+  <button type="button" class="menu" popovertarget="explorer" aria-label={strings.menu}></button>
+  <div id="explorer" class="panel" popover>
+    <button
+      type="button"
+      class="menu close"
+      popovertarget="explorer"
+      popovertargetaction="hide"
+      aria-label={strings.close}
+    >
+    </button>
+    <details open><summary class="panel-title">{strings.explorer}</summary></details>
+    <ul class="scroll-list" set:html={list} />
+  </div>
+  <script is:inline>
+    {
+      const list = document.currentScript.previousElementSibling.lastElementChild
+      const here = list.querySelector("[aria-current]")
+      if (here) {
+        const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop = top - list.clientHeight / 3
+      }
+    }
+  </script>
+</nav>
+
+<script>
+  import { explorerItems, type ExplorerNode } from "../lib/explorer"
+
+  const explorer = document.querySelector<HTMLElement>(".explorer")!
+  const base = explorer.dataset.base!
+  const key = `explorer:${base}`
+  const linkOf = (folder: Element) => folder.querySelector("a")!.getAttribute("href")!
+
+  /** the folders the reader opened, besides those the page is in */
+  const opened = new Set<string>(JSON.parse(localStorage.getItem(key) ?? "[]"))
+
+  let tree: Promise<ExplorerNode[]> | undefined
+  const loadTree = () =>
+    (tree ??= fetch(`${base}static/explorer.json`).then((response) => response.json()))
+
+  async function fill(folder: HTMLDetailsElement) {
+    const list = folder.querySelector("ul")!
+    if (list.childElementCount) return
+    const href = linkOf(folder)
+    let nodes: ExplorerNode[] | undefined = await loadTree()
+    for (const segment of href.slice(base.length, -1).split("/"))
+      nodes = nodes?.find(([, name, children]) => children && name === segment)?.[2]
+    if (list.childElementCount || !nodes) return
+    list.innerHTML = explorerItems(nodes, href, "", (child) => opened.has(child))
+  }
+
+  for (const folder of explorer.querySelectorAll<HTMLDetailsElement>("li > details:not([open])"))
+    if (opened.has(linkOf(folder))) fill(folder).then(() => (folder.open = true))
+
+  // `toggle` does not bubble
+  explorer.addEventListener(
+    "toggle",
+    ({ target }) => {
+      if (target instanceof HTMLDetailsElement && target.open && target.matches("li > *"))
+        fill(target)
+    },
+    true,
+  )
+  explorer.addEventListener("click", ({ target }) => {
+    const summary = target instanceof Element && !target.closest("a") && target.closest("summary")
+    const folder = summary && summary.parentElement
+    if (!(folder instanceof HTMLDetailsElement) || !folder.matches("li > *")) return
+    // the click has not toggled it yet
+    if (folder.open) opened.delete(linkOf(folder))
+    else opened.add(linkOf(folder))
+    localStorage.setItem(key, JSON.stringify([...opened]))
+  })
+</script>
+
+<style is:global>
+  .explorer {
+    display: flex;
+    flex-direction: column;
+    min-height: 1.4rem;
+
+    li {
+      line-height: 1.6rem;
+    }
+    li > a {
+      font-weight: 400;
+      opacity: 0.75;
+      &:hover {
+        opacity: 1;
+      }
+    }
+    & [aria-current] {
+      font-weight: 600;
+      opacity: 1;
+    }
+
+    li > details {
+      & > summary {
+        display: flex;
+        align-items: center;
+        list-style: none;
+        cursor: pointer;
+        font-family: var(--headerFont);
+        font-size: 0.95rem;
+        line-height: 1.6rem;
+        &::-webkit-details-marker {
+          display: none;
+        }
+        &::before {
+          content: "";
+          flex: none;
+          width: 12px;
+          height: 12px;
+          margin-right: 5px;
+          background: var(--dark);
+          mask: var(--chevron);
+          transition: rotate 0.3s ease;
+        }
+      }
+      &:not([open]) > summary::before {
+        rotate: -90deg;
+      }
+      & > ul {
+        list-style: none;
+        margin: 0 0 0 6px;
+        padding: 0 0 0 0.8rem;
+        border-left: 1px solid var(--lightgray);
+      }
+    }
+
+    .menu {
+      display: none;
+      flex: none;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: none;
+      cursor: pointer;
+      background: var(--darkgray);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 12h16M4 6h16M4 18h16'/%3E%3C/svg%3E")
+        center / 24px no-repeat;
+      &.close {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+      }
+    }
+
+    /* in the sidebar, as if it were not a popover */
+    & > .panel {
+      @media (min-width: 801px) {
+        position: static;
+        display: flex;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        border: none;
+        overflow: visible;
+        color: inherit;
+        background: none;
+      }
+      @media (max-width: 800px) {
+        &:not(:popover-open) {
+          display: none;
+        }
+        box-sizing: border-box;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        margin: 0;
+        padding: 1rem;
+        border: none;
+        color: inherit;
+        background: var(--light);
+        & > details {
+          display: none;
+        }
+      }
+    }
+    @media (max-width: 800px) {
+      .menu {
+        display: block;
+      }
+    }
+  }
+</style>

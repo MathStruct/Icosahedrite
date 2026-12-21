@@ -38,6 +38,9 @@ The site's configuration sets (`mathstruct/config.ts` `SiteOptions`, `mathstruct
   `wordmarkStyle` (`integral`, `clef`), `wordmarkHref`, `explorer` options, `right` (extra
   components), `searchSites` (other sites the search looks through; default all MathStruct sites).
 
+The new engine has `folderOrder` for the explorer's `sortFn` and `recentNotes` for `right`
+([[Q-ADR-0005 The page shell without scripts]], proposed); `searchSites` comes with A8.
+
 The rebuild may rename these options; it must offer each of them or record in an ADR why not.
 
 ### §3 Markdown syntax in use

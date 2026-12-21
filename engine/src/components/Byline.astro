@@ -1,0 +1,30 @@
+---
+import type { Author } from "../lib/people"
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+  authors: Author[]
+}
+
+const { authors } = Astro.props
+const strings = stringsFor(Astro.props.locale)
+---
+
+{strings.by}{" "}{
+  authors.map(({ name, href }, i) => (
+    <>{i > 0 && ", "}<a class="author" href={href}>{name}</a></>
+  ))
+}
+
+<style is:global>
+  .author {
+    white-space: nowrap;
+    text-decoration: underline 1px var(--ms-line-strong);
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.2s var(--ms-ease);
+    &:hover {
+      text-decoration-color: var(--dark);
+    }
+  }
+</style>

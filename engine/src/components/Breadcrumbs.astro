@@ -1,0 +1,55 @@
+---
+import { stringsFor } from "../lib/strings"
+import type { Crumb } from "../lib/tree"
+
+interface Props {
+  locale: string
+  /** from the front page to this page, which is not a link */
+  crumbs: Crumb[]
+}
+
+const { crumbs } = Astro.props
+const strings = stringsFor(Astro.props.locale)
+---
+
+{
+  crumbs.length > 0 && (
+    <nav class="breadcrumbs" aria-label={strings.breadcrumbs}>
+      {crumbs.map(({ title, href }, i) =>
+        i < crumbs.length - 1 ? (
+          <a href={href}>{title}</a>
+        ) : (
+          <span aria-current="page">{title}</span>
+        ),
+      )}
+    </nav>
+  )
+}
+
+<style is:global>
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.4rem;
+    margin-top: 0.75rem;
+    font-family: var(--codeFont);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+    & > a {
+      color: inherit;
+      font-weight: 400;
+      &:hover {
+        color: var(--dark);
+      }
+      &::after {
+        content: "❯" / "";
+        margin-left: 0.4rem;
+        color: var(--gray);
+      }
+    }
+  }
+</style>

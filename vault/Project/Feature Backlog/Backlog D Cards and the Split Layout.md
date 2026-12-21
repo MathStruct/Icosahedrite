@@ -50,7 +50,7 @@ A functor $F : \mathcal{C} \to \mathcal{D}$ preserves identities and composition
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
 | D1 | `.card` content collection, the YAML edge parser (on cards and pages), the alias-to-UUID formatter, the typed-edge graph as lazily loaded JSON written in pass 1; `cards/<tag>` index pages; `page: true` promotion | planned | C22 | medium | none; the graph JSON only where loaded | the typed graph every other D row reads; a graph format for Moonkale |
-| D4 | The split frame: two panes by CSS, the draggable divider | planned | A7 | medium | ~1 KB, lazy (expectation) | the frame the card rail and comparisons use |
+| D4 | The split frame: two panes by CSS, the draggable divider | planned | — | medium | ~1 KB, lazy (expectation) | the frame the card rail and comparisons use |
 | D2 | Cards and relationships embedded in Markdown (```` ```card <id> ``` ````): a bordered box with content, tags and typed edge links; an embedded relationship shown by its type ("contrasts with", "generalizes") | planned | D1 | medium | none (static HTML) | cards read in place |
 | D3 | Typed edges used by the graph, search and backlinks (backlinks grouped by edge type) | planned | D1 | medium | about none: replaces untyped data | the types visible where links are |
 | D5 | The card rail: the article left, related cards right, grouped by edge type (examples, contrasts, generalizations), collapsed to title and tags and opened in place; optional scroll sync marks the cards of the paragraph in view (`IntersectionObserver`) | planned | D4, D1 | medium | static HTML; ~1 KB for scroll sync (expectation) | the payoff of cards and the split frame |

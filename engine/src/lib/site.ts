@@ -34,7 +34,39 @@ export interface SiteConfig {
   rss: boolean
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain */
   cname: boolean
+  /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
+   * site (`people/`) on the site that has the people's pages */
+  peoplePages: string
+  /** the footer's links, by their text */
+  footerLinks: Record<string, string>
+  /** giscus ids (from giscus.app): a thread under every page but the tag pages, stored in the
+   * repository's GitHub Discussions; a note opts out with `comments: false` */
+  comments?: { repo: string; repoId: string; category: string; categoryId: string }
+  /** false leaves the threads out, e.g. on a preview build */
+  commentsEnabled: boolean
+  /** an image next to the site's title, from the site's root (`static/icon.png`) */
+  icon?: string
+  /** the math∫truct wordmark: above the site's title, or as the title of a site named MathStruct */
+  wordmark: boolean
+  /** `clef` for math𝄞truct above the site's title */
+  wordmarkStyle: "integral" | "clef"
+  /** where the wordmark above the title links to */
+  wordmarkHref: string
+  /** folders the explorer lists before the others, by the last segment of their slug */
+  folderOrder: string[]
+  /** the newest notes, at the top of the right column of every note */
+  recentNotes?: {
+    title?: string
+    /** default 3 */
+    limit?: number
+    /** only the notes below this slug (`blog/`); also where "see more" links to */
+    folder?: string
+    /** default true */
+    tags?: boolean
+  }
 }
+
+export const defaultPeoplePages = "https://mathstruct.org/people/"
 
 /** left out of every site's build */
 export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache"]
@@ -55,6 +87,16 @@ const defaults: SiteConfig = {
   static: path.join(engineRoot, "../vault/static"),
   rss: true,
   cname: false,
+  peoplePages: defaultPeoplePages,
+  footerLinks: {
+    GitHub: "https://github.com/MathStruct/quartz",
+    MathStruct: "https://mathstruct.org/",
+  },
+  commentsEnabled: true,
+  wordmark: true,
+  wordmarkStyle: "integral",
+  wordmarkHref: "https://mathstruct.org/",
+  folderOrder: [],
 }
 
 export function loadSite(file = process.env.ICOSAHEDRITE_SITE): SiteConfig {
@@ -66,6 +108,7 @@ export function loadSite(file = process.env.ICOSAHEDRITE_SITE): SiteConfig {
   return {
     ...defaults,
     ignorePatterns: [],
+    footerLinks: {},
     pageTitle: raw.baseUrl,
     ...raw,
     vault,

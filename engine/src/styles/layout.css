@@ -1,0 +1,80 @@
+/*
+ * The columns of the page: three on a desktop (from 1200px), the right one below the page on a
+ * tablet, and one column under a bar with the menu and the title on a phone (to 800px).
+ */
+.page {
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template:
+    "left center right" auto
+    "left footer right" auto / 320px minmax(0, 1fr) 320px;
+  gap: 5px;
+  @media (max-width: 1200px) {
+    grid-template:
+      "left center" auto
+      "left right" auto
+      "left footer" auto / 320px minmax(0, 1fr);
+    padding: 0 1rem;
+  }
+  @media (max-width: 800px) {
+    grid-template: "left" auto "center" auto "right" auto "footer" auto / minmax(0, 1fr);
+  }
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 6rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+
+  &.left {
+    grid-area: left;
+    z-index: 1;
+    @media (max-width: 800px) {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+      height: auto;
+      padding: 1rem 0;
+      background: var(--light);
+      & > .explorer {
+        order: -1;
+      }
+    }
+  }
+  &.right {
+    grid-area: right;
+    @media (max-width: 1200px) {
+      position: static;
+      flex-direction: row;
+      height: auto;
+      padding: 0;
+      & > * {
+        flex: 1;
+        max-height: 24rem;
+      }
+    }
+  }
+}
+
+.center {
+  grid-area: center;
+  & > header {
+    margin-top: 6rem;
+    @media (max-width: 800px) {
+      margin-top: 1rem;
+    }
+  }
+}
+
+h1.article-title {
+  font-size: clamp(2.2rem, 4vw, 3.1rem);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  margin: 1.1rem 0 1rem;
+}

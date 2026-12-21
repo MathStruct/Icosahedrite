@@ -10,6 +10,12 @@ import { visit } from "unist-util-visit"
 import type { VFile } from "vfile"
 import { simplifySlug, slugifyFilePath, translationLanguages, translationOf } from "../path"
 
+/** what the language switch calls the languages */
+export const translationLabels: Record<string, string> = { zh: "中文" }
+/** the locale of a translation's page */
+export const translationLocales: Record<string, string> = { zh: "zh-CN" }
+export const originalLanguage = { lang: "en", label: "English" }
+
 export function rehypeTranslations(slugs: ReadonlySet<string>, base: string) {
   return () => (tree: Hast, file: VFile) => {
     const slug = file.data.slug!

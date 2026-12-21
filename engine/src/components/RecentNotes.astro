@@ -1,0 +1,53 @@
+---
+import type { Shell } from "../lib/shell"
+import { loadSite } from "../lib/site"
+import { stringsFor } from "../lib/strings"
+import Byline from "./Byline.astro"
+import DateOf from "./Date.astro"
+import TagLinks from "./TagLinks.astro"
+
+type Props = NonNullable<Shell["recent"]> & { locale: string }
+
+const { notes, more, href, locale } = Astro.props
+const site = loadSite()
+const strings = stringsFor(locale)
+---
+
+<nav class="recent-notes" aria-labelledby="recent-notes">
+  <h2 class="panel-title" id="recent-notes">{site.recentNotes?.title ?? strings.recentNotes}</h2>
+  <ul>
+    {
+      notes.map((note) => (
+        <li>
+          <a href={note.href}>{note.title}</a>
+          <p>
+            <DateOf date={note.date} locale={locale} /> {note.authors.length > 0 && <Byline authors={note.authors} locale={locale} />}
+          </p>
+          <TagLinks tags={note.tags} />
+        </li>
+      ))
+    }
+  </ul>
+  {href && more > 0 && <a href={href}>{strings.seeMore(more)}</a>}
+</nav>
+
+<style is:global>
+  .recent-notes {
+    & > ul {
+      list-style: none;
+      margin: 0.5rem 0;
+      padding: 0;
+    }
+    li {
+      margin: 0 0 1rem;
+      & > p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--tertiary);
+      }
+      & > .tags {
+        margin-top: 0.3rem;
+      }
+    }
+  }
+</style>

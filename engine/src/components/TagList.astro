@@ -1,0 +1,14 @@
+---
+import { pageHref } from "../lib/path"
+import { loadSite, splitBaseUrl } from "../lib/site"
+import TagLinks from "./TagLinks.astro"
+
+interface Props {
+  tags: readonly string[]
+}
+
+const { base } = splitBaseUrl(loadSite().baseUrl)
+const tags = Astro.props.tags.map((tag) => ({ title: tag, href: pageHref(`tags/${tag}`, base) }))
+---
+
+<TagLinks tags={tags} />

@@ -40,9 +40,8 @@ below, mark it done there or remove it.
 
 ```mermaid
 graph LR
-  A7[A7 layout and<br/>components] --> A8[A8 client<br/>features]
   A15[A15 unresolved<br/>links]
-  A8 --> A9[A9 site<br/>interface]
+  A8[A8 client<br/>features] --> A9[A9 site<br/>interface]
   A9 --> A11[A11 switch<br/>the sites]
   A10[A10 size<br/>budget in CI] --> A11
   A11 --> A12[A12 landing pages<br/>into the engine]
@@ -67,11 +66,10 @@ graph LR
   C13 --> C20
   C22 --> D1[D1 cards and<br/>typed edges]
   D1 --> C10[C10 Pagefind<br/>facets]
-  A7[A7] --> D4[D4 split<br/>frame]
   D1 --> D2[D2 card<br/>embeds]
   D1 --> D3[D3 typed<br/>backlinks]
   D1 --> D5[D5 card rail]
-  D4 --> D5
+  D4[D4 split<br/>frame] --> D5
   C22 --> E1[E1 symbol<br/>index]
   E1 --> E3[E3 anchored<br/>includes]
   E1 --> E4[E4 symbols<br/>in graph]
@@ -80,18 +78,18 @@ graph LR
 
 ## Proposed order
 
-A1–A6 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
-[[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]]). Next
-A7, then A8; the comparison finds nothing missing any more. A10 and A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
+A1–A7 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
+[[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]],
+[[Page Shell 2026-12-21]]). Next A8; the comparison finds nothing missing any more. A10 and A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
 their links now. A14 (this vault as a site) can be done any time with the current engine.
 
 Sections C–E follow Daniel's phases (2026-12-17); parity comes first, and content loading stays
-apart from rendering during A7 so that cards and the index plug in as further content
+apart from rendering (as in A7) so that cards and the index plug in as further content
 collections and a pass, not as template rewrites.
 
 | phase | rows | done when |
 |---|---|---|
-| 1 parity | A7–A11, B (if worth it), C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
+| 1 parity | A8–A11, B (if worth it), C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | C22, C1–C6, C12, C17–C19, C21 | theorems across pages, macros and glossary, contextual backlinks, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |

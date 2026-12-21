@@ -1,7 +1,12 @@
 import { posix as path } from "node:path"
 import { isFolderPath, joinSegments, pageHref, segmentPrefixes, simplifySlug } from "./path"
+import { authorsOf, type Author } from "./people"
+import { defaultPeoplePages, type SiteConfig } from "./site"
+import { stringsFor } from "./strings"
+import type { Dates } from "./transformers/dates"
+import { buildTree, type TreeNode } from "./tree"
 
-type DateType = "created" | "modified" | "published"
+type DateType = keyof Dates
 
 interface NoteData {
   id: string
@@ -10,7 +15,8 @@ interface NoteData {
     file?: string
     tags?: readonly string[]
     aliases?: readonly string[]
-    translation?: string
+    translation?: unknown
+    frontmatter?: Record<string, unknown>
     dates?: Partial<Record<DateType, string>>
   }
 }
@@ -20,13 +26,18 @@ interface Link {
   href: string
 }
 
-interface Entry extends Link {
+export interface Entry extends Link {
+  /** ISO */
+  date?: string
+  authors: Author[]
   tags: Link[]
 }
 
 export interface ListingSection {
   heading?: Link
   content?: string
+  /** how many pages there are, and how many are shown if not all */
+  summary: string
   entries: Entry[]
 }
 
@@ -34,54 +45,41 @@ interface ListingPage {
   slug: string
   title: string
   content?: string
+  /** above the sections */
+  summary?: string
   sections: ListingSection[]
 }
 
-interface FolderNode {
-  slug: string
-  name: string
-  note?: NoteData
-  children: FolderNode[]
+/** how many pages of each tag the tag index shows */
+const tagIndexLimit = 10
+
+/** the newest of the notes and folders in a folder, at any depth */
+function newestBelow(node: TreeNode<NoteData>, timeOf: (note: NoteData) => number | undefined) {
+  let newest: number | undefined
+  for (const child of node.children) {
+    const time = (child.note && timeOf(child.note)) ?? newestBelow(child, timeOf)
+    if (time !== undefined && (newest === undefined || time > newest)) newest = time
+  }
+  return newest
 }
 
-/** `dateType` is the date the entries are sorted by, the site's `defaultDateType` */
+/** the entries show and are sorted by the site's `defaultDateType` */
 export function buildListings(
   notes: readonly NoteData[],
   base: string,
-  dateType: DateType = "modified",
+  site: Partial<Pick<SiteConfig, "defaultDateType" | "locale" | "peoplePages">> = {},
 ) {
+  const { defaultDateType: dateType = "modified", peoplePages = defaultPeoplePages } = site
+  const strings = stringsFor(site.locale ?? "en")
   const timeOf = ({ data }: NoteData) => {
     const date = data.dates?.[dateType]
     return date === undefined ? undefined : Date.parse(date)
   }
   const bySlug = new Map(notes.map((note) => [note.id, note]))
   const visible = notes.filter(({ data }) => !data.translation)
-  const folders = new Map<string, FolderNode>()
-  const root: FolderNode = { slug: "", name: "", children: [] }
+  const { folders } = buildTree(visible)
   const tags = new Map<string, NoteData[]>()
-
-  // Quartz's trie stores index notes as the data of the folder node.
   for (const note of visible) {
-    const segments = note.id.split("/")
-    const fileSegments = note.data.file?.split("/")
-    let node = root
-    for (const [i, segment] of segments.slice(0, -1).entries()) {
-      const slug = joinSegments(node.slug, segment)
-      let child = node.children.find((entry) => entry.slug === slug)
-      if (!child) {
-        child = { slug, name: segment, children: [] }
-        node.children.push(child)
-      }
-      child.name = fileSegments?.[i] ?? segment
-      node = child
-      if (slug !== "tags") folders.set(slug, node)
-    }
-    if (segments.at(-1) === "index") {
-      node.note ??= note
-    } else {
-      node.children.push({ slug: note.id, name: note.data.title, note, children: [] })
-    }
-
     const prefixes = new Set((note.data.tags ?? []).filter(Boolean).flatMap(segmentPrefixes))
     for (const tag of prefixes) {
       const members = tags.get(tag) ?? []
@@ -94,6 +92,7 @@ export function buildListings(
     slug: note.id,
     title: note.data.title,
     time: timeOf(note),
+    authors: authorsOf(note.data.frontmatter, peoplePages, base),
     tags: note.data.tags ?? [],
   })
   const tagLink = (tag: string): Link => ({
@@ -111,9 +110,11 @@ export function buildListings(
         return a.title.toLowerCase().localeCompare(b.title.toLowerCase())
       })
       .slice(0, limit)
-      .map(({ slug, title, tags }) => ({
+      .map(({ slug, title, time, authors, tags }) => ({
         title,
         href: pageHref(slug, base),
+        date: time === undefined ? undefined : new Date(time).toISOString(),
+        authors,
         tags: tags.map(tagLink),
       }))
 
@@ -122,43 +123,55 @@ export function buildListings(
     const note = bySlug.get(slug) ?? bySlug.get(folder)
     const items = node.children.map((child) => {
       if (child.note) return noteItem(child.note)
-      const dates = child.children.flatMap(({ note }) => (note && timeOf(note)) ?? [])
       return {
         slug: joinSegments(child.slug, "index"),
         title: child.name,
-        time: dates.length ? Math.max(...dates) : Number.MAX_SAFE_INTEGER,
+        time: newestBelow(child, timeOf),
+        authors: [],
         tags: [],
       }
     })
     return {
       slug,
-      title: note?.data.title ?? `Folder: ${folder}`,
+      title: note?.data.title ?? strings.folder(folder),
       content: note?.id,
-      sections: [{ entries: entries(items) }],
+      sections: [{ summary: strings.itemsInFolder(items.length), entries: entries(items) }],
     }
   })
 
   const tagPages: ListingPage[] = [...new Set([...tags.keys(), "index"])].map((tag) => {
     const slug = joinSegments("tags", tag)
     const note = bySlug.get(slug)
-    const title = tag === "index" ? "Tag Index" : `Tag: ${tag}`
+    const title = tag === "index" ? strings.tagIndex : strings.tag(tag)
     return {
       slug,
       title: note && note.data.title !== tag ? note.data.title : title,
       content: note?.id,
+      summary: tag === "index" ? strings.totalTags(tags.size) : undefined,
       sections:
         tag === "index"
           ? [...tags.keys()]
               .sort((a, b) => a.localeCompare(b))
               .map((tag) => {
+                const members = tags.get(tag)!
                 const description = bySlug.get(joinSegments("tags", tag))
                 return {
                   heading: tagLink(tag),
                   content: description?.data.translation ? undefined : description?.id,
-                  entries: entries(tags.get(tag)!.map(noteItem), 10),
+                  summary:
+                    strings.itemsWithTag(members.length) +
+                    (members.length > tagIndexLimit
+                      ? ` ${strings.showingFirst(tagIndexLimit)}`
+                      : ""),
+                  entries: entries(members.map(noteItem), tagIndexLimit),
                 }
               })
-          : [{ entries: entries((tags.get(tag) ?? []).map(noteItem)) }],
+          : [
+              {
+                summary: strings.itemsWithTag(tags.get(tag)!.length),
+                entries: entries(tags.get(tag)!.map(noteItem)),
+              },
+            ],
     }
   })
 

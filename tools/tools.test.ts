@@ -13,7 +13,14 @@ import {
   weighStatic,
 } from "./parity"
 import type { SiteWeight } from "./parity"
-import { booleanOption, listOption, siteJson, stringOption } from "./site-json"
+import {
+  booleanOption,
+  folderOrderOf,
+  layoutJson,
+  listOption,
+  siteJson,
+  stringOption,
+} from "./site-json"
 import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
 describe("parity: URLs and links", () => {
@@ -373,5 +380,29 @@ describe("site-json", () => {
     assert.deepStrictEqual(listOption('  dateSources: ["frontmatter"],', "dateSources"), [
       "frontmatter",
     ])
+  })
+
+  test("layout options are what the site passes to the preset", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "layout-"))
+    const file = path.join(dir, "quartz.layout.ts")
+    fs.writeFileSync(
+      file,
+      `import { siteLayout } from "./mathstruct/layout"
+      export const { sharedPageComponents, defaultContentPageLayout, defaultListPageLayout } =
+        siteLayout({
+          footerLinks: { A: "https://a.org" },
+          explorer: { sortFn: (a) => { const rank: Record<string, number> = { src: 1, "my-docs": 0 }; return rank[a] } },
+        })`,
+    )
+    try {
+      assert.deepStrictEqual(await layoutJson(file), {
+        footerLinks: { A: "https://a.org" },
+        folderOrder: ["my-docs", "src"],
+      })
+    } finally {
+      fs.rmSync(dir, { recursive: true })
+    }
+    assert.strictEqual(folderOrderOf(undefined), undefined)
+    assert.throws(() => folderOrderOf(() => 0))
   })
 })

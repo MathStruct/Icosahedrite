@@ -1,0 +1,53 @@
+---
+/** the entries of a folder or tag page; its styles are `styles/listing.css` */
+import type { ListingSection } from "../lib/listing"
+import { loadSite } from "../lib/site"
+import Byline from "./Byline.astro"
+import DateOf from "./Date.astro"
+import TagLinks from "./TagLinks.astro"
+
+interface Props {
+  summary?: string
+  sections: (ListingSection & { html?: string })[]
+}
+
+const { summary, sections } = Astro.props
+const { locale } = loadSite()
+---
+
+<div class="popover-hint">
+  {summary && <p>{summary}</p>}
+  {
+    sections.map(({ heading, html, summary, entries }) => (
+      <section>
+        {heading && (
+          <h2>
+            <a class="tag-link" href={heading.href}>
+              {heading.title}
+            </a>
+          </h2>
+        )}
+        <Fragment set:html={html} />
+        <p>{summary}</p>
+        <ul class="section-ul">
+          {entries.map(({ title, href, date, authors, tags }) => (
+            <li class="section-li">
+              {date ? <DateOf date={date} locale={locale} /> : <span />}
+              <div>
+                <h3>
+                  <a href={href}>{title}</a>
+                </h3>
+                {authors.length > 0 && (
+                  <p class="byline">
+                    <Byline authors={authors} locale={locale} />
+                  </p>
+                )}
+              </div>
+              <TagLinks tags={tags} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

@@ -7,38 +7,35 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-21: A6 done; the new engine writes attachments, feeds and the search
-index, and `tools/parity.ts compare` finds nothing missing or newly broken on the six sites.
+**Last updated:** 2026-12-21: A7 done; the new engine has its page shell and the MathStruct look,
+and its pages match Quartz's on the six sites but for differences that are explained.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what every site builds from; Quartz 4.5.2 with MathStruct's plugins (4e13764) |
-| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index); Quartz unchanged; not merged |
+| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components); Quartz unchanged; not merged |
 
 ## Done last
 
-- A6 ([[Backlog Done 2026-12]]): `engine/src/lib/feeds.ts` (sitemap, RSS, content index) and
-  `engine/src/lib/files.ts` (attachments, `static/`, favicon, `CNAME`, Pagefind index), the latter
-  run after the build by `engine/src/integration.ts`.
-- [[Feeds and Search 2026-12-21]]: no URL, file or link missing on the six sites, the content index
-  the same as Quartz's note by note; a first search downloads 129–164 KB.
+- A7 ([[Backlog Done 2026-12]]): `engine/src/layouts/Page.astro`, `engine/src/components/`,
+  `engine/src/styles/`; the data in `engine/src/lib/shell.ts` and `tree.ts`.
+- [[Page Shell 2026-12-21]]: a plain note loads 1.3 KB of script; no URL, file or link missing.
 - `static/contentIndex.json` has to stay until the last site has left Quartz (A13): the Quartz
   sites' search fetches it from every other site.
 
 ## Next
 
-1. A7 (layout and components). `data.toc`, `data.dates`, `data.description`, `data.features`,
-   `data.links` (for backlinks) are there; the listing's markup in `Listing.astro` is a stand-in
-   without Quartz's dates, bylines and counts (`quartz/components/PageList.tsx`; keep the class
-   `section-li`, by which `tools/parity.ts` finds the entries). Then A8, which loads each feature's
-   script where `data.features` names it and builds the search on `pagefind/`.
+1. A8 (client features). `data.features` names what a page uses; `Page.astro` maps features to
+   stylesheets, and scripts can go the same way. The row says what the shell expects. Mermaid blocks
+   show their source and Quartz's expand button, tabs their first tab, and folded callouts cannot be
+   opened until then.
 2. A10 and A15 can start any time.
-3. Daniel: the size budget of Q-SPEC-001 §6; whether section B is worth doing.
+3. Daniel: [[Q-ADR-0005 The page shell without scripts]] (proposed, built that way); the size budget
+   of Q-SPEC-001 §6; whether section B is worth doing.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
-   C22, the two-pass build. Listings are computed apart from rendering (`lib/listing.ts`); keep it
-   so in A7, so cards and the pass-1 index plug in without rewriting templates; settle C16
+   C22, the two-pass build; settle C16
    (prefetch or client router) and C19 (popovers in place of link previews) when designing A8.
 
 ## How to rerun the comparisons
@@ -61,14 +58,9 @@ The engine alone: `cd engine && npm run build` builds this vault into `engine/di
 
 ## Open
 
-- Listing titles (`Folder: …`, `Tag: …`, `Tag Index`) and the 404 page are in English only;
-  Quartz takes them from `i18n(locale)` (A7).
 - A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two
   emitters race for that file).
-- `engine/src/layouts/Note.astro` links KaTeX's CSS 0.16.11 while KaTeX is pinned to 0.16.21
-  (seen 2026-12-18, not checked whether it matters).
-
-- The baseline counts no bytes from other hosts (fonts, KaTeX and TikZJax CSS, giscus).
+- The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
 - The vault itself is not published (A14).
 - `astro dev` serves folder pages only at their stand-in route, and no attachments, `static/` or
   search index (A9).

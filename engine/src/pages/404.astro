@@ -1,13 +1,14 @@
 ---
-import Note from "../layouts/Note.astro"
+import Page from "../layouts/Page.astro"
 import { loadSite, splitBaseUrl } from "../lib/site"
+import { stringsFor } from "../lib/strings"
 
-// as Quartz's 404 (quartz/components/pages/404.tsx, English strings of quartz/i18n)
-const { base } = splitBaseUrl(loadSite().baseUrl)
+const { baseUrl, locale } = loadSite()
+const { base } = splitBaseUrl(baseUrl)
+const strings = stringsFor(locale)
 ---
 
-<Note title="Not Found" slug="404" features={[]}>
-  <h1>404</h1>
-  <p>Either this page is private or doesn't exist.</p>
-  <a href={base || "/"}>Return to Homepage</a>
-</Note>
+<Page title={strings.notFound} slug="404">
+  <p>{strings.notFoundText}</p>
+  <p><a class="internal" href={`${base}/`}>{strings.returnHome}</a></p>
+</Page>

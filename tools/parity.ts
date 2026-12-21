@@ -177,7 +177,8 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
     if (e.tagName === "link" && typeof p.href === "string") {
       const rel = ([] as unknown[]).concat(p.rel ?? []).map(String)
       if (rel.includes("stylesheet")) local(p.href, page.styles)
-      else if (rel.includes("preload") || rel.includes("modulepreload")) local(p.href, page.scripts)
+      else if ((rel.includes("preload") && p.as !== "font") || rel.includes("modulepreload"))
+        local(p.href, page.scripts)
     }
     if (e.tagName === "a" && typeof p.href === "string") page.links.push(p.href)
   })

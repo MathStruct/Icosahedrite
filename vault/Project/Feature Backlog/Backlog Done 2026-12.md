@@ -7,6 +7,24 @@
 
 ## 2026-12-21
 
+A7: layout and components. `engine/src/layouts/Page.astro` is the shell of every page, the parts
+are in `engine/src/components/`, and what they show (folder tree, breadcrumbs, backlinks, explorer,
+recent notes) is computed apart from them in `src/lib/tree.ts` and `src/lib/shell.ts`, once per
+build. The look is that of `quartz/styles/`, written anew in plain CSS: one stylesheet for every
+page (6 KB gzipped) and one each for code, callouts, tabs, diagrams, formulas and listings, linked
+only where `data.features` names them. The page has the explorer open down to itself and fetches the
+rest when a folder is opened; folding, the phone's menu and the theme by the system's setting need
+no script; fonts and KaTeX's stylesheet are the site's own, KaTeX's now of the version that renders
+([[Q-ADR-0005 The page shell without scripts]], proposed). Listings have dates, bylines and counts,
+dates are in UTC, and a translation has Chinese words around it. New site options `footerLinks`,
+`comments`, `commentsEnabled`, `icon`, `wordmark`, `wordmarkStyle`, `wordmarkHref`, `peoplePages`,
+`folderOrder` (for `explorer.sortFn`) and `recentNotes` (for `right`); `tools/site-json.ts` takes
+them from a site's `quartz.layout.ts`. Cost: 1.3 KB of script on a note (Quartz: 214 KB and the
+content index), static bytes of a median note 11–21 KB (Quartz: 236–239 KB). Result:
+[[Page Shell 2026-12-21]]. Tests: `engine/test/shell.test.ts` (8), one more each in
+`engine/test/listing.test.ts` and `tools/tools.test.ts`. Not checked: Firefox, Safari, screen
+readers, a live comment thread.
+
 A6: feeds, files and indexes. `engine/src/lib/feeds.ts` computes `sitemap.xml`, `index.xml` (RSS,
 the ten newest notes) and `static/contentIndex.json` from the notes' data (written by
 `src/pages/[feed].xml.ts` and `src/pages/static/contentIndex.json.ts`); `src/lib/files.ts`, run
