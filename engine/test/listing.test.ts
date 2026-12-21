@@ -9,6 +9,17 @@ const note = (
   data: Partial<Parameters<typeof buildListings>[0][number]["data"]> = {},
 ) => ({ id, data: { title: id, ...data } })
 
+test("entries are sorted by the site's date type", () => {
+  const notes = [
+    note("a/First", { dates: { created: "2025-01-01", modified: "2026-01-01" } }),
+    note("a/Second", { dates: { created: "2025-02-01", modified: "2025-03-01" } }),
+  ]
+  const order = (type?: "created") =>
+    buildListings(notes, "", type).folderPages[0].sections[0].entries.map((e) => e.title)
+  assert.deepEqual(order(), ["a/First", "a/Second"])
+  assert.deepEqual(order("created"), ["a/Second", "a/First"])
+})
+
 test("folders show their index note and immediate children, with folders first", () => {
   const { folderPages } = buildListings(
     [

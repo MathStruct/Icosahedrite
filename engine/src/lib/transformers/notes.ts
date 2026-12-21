@@ -3,6 +3,7 @@
  * the title heading (`titleHeading.ts`), the table of contents (`toc.ts`), heading ids and
  * anchors (`gfm.ts`), the description (`description.ts`).
  */
+import { escapeHTML } from "../escape"
 import Slugger from "github-slugger"
 import type { Element, Root as Hast } from "hast"
 import type { Options as AutolinkOptions } from "rehype-autolink-headings"
@@ -80,14 +81,6 @@ export const headingAnchor: AutolinkOptions = {
     ],
   } as Element,
 }
-
-const escapeHTML = (s: string) =>
-  s
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;")
 
 const urlRegex =
   /(https?:\/\/)?(?<domain>([\da-z\.-]+)\.([a-z\.]{2,6})(:\d+)?)(?<path>[\/\w\.-]*)(\?[\/\w\.=&;-]*)?/g

@@ -1,7 +1,8 @@
 /**
  * Writes the new engine's site configuration (`engine/src/lib/site.ts`) for a site that is
- * configured for Quartz: baseUrl, pageTitle, pageTitleSuffix, ignorePatterns, math and dateSources
- * read from its quartz.config.ts; the TikZ cache is the site directory's `.tikz-cache/`.
+ * configured for Quartz: baseUrl, pageTitle, pageTitleSuffix, locale, ignorePatterns, math,
+ * dateSources, defaultDateType, rss and cname read from its quartz.config.ts; the TikZ cache and the
+ * static files are the site directory's `.tikz-cache/` and `static/`.
  * Used by `tools/icosahedrite-site.sh` until A9 defines how a site configures the new engine.
  *
  *   npx tsx tools/site-json.ts SITE_DIR/quartz.config.ts CONTENT_DIR > site.json
@@ -26,6 +27,12 @@ export function listOption(source: string, key: string): string[] | undefined {
   return line?.match(/"([^"]*)"/g)?.map((s) => s.slice(1, -1))
 }
 
+/** the first line that sets `key` to true or false */
+export function booleanOption(source: string, key: string): boolean | undefined {
+  const value = source.match(new RegExp(`^\\s*${key}\\s*:\\s*(true|false)\\b`, "m"))?.[1]
+  return value === undefined ? undefined : value === "true"
+}
+
 export function siteJson(configSource: string, vault: string, siteDir = "") {
   const baseUrl = stringOption(configSource, "baseUrl")
   if (!baseUrl) throw new Error("no baseUrl in the configuration")
@@ -37,6 +44,11 @@ export function siteJson(configSource: string, vault: string, siteDir = "") {
     ignorePatterns: ignorePatternsOf(configSource),
     math: listOption(configSource, "math") ?? "katex",
     dateSources: listOption(configSource, "dateSources") ?? ["frontmatter", "git", "filesystem"],
+    defaultDateType: stringOption(configSource, "defaultDateType") ?? "modified",
+    locale: stringOption(configSource, "locale") ?? "en-US",
+    rss: booleanOption(configSource, "rss") ?? true,
+    cname: booleanOption(configSource, "cname") ?? false,
+    static: path.resolve(siteDir, "static"),
     tikzCache: path.resolve(siteDir, ".tikz-cache"),
   }
 }

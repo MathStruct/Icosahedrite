@@ -1,5 +1,5 @@
 ---
-import { loadSite } from "../lib/site"
+import { loadSite, splitBaseUrl } from "../lib/site"
 import { tikzFontCss } from "../lib/transformers/tikz"
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
 
 const { title, slug, features, lang, classes = [], description } = Astro.props
 const site = loadSite()
+const feed = `${splitBaseUrl(site.baseUrl).base}/index.xml`
 // the stylesheets of a feature only on the pages that use it (Q-SPEC-001 §6.3); the page shell
 // and the rest of its styles are A7's
 const katexCss = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
@@ -27,6 +28,11 @@ const katexCss = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title + site.pageTitleSuffix}</title>
     {description && <meta name="description" content={description} />}
+    {
+      site.rss && (
+        <link rel="alternate" type="application/rss+xml" title="RSS Feed" href={feed} />
+      )
+    }
     {features.includes("katex") && <link rel="stylesheet" href={katexCss} />}
     {features.includes("tikz") && <link rel="stylesheet" href={tikzFontCss} />}
   </head>

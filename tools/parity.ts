@@ -6,8 +6,9 @@
  *   npx tsx tools/parity.ts weigh DIR [--name NAME] [--base /PATH/] [--external /PATH/]...
  *                                     [--browser N] [--out FILE.json]
  *   npx tsx tools/parity.ts compare OLD.json NEW.json        # two results of `weigh`; exit 2 if
- *                                                            # a URL went missing, a link broke
- *                                                            # or a page's content links changed
+ *                                                            # a URL or file went missing, a
+ *                                                            # link broke, or a page's content
+ *                                                            # links or a redirect changed
  *   npx tsx tools/parity.ts summary A.json B.json ...        # a markdown table, one row per site
  *
  * `--base` is the site's path on its domain (default `/`); `--external` names the paths of other
@@ -47,6 +48,8 @@ export interface Page {
   /** the article's elements, counted by tag and by `tag.class` (`span.katex`, `div.callout`) and
    * by id (`#id`) */
   contentMarks?: Record<string, number>
+  /** the pages its listings (`.section-li` of folder and tag pages) link to, in order */
+  listing?: string[]
   inlineScriptBytes: number
 }
 
@@ -197,6 +200,15 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
     page.contentText = toString(article).replace(/\s+/g, " ").trim()
     page.contentMarks = marks
   }
+  walk(tree, (e) => {
+    if (!([] as unknown[]).concat(e.properties.className ?? []).includes("section-li")) return
+    let to: string | null | undefined
+    walk(e, (a) => {
+      if (a.tagName === "a" && typeof a.properties.href === "string")
+        to ??= resolveLink(page.url, a.properties.href, root)
+    })
+    ;(page.listing ??= []).push(to ?? "")
+  })
   return page
 }
 
@@ -425,7 +437,19 @@ export interface Comparison {
   retexted: { url: string; old: string; new: string }[]
   /** pages in both builds whose article's elements differ: the marks whose counts differ */
   reshaped: { url: string; marks: string[] }[]
+  /** redirects in both builds that lead to another page */
+  redirected: { url: string; old: string; new: string }[]
+  /** pages in both builds whose listings have other entries */
+  relisted: { url: string; lost: string[]; gained: string[] }[]
+  /** pages in both builds whose listings have the same entries in another order */
+  reordered: string[]
+  /** files other than pages (attachments, feeds, `static/`) only in the old build; Quartz's own
+   * scripts and stylesheets left out */
+  filesMissing: string[]
 }
+
+/** what Quartz writes for itself, not for the site */
+const quartzOwn = /^(index\.css|prescript\.js|postscript\.js)$/
 
 /** the two texts from shortly before the first character where they differ */
 export function firstDifference(a: string, b: string, context = 40): [string, string] {
@@ -460,6 +484,13 @@ export function compare(a: SiteWeight, b: SiteWeight): Comparison {
   const relinked: Comparison["relinked"] = []
   const retexted: Comparison["retexted"] = []
   const reshaped: Comparison["reshaped"] = []
+  const redirected: Comparison["redirected"] = []
+  const relisted: Comparison["relisted"] = []
+  const reordered: string[] = []
+  // a folder is linked as `a` or `a/`
+  const same = (t: string) => t.replace(/\/$/, "")
+  const leadsTo = (p: Page, root: SiteRoot) =>
+    same(resolveLink(p.url, p.redirect ?? "", root) ?? p.redirect ?? "")
   for (const [u, p] of urlsA) {
     const q = urlsB.get(u)
     if (!q) continue
@@ -467,6 +498,13 @@ export function compare(a: SiteWeight, b: SiteWeight): Comparison {
     const lost = without(p.contentLinks ?? [], q.contentLinks ?? [])
     const gained = without(q.contentLinks ?? [], p.contentLinks ?? [])
     if (lost.length || gained.length) relinked.push({ url: u, lost, gained })
+    if (leadsTo(p, a.root) !== leadsTo(q, b.root))
+      redirected.push({ url: u, old: leadsTo(p, a.root), new: leadsTo(q, b.root) })
+    const [listA, listB] = [(p.listing ?? []).map(same), (q.listing ?? []).map(same)]
+    const [unlisted, newlyListed] = [without(listA, listB), without(listB, listA)]
+    if (unlisted.length || newlyListed.length)
+      relisted.push({ url: u, lost: unlisted, gained: newlyListed })
+    else if (listA.some((e, i) => e !== listB[i])) reordered.push(u)
     const bare = (t: string) => t.replace(/\s+/g, "")
     if (
       p.contentText !== undefined &&
@@ -500,6 +538,12 @@ export function compare(a: SiteWeight, b: SiteWeight): Comparison {
     relinked,
     retexted,
     reshaped,
+    redirected,
+    relisted,
+    reordered,
+    filesMissing: a.files.filter(
+      (f) => !f.endsWith(".html") && !filesB.has(f) && !quartzOwn.test(f),
+    ),
   }
 }
 
@@ -560,7 +604,19 @@ function report(c: Comparison): string {
       c.reshaped.map(
         (r) => `${r.url}: ${r.marks.slice(0, 12).join(", ")}${r.marks.length > 12 ? ", …" : ""}`,
       ),
-    )
+    ) +
+    list(
+      "redirects that lead elsewhere",
+      c.redirected.map((r) => `${r.url}: "${r.old}" -> "${r.new}"`),
+    ) +
+    list(
+      "pages whose listings differ",
+      c.relisted.map(
+        (r) => `${r.url}: lost [${r.lost.join(", ")}] gained [${r.gained.join(", ")}]`,
+      ),
+    ) +
+    list("pages whose listings are in another order", c.reordered) +
+    list("files other than pages missing in the new build", c.filesMissing)
   )
 }
 
@@ -576,7 +632,8 @@ async function main(argv: string[]) {
     const c = compare(a, b)
     process.stdout.write(report(c))
     process.stdout.write("\n" + summaryTable([a, b]))
-    if (c.missing.length || c.newlyBroken.length || c.relinked.length) process.exitCode = 2
+    const failed = [c.missing, c.newlyBroken, c.relinked, c.redirected, c.filesMissing]
+    if (failed.some((x) => x.length)) process.exitCode = 2
     return
   }
   if (cmd !== "weigh")

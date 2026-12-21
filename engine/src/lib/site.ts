@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import type { DateSource } from "./transformers/dates"
+import type { Dates, DateSource } from "./transformers/dates"
 
 export interface SiteConfig {
   /** the vault's directory; relative paths are relative to the configuration file */
@@ -22,15 +22,24 @@ export interface SiteConfig {
   math: string | string[]
   /** where a page's dates come from, in order */
   dateSources: DateSource[]
+  /** the date a note is listed and fed by */
+  defaultDateType: keyof Dates
   /** the site's cache of rendered TikZ diagrams; relative paths are relative to the configuration
    * file (default: `.tikz-cache` beside the vault) */
   tikzCache: string
+  /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon);
+   * relative paths are relative to the configuration file, and it need not exist */
+  static: string
+  /** write an RSS feed, `index.xml` */
+  rss: boolean
+  /** write a `CNAME` from `baseUrl`; for the site that owns the domain */
+  cname: boolean
 }
 
 /** left out of every site's build */
 export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache"]
 
-const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..")
+export const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..")
 
 const defaults: SiteConfig = {
   vault: path.join(engineRoot, "../vault"),
@@ -41,7 +50,11 @@ const defaults: SiteConfig = {
   ignorePatterns: ["templates"],
   math: "katex",
   dateSources: ["frontmatter", "git", "filesystem"],
+  defaultDateType: "modified",
   tikzCache: path.join(engineRoot, "../vault/.tikz-cache"),
+  static: path.join(engineRoot, "../vault/static"),
+  rss: true,
+  cname: false,
 }
 
 export function loadSite(file = process.env.ICOSAHEDRITE_SITE): SiteConfig {
@@ -57,6 +70,7 @@ export function loadSite(file = process.env.ICOSAHEDRITE_SITE): SiteConfig {
     ...raw,
     vault,
     tikzCache: raw.tikzCache ? path.resolve(dir, raw.tikzCache) : path.join(vault, ".tikz-cache"),
+    static: path.resolve(dir, raw.static ?? "static"),
   }
 }
 

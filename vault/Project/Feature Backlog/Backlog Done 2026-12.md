@@ -5,6 +5,27 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-21
+
+A6: feeds, files and indexes. `engine/src/lib/feeds.ts` computes `sitemap.xml`, `index.xml` (RSS,
+the ten newest notes) and `static/contentIndex.json` from the notes' data (written by
+`src/pages/[feed].xml.ts` and `src/pages/static/contentIndex.json.ts`); `src/lib/files.ts`, run
+when the build is done (`src/integration.ts`), copies the vault's attachments to their slugs, the
+engine's `static/` with the site's over it, and writes `favicon.ico`, `CNAME` and the search index.
+The index is Pagefind's (1.6, MIT), made from the notes' text and not from the pages, whose
+formulas and diagrams are glyphs: LaTeX is found as written, `\otimes` by `otimes`. It has the title
+and the filter `tag`; Pagefind's own interface is not published. Other sites' indexes merge in the
+browser (`mergeIndex`); the interface and `searchSites` are A8's. `static/contentIndex.json` stays
+in Quartz's format, loaded by no page of the engine, because the search of the sites still on
+Quartz fetches it from every other site; A13 drops it. New site options `rss`, `cname`, `static`
+and `defaultDateType`, which the listings of A5 now follow, passed on with `locale` by
+`tools/site-json.ts`; pages link the feed. `tools/parity.ts compare` also compares files that are
+not pages, listings and where redirects lead. Result: [[Feeds and Search 2026-12-21]]: nothing
+missing and nothing newly broken on the six sites, the content index the same note by note, a first
+search 129–164 KB. Cost: nothing before a search. Tests: `engine/test/feeds.test.ts` (7), one more
+each in `engine/test/listing.test.ts` and `tools/tools.test.ts`. Not checked: the ranking against
+Quartz's search, the live GitHub Pages.
+
 ## 2026-12-18
 
 A5: list pages and redirects. `engine/src/lib/listing.ts` computes, from the notes' data alone

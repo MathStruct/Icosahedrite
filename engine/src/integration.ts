@@ -1,8 +1,11 @@
-import { readdir, rename } from "node:fs/promises"
+import { readdir, readFile, rename } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
+import type { IndexedNote } from "./lib/feeds"
+import { copyAttachments, writeSearchIndex, writeSiteFiles } from "./lib/files"
 import { indexStandIn } from "./lib/route"
+import type { SiteConfig } from "./lib/site"
 
 async function* walk(dir: string): AsyncGenerator<string> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -25,6 +28,27 @@ export function folderPages(): AstroIntegration {
           renamed++
         }
         logger.info(`${renamed} folder pages renamed to index.html`)
+      },
+    },
+  }
+}
+
+/** writes what stands beside the pages (`src/lib/files.ts`); after `folderPages` */
+export function siteFiles(site: SiteConfig): AstroIntegration {
+  return {
+    name: "icosahedrite:site-files",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        const out = fileURLToPath(dir)
+        const attachments = await copyAttachments(site, out, (m) => logger.warn(m))
+        await writeSiteFiles(site, out)
+        const index = await readFile(path.join(out, "static/contentIndex.json"), "utf8")
+        const notes = Object.values(JSON.parse(index) as Record<string, IndexedNote>)
+        const bytes = await writeSearchIndex(notes, site.locale, out)
+        logger.info(
+          `${attachments} attachments; ${notes.length} notes in the search index, ` +
+            `${Math.round(bytes / 1024)} KB`,
+        )
       },
     },
   }

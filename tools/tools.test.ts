@@ -13,7 +13,7 @@ import {
   weighStatic,
 } from "./parity"
 import type { SiteWeight } from "./parity"
-import { listOption, siteJson, stringOption } from "./site-json"
+import { booleanOption, listOption, siteJson, stringOption } from "./site-json"
 import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
 describe("parity: URLs and links", () => {
@@ -192,6 +192,37 @@ describe("content comparison", () => {
   })
 })
 
+describe("listings, redirects and files", () => {
+  test("listing entries, their order, where redirects lead, and files beside the pages", () => {
+    const root = { base: "/S/", external: [] }
+    const li = (href: string) =>
+      `<li class="section-li"><a href="${href}">x</a><a href="./tags/t">t</a></li>`
+    const site = (list: string, redirect: string, files: string[] = []): SiteWeight => ({
+      name: "",
+      dir: "",
+      root,
+      pages: [
+        readPage("a/index.html", `<ul>${list}</ul>`, root),
+        readPage("old.html", `<meta http-equiv="refresh" content="0; url=${redirect}">`, root),
+      ],
+      assets: {},
+      files,
+      broken: [],
+    })
+    const old = site(li("./x") + li("./y/"), "./a/", ["old.html", "index.css", "b.png", "c.pdf"])
+    assert.deepStrictEqual(old.pages[0].listing, ["a/x", "a/y/"])
+    const same = compare(old, site(li("/S/a/x") + li("/S/a/y"), "/S/a", ["b.png"]))
+    assert.deepStrictEqual([same.relisted, same.reordered, same.redirected], [[], [], []])
+    assert.deepStrictEqual(same.filesMissing, ["c.pdf"])
+    const turned = compare(old, site(li("/S/a/y") + li("/S/a/x"), "/S/b"))
+    assert.deepStrictEqual(turned.relisted, [])
+    assert.deepStrictEqual(turned.reordered, ["a/index"])
+    assert.deepStrictEqual(turned.redirected, [{ url: "old", old: "a", new: "b" }])
+    const other = compare(old, site(li("/S/a/x"), "/S/a"))
+    assert.deepStrictEqual(other.relisted, [{ url: "a/index", lost: ["a/y"], gained: [] }])
+  })
+})
+
 describe("survey", () => {
   const empty = (): SiteSurvey => ({
     name: "t",
@@ -329,9 +360,16 @@ describe("site-json", () => {
       ignorePatterns: ["private", ".obsidian", ".tikz-cache", "target", "**/*.rs"],
       math: ["typst", "katex"],
       dateSources: ["frontmatter", "git", "filesystem"],
+      defaultDateType: "modified",
+      locale: "en-US",
+      rss: true,
+      cname: false,
+      static: "/site/static",
       tikzCache: "/site/.tikz-cache",
     })
     assert.strictEqual(stringOption(config, "missing"), undefined)
+    assert.strictEqual(booleanOption("  // rss: true\n  rss: false,", "rss"), false)
+    assert.strictEqual(booleanOption(config, "rss"), undefined)
     assert.deepStrictEqual(listOption('  dateSources: ["frontmatter"],', "dateSources"), [
       "frontmatter",
     ])

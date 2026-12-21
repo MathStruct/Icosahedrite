@@ -71,6 +71,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             tags: r.tags,
             toc: r.toc,
             description: r.description,
+            text: r.text,
             links: r.links,
             features: r.features,
             translation: r.translation,

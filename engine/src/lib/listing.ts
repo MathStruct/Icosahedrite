@@ -1,12 +1,7 @@
 import { posix as path } from "node:path"
-import {
-  isFolderPath,
-  joinSegments,
-  pageHref,
-  segmentPrefixes,
-  simplifySlug,
-  stripSlashes,
-} from "./path"
+import { isFolderPath, joinSegments, pageHref, segmentPrefixes, simplifySlug } from "./path"
+
+type DateType = "created" | "modified" | "published"
 
 interface NoteData {
   id: string
@@ -16,7 +11,7 @@ interface NoteData {
     tags?: readonly string[]
     aliases?: readonly string[]
     translation?: string
-    dates?: { modified: string }
+    dates?: Partial<Record<DateType, string>>
   }
 }
 
@@ -49,7 +44,16 @@ interface FolderNode {
   children: FolderNode[]
 }
 
-export function buildListings(notes: readonly NoteData[], base: string) {
+/** `dateType` is the date the entries are sorted by, the site's `defaultDateType` */
+export function buildListings(
+  notes: readonly NoteData[],
+  base: string,
+  dateType: DateType = "modified",
+) {
+  const timeOf = ({ data }: NoteData) => {
+    const date = data.dates?.[dateType]
+    return date === undefined ? undefined : Date.parse(date)
+  }
   const bySlug = new Map(notes.map((note) => [note.id, note]))
   const visible = notes.filter(({ data }) => !data.translation)
   const folders = new Map<string, FolderNode>()
@@ -89,7 +93,7 @@ export function buildListings(notes: readonly NoteData[], base: string) {
   const noteItem = (note: NoteData) => ({
     slug: note.id,
     title: note.data.title,
-    modified: note.data.dates ? Date.parse(note.data.dates.modified) : undefined,
+    time: timeOf(note),
     tags: note.data.tags ?? [],
   })
   const tagLink = (tag: string): Link => ({
@@ -101,9 +105,9 @@ export function buildListings(notes: readonly NoteData[], base: string) {
       .sort((a, b) => {
         const foldersFirst = Number(isFolderPath(b.slug)) - Number(isFolderPath(a.slug))
         if (foldersFirst) return foldersFirst
-        if (a.modified !== undefined && b.modified !== undefined) return b.modified - a.modified
-        if (a.modified !== undefined) return -1
-        if (b.modified !== undefined) return 1
+        if (a.time !== undefined && b.time !== undefined) return b.time - a.time
+        if (a.time !== undefined) return -1
+        if (b.time !== undefined) return 1
         return a.title.toLowerCase().localeCompare(b.title.toLowerCase())
       })
       .slice(0, limit)
@@ -118,13 +122,11 @@ export function buildListings(notes: readonly NoteData[], base: string) {
     const note = bySlug.get(slug) ?? bySlug.get(folder)
     const items = node.children.map((child) => {
       if (child.note) return noteItem(child.note)
-      const dates = child.children.flatMap(({ note }) =>
-        note?.data.dates ? [Date.parse(note.data.dates.modified)] : [],
-      )
+      const dates = child.children.flatMap(({ note }) => (note && timeOf(note)) ?? [])
       return {
         slug: joinSegments(child.slug, "index"),
         title: child.name,
-        modified: dates.length ? Math.max(...dates) : Number.MAX_SAFE_INTEGER,
+        time: dates.length ? Math.max(...dates) : Number.MAX_SAFE_INTEGER,
         tags: [],
       }
     })

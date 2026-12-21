@@ -1,8 +1,9 @@
 import { defineConfig } from "astro/config"
-import { folderPages } from "./src/integration"
+import { folderPages, siteFiles } from "./src/integration"
 import { loadSite, splitBaseUrl } from "./src/lib/site"
 
-const { origin, base } = splitBaseUrl(loadSite().baseUrl)
+const site = loadSite()
+const { origin, base } = splitBaseUrl(site.baseUrl)
 
 export default defineConfig({
   site: origin,
@@ -11,5 +12,5 @@ export default defineConfig({
   build: { format: "file" },
   trailingSlash: "ignore",
   devToolbar: { enabled: false },
-  integrations: [folderPages()],
+  integrations: [folderPages(), siteFiles(site)],
 })

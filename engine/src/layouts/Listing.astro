@@ -13,9 +13,9 @@ const { sections } = Astro.props
     <section>
       {heading && <h2><a href={heading.href}>{heading.title}</a></h2>}
       <Fragment set:html={html} />
-      <ul>
+      <ul class="section-ul">
         {entries.map((entry) => (
-          <li>
+          <li class="section-li">
             <a href={entry.href}>{entry.title}</a>
             {entry.tags.length > 0 && (
               <ul>

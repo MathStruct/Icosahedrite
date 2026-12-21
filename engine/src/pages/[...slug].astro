@@ -4,14 +4,16 @@ import Note from "../layouts/Note.astro"
 import { routeOf } from "../lib/route"
 
 import Listing from "../layouts/Listing.astro"
+import { unescapeHTML } from "../lib/escape"
 import { buildListings } from "../lib/listing"
 import { loadSite, splitBaseUrl } from "../lib/site"
 
 export async function getStaticPaths() {
   const notes = await getCollection("notes")
   const bySlug = new Map(notes.map((note) => [note.id, note]))
-  const { base } = splitBaseUrl(loadSite().baseUrl)
-  const { noteSlugs, folderPages, tagPages, redirects, warnings } = buildListings(notes, base)
+  const site = loadSite()
+  const { base } = splitBaseUrl(site.baseUrl)
+  const { noteSlugs, folderPages, tagPages, redirects, warnings } = buildListings(notes, base, site.defaultDateType)
   for (const warning of warnings) console.warn(warning)
 
   const listPages = [...new Map([...folderPages, ...tagPages].map((page) => [page.slug, page])).values()]
@@ -46,16 +48,9 @@ export async function getStaticPaths() {
 const { note, slug, title, sections, redirect } = Astro.props
 const { lang, cssclasses, description } = note?.data.frontmatter ?? {}
 const features = [...new Set([...(note?.data.features ?? []), ...sections.flatMap((section) => section.features)])]
-const unescape = (s: string) =>
-  s
-    .replaceAll("&amp;", "&")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&#039;", "'")
 // as Quartz's head: the frontmatter's description as written, else the one the pipeline found
 const metaDescription =
-  typeof description === "string" ? description : unescape(note?.data.description.trim() ?? "")
+  typeof description === "string" ? description : unescapeHTML(note?.data.description.trim() ?? "")
 ---
 
 {

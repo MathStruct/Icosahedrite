@@ -94,7 +94,8 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 
 `sitemap.xml`; `index.xml` (RSS, unless `rss: false`); `CNAME` (if `cname`); `favicon.ico`;
 `static/` (the engine's and the site's); the vault's attachments (images, PDFs) at their paths;
-`static/contentIndex.json` (used by search, graph, popovers and other sites' search).
+`static/contentIndex.json` (used by Quartz's search, graph, popovers and other sites' search; the
+new engine writes it for the sites still on Quartz, and searches `pagefind/`).
 
 ### §6 Client features and the size budget
 
@@ -118,7 +119,7 @@ The budget (proposed; the baseline is [[QP-001 Every page downloads every featur
 
 `tools/parity.ts` (A2): §3 (each page's article text and elements, two builds compared), §4 (URLs
 missing or added between two builds, broken links from every URL a page is served at, the pages
-each page's content links to) and §6 (bytes per page, static and
+each page's content links to, listings, where redirects lead), §5 (files missing) and §6 (bytes per page, static and
 in the browser); `tools/survey.ts` (A1): §3; `tools/baseline.sh` runs both over the sites, with
 Quartz or (`ICOSAHEDRITE=1`) the new engine. `tools/slugs.test.ts`: §4.1, §4.2 and link
 resolution, the new engine against Quartz's functions. The budget is not yet enforced in CI (A10).
