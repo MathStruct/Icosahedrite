@@ -159,7 +159,8 @@ export function remarkOfm() {
             url: fp + anchor,
             // a link to a block, for `../references.ts`
             ...(block && { data: { hProperties: { dataRef: block } } }),
-            children: [{ type: "text", value: alias ?? fp }],
+            // in a table `ofmText` leaves the link without its id as text
+            children: [{ type: "text", value: alias ?? (block ? `^${block}` : fp) }],
           }
         },
       ],
