@@ -64,8 +64,11 @@ a site's repository that site. One at a time for each checkout: builds and the d
   emitters race for that file).
 - The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
 - The vault itself is not published (A14).
-- The repository is to be renamed icosahedrite when the first site switches (A11,
-  [[Q-ADR-0004 The engine's name]]).
+- The repository is now `MathStruct/Icosahedrite` on GitHub, renamed ahead of the plan
+  ([[Q-ADR-0004 The engine's name]]: at the first switch). GitHub redirects the old address, which the
+  sites' `build.sh` and this repository's links still have, as long as no new `MathStruct/quartz` is
+  made. The workflow `Check` ran only under the old name, so it is skipped on `main` until this
+  branch, where it goes by the owner, is merged. The rest of the renaming stays with A11.
 - The parity harness counts quote marks and list looseness as differences, where the engine is the
   correct one ([[Markdown Pipeline 2026-12-17]]); they will show in every comparison until the
   switch.
