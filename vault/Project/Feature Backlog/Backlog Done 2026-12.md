@@ -11,8 +11,9 @@ A10: the size budget in CI. `tools/budget.sh OUT_DIR SITE_REPO…` builds Quartz
 (`tools/docs.config.ts`) and the given sites with the new engine, weighs them and fails if a page is
 over the budget of [[Q-SPEC-001 What a Site Relies On]] §6; the job `budget` of
 `.github/workflows/mathstruct.yaml` runs it with the CT-ML Wiki, the site with the most features.
-`tools/budget.ts` checks every page by the files it references (30 KB of script, and the files of a
-feature only where it is used, and there always), and the largest page of every kind in Chromium
+`tools/budget.ts` checks every page by the files it references (10 KB of script, 30 KB on
+a page the engine does not build; the files of a feature only where it is used, and there always),
+and the largest page of every kind in Chromium
 (`tools/parity.ts weigh --browser kinds`: script and fetched data, KaTeX's fonts, nothing of the
 search or the graph before they are used, no file that answers 404).
 
@@ -29,7 +30,7 @@ all six sites and the docs are within the budget: the engine's pages have at mos
 mathstruct.org's landing pages, which it does not build, 13.8 KB; the docs built with Quartz fail it with 263 KB. Against
 the builds of A9 no page's content differs; against Quartz no URL or file is missing and no link newly
 broken. Cost: nothing on a page. Tests: `tools/tools.test.ts` (4), `engine/test/markdown.test.ts`
-(more in two). Not checked: the job on GitHub, which runs once there is a pull request.
+(more in two). Not checked: the job on GitHub before its first pull request.
 
 A9: the site interface. `mathstruct/site.sh` builds a site that has a `site.config.ts` with the new
 engine, any other with Quartz as before; arguments, `.tikz-cache/`, `static/` and the sites' own

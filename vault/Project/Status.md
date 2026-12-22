@@ -8,19 +8,19 @@
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
 **Last updated:** 2026-12-22: A10 done, the size budget is checked in CI. Everything the first switch
-(A11) needs is there; it waits for this branch to be merged.
+(A11) needs is on `main` with the pull request of this branch.
 
 ## Branches
 
 | branch | state |
 |---|---|
-| `main` | what every site builds from; Quartz 4.5.2 with MathStruct's plugins (4e13764) |
-| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components, client features, the site interface); `quartz/` unchanged; not merged |
+| `main` | what every site builds from; before this branch 4e13764, Quartz 4.5.2 with MathStruct's plugins |
+| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components, client features, the site interface); `quartz/` unchanged; merged into `main` by pull request on 2026-12-22 |
 
 ## Done last
 
-- A10 ([[Backlog Done 2026-12]]): `tools/budget.sh`, and the job `budget` in CI; it has not run on
-  GitHub yet. [[Q-ADR-0007 One configuration file per site]] is accepted.
+- A10 ([[Backlog Done 2026-12]]): `tools/budget.sh`, and the job `budget` in CI: 10 KB
+  of script and data a page. [[Q-ADR-0007 One configuration file per site]] is accepted.
 - A9 ([[Backlog Done 2026-12]], [[Q-ADR-0007 One configuration file per site]]): one configuration
   file per site, the choice of the engine by it, and `--serve` with the new engine. The six sites'
   files wait in `tools/sites/`.
@@ -32,14 +32,10 @@
 
 ## Next
 
-1. A11, the first switch. The sites build from `main`, so this branch has to be merged first; a merge
-   changes nothing for a site without a `site.config.ts`. The order in the A11 row begins with this
-   vault's own site (A14), which needs an `index.md`.
+1. A11, the first switch. A site is built with Quartz until it has a `site.config.ts`. The order in
+   the A11 row begins with this vault's own site (A14), which needs an `index.md`.
 2. A15 can start any time.
-3. Daniel: when to merge this branch; the size budget of Q-SPEC-001 §6 (30 KB of script and data is
-   what CI enforces; the engine's own pages have at most 4.8 KB, so 10 KB would notice a regression
-   sooner); whether
-   section B is worth doing.
+3. Daniel: whether section B is worth doing.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
    C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 
@@ -73,8 +69,7 @@ a site's repository that site. One at a time for each checkout: builds and the d
 - The repository is now `MathStruct/Icosahedrite` on GitHub, renamed ahead of the plan
   ([[Q-ADR-0004 The engine's name]]: at the first switch). GitHub redirects the old address, which the
   sites' `build.sh` and this repository's links still have, as long as no new `MathStruct/quartz` is
-  made. The workflow `Check` ran only under the old name, so it is skipped on `main` until this
-  branch, where it goes by the owner, is merged. The rest of the renaming stays with A11.
+  made. The workflow `Check` goes by the owner now, not by the repository's name. The rest of the renaming stays with A11.
 - The parity harness counts quote marks and list looseness as differences, where the engine is the
   correct one ([[Markdown Pipeline 2026-12-17]]); they will show in every comparison until the
   switch.

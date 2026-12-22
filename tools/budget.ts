@@ -13,9 +13,12 @@ import { pathToFileURL } from "node:url"
 import { exists } from "./parity"
 import type { BrowserLoad, Page, SiteWeight } from "./parity"
 
-/** gzipped scripts and fetched data a page may load before a reader does anything (§6.2). The
- * specification asks this of a plain note; it is checked on every page */
-export const scriptAndDataBudget = 30 * 1024
+/** gzipped scripts and fetched data a page may load before a reader does anything (§6.2): a page of
+ * the new engine, and any other (mathstruct.org's landing pages, which it does not build) */
+export const scriptAndDataBudget = 10 * 1024
+export const otherPagesBudget = 30 * 1024
+const budgetOf = (page?: Page) =>
+  page?.generator === "icosahedrite" ? scriptAndDataBudget : otherPagesBudget
 
 /**
  * §6.1 and §6.3: what belongs to a feature, and how a page that uses the feature is known. `files`
@@ -62,7 +65,7 @@ export function overBudget(site: SiteWeight): { url: string; what: string }[] {
   for (const page of pages.values()) {
     const say = (what: string) => over.push({ url: page.url, what })
     const bytes = scriptBytes(site, page)
-    if (bytes > scriptAndDataBudget) say(`${kb(bytes)} of script`)
+    if (bytes > budgetOf(page)) say(`${kb(bytes)} of script`)
     const own = [...page.styles, ...page.scripts]
     for (const f of own) if (!exists(files, f)) say(`${f} is not in the build`)
     for (const { name, files, marks } of features) {
@@ -76,8 +79,8 @@ export function overBudget(site: SiteWeight): { url: string; what: string }[] {
   for (const load of site.browser ?? []) {
     const say = (what: string) => over.push({ url: load.url, what: `in the browser: ${what}` })
     const bytes = loadedBytes(load)
-    if (bytes > scriptAndDataBudget) say(`${kb(bytes)} of script and data`)
     const page = pages.get(load.url)
+    if (bytes > budgetOf(page)) say(`${kb(bytes)} of script and data`)
     for (const r of load.requests) {
       if (/^https?:/.test(r.url)) continue
       // a page whose files do not load has not been measured (images are the vault's affair)
@@ -103,7 +106,8 @@ function main(files: string[]) {
     const loaded = Math.max(...loads.map(loadedBytes))
     console.log(
       `${site.name}: at most ${kb(most)} of script on ${pages.length} pages, ${kb(loaded)} of script ` +
-        `and data on ${loads.length} loaded in the browser (budget ${kb(scriptAndDataBudget)})`,
+        `and data on ${loads.length} loaded in the browser (budget ${kb(scriptAndDataBudget)}, ` +
+        `${kb(otherPagesBudget)} for pages of another generator)`,
     )
     const over = overBudget(site)
     for (const { url, what } of over.slice(0, 50)) console.log(`  /${url}: ${what}`)

@@ -37,6 +37,8 @@ export interface Page {
   url: string
   title: string
   redirect?: string
+  /** what built the page, from its `<meta name="generator">` */
+  generator?: string
   htmlBytes: number
   htmlGzip: number
   scripts: string[]
@@ -172,6 +174,7 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
     if (e.tagName === "meta" && String(p.httpEquiv ?? "").toLowerCase() === "refresh") {
       page.redirect = String(p.content ?? "").replace(/^\s*\d+\s*;\s*url=/i, "")
     }
+    if (e.tagName === "meta" && p.name === "generator") page.generator = String(p.content ?? "")
     if (e.tagName === "script") {
       if (typeof p.src === "string") local(p.src, page.scripts)
       else page.inlineScriptBytes += Buffer.byteLength(toString(e))

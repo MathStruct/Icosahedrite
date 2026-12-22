@@ -112,13 +112,13 @@ cannot be copied as LaTeX, though Quartz loads a script for it ([[Client Feature
 new engine has all of these but the last, for which it prefetches
 ([[Q-ADR-0006 Client features without a router]]).
 
-The budget (proposed; the baseline is [[QP-001 Every page downloads every feature]]):
+The budget (accepted 2026-12-22; the baseline is [[QP-001 Every page downloads every feature]]):
 
 1. a page loads only the scripts and styles of the features on it;
-2. a text note with no math, diagram or comments loads at most 30 KB of gzipped JavaScript
-   and data before interaction (today: 214 KB of script plus the content index, 27 KB to 1.3 MB,
-   on every page of the five Quartz sites; [[Baseline 2026-12-17]]). CI asks this of every page,
-   not only of plain notes;
+2. a page of the new engine loads at most 10 KB of gzipped JavaScript and data before interaction,
+   with whatever features it has (Daniel, 2026-12-22; Quartz: 214 KB of script plus the content
+   index, 27 KB to 1.3 MB, on every page of its five sites, [[Baseline 2026-12-17]]). A page the
+   engine does not build (mathstruct.org's `landing/`) may load 30 KB;
 3. KaTeX and TikZ styles and fonts load only on pages with math or diagrams;
 4. search and graph load their code and data when first used, and diagrams are drawn by the build;
 5. the parity harness reports the bytes per page for both engines, and CI fails a change that
@@ -138,7 +138,6 @@ resolution, the new engine against Quartz's functions. `tools/budget.ts`
 
 ## Open
 
-- §6: the budget's numbers are proposals until Daniel accepts them; CI enforces the 30 KB of
-  item 2. The new engine's own pages have at most 4.8 KB on the six sites (2026-12-22), so 10 KB
-  would be enough for them; mathstruct.org's landing pages, which it does not build, have up to
-  13.8 KB, scripts written into the page counted uncompressed.
+- Nothing of §6: the budget is accepted (Daniel, 2026-12-22). The new engine's pages have at most
+  4.8 KB on the six sites, mathstruct.org's landing pages 13.8 KB, scripts written into the page
+  counted uncompressed.

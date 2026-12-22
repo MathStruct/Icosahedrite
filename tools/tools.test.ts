@@ -15,7 +15,7 @@ import {
   weighStatic,
 } from "./parity"
 import type { BrowserLoad, SiteWeight } from "./parity"
-import { overBudget, scriptAndDataBudget } from "./budget"
+import { otherPagesBudget, overBudget, scriptAndDataBudget } from "./budget"
 import { siteOptions } from "../engine/src/lib/site"
 import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
@@ -173,6 +173,7 @@ describe("the size budget", () => {
     fs.rmSync(tmp, { recursive: true })
     return site
   }
+  const ours = '<meta name="generator" content="icosahedrite">'
   const script = (f: string) => `<script type="module" src="/S/${f}"></script>`
   const style = (f: string) => `<link rel="stylesheet" href="/S/${f}">`
   // does not compress to less than its length in bytes / 2
@@ -182,8 +183,8 @@ describe("the size budget", () => {
 
   test("scripts count with their imports, against the budget", () => {
     const site = weigh({
-      "a.html": script("a.js"),
-      "b.html": script("b.js"),
+      "a.html": ours + script("a.js"),
+      "b.html": ours + script("b.js"),
       "c.html": script("gone.js"),
       "a.js": 'import"./shared.js"',
       "b.js": 'import("./shared.js")',
@@ -221,7 +222,7 @@ describe("the size budget", () => {
   })
 
   test("what a page requests before it is used", () => {
-    const site = weigh({ "a.html": "<article>x</article>" })
+    const site = weigh({ "a.html": ours + "<article>x</article>" })
     const request = (url: string, type: string, gzip = 1, status = 200) => ({
       url,
       type,
@@ -239,8 +240,13 @@ describe("the size budget", () => {
     assert.deepStrictEqual(what(request("a", "document", 1e6), request("x.js", "script", half)), [])
     assert.deepStrictEqual(
       what(request("x.js", "script", half), request("x.json", "fetch", half + 1)),
-      ["in the browser: 30.0 KB of script and data"],
+      ["in the browser: 10.0 KB of script and data"],
     )
+    // a page the engine did not build has more room
+    delete site.pages[0].generator
+    const most = request("x.js", "script", otherPagesBudget)
+    assert.deepStrictEqual(what(most), [])
+    assert.strictEqual(what(most, request("y.js", "script", 1)).length, 1)
     assert.deepStrictEqual(
       what(
         request("static/graph.json", "fetch"),
