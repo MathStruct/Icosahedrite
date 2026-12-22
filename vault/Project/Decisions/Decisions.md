@@ -19,3 +19,4 @@ their status line.
 | [[Q-ADR-0006 Client features without a router]] | The browser's own navigation with prefetching instead of a client router; Mermaid as SVG at build time; search, graph and previews loaded on use | accepted 2026-12-22 |
 | [[Q-ADR-0007 One configuration file per site]] | A site is configured by one `site.config.ts`; having it is what makes the new engine build the site | accepted 2026-12-22 |
 | [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]] | Pass 1 renders each note, pass 2 only fills in what depends on others, instead of rendering every page in pass 2 | accepted 2026-12-22 |
+| [[Q-ADR-0009 Theorems are callouts with an id]] | A theorem is a callout with a block id, counted through its note; links to it read "Theorem 3 (Yoneda) in *Note*" | proposed |

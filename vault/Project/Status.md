@@ -7,14 +7,14 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, is merged; C6, contextual backlinks, is done.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, are merged.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | C6, not merged |
+| `claude/sharp-cannon-8yw2cq` | C6 is merged; the proposal for C1 |
 
 ## Done last
 
@@ -51,7 +51,8 @@
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
 2. C12 can start without anything else: it puts A15's list into CI's summary.
-3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, so C1 (theorems) can start. C19 (popovers) builds on A8's link previews.
+3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, so C1 (theorems) can start once Daniel has decided
+   [[Q-ADR-0009 Theorems are callouts with an id]]. C19 (popovers) builds on A8's link previews.
 
 ## How to rerun the comparisons
 
