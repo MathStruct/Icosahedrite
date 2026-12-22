@@ -1,9 +1,8 @@
-# MathStruct's Quartz
+# How the MathStruct sites are built
 
-This is [Quartz v4](https://quartz.jzhao.xyz) with the plugins and fixes that every
-[MathStruct](https://mathstruct.org) site uses, kept in one place. Before, each site carried
-its own copy of Quartz and the copies drifted apart. Now a fix or a new extension lands here
-once, and every site picks it up on its next build.
+This repository holds icosahedrite (`engine/`), the engine of every [MathStruct](https://mathstruct.org)
+site. A site keeps its notes and one configuration file; a fix or a new feature lands here once, and
+every site picks it up on its next build.
 
 | site                                                                        | repository                        | content                            |
 | --------------------------------------------------------------------------- | --------------------------------- | ---------------------------------- |
@@ -15,21 +14,22 @@ once, and every site picks it up on its next build.
 | [Moonkale](https://mathstruct.org/Moonkale/)                                | MathStruct/Moonkale               | `markdown/`                        |
 | [FiniteFields](https://mathstruct.org/FiniteFields/)                        | MathStruct/FiniteFields           | `vault/` and the notes in `julia/` |
 
-## What is added to Quartz
+FiniteFields holds the engine at a commit; the others build with `main`.
 
-|                 | where                                                                                           | what it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| TikZ            | `plugins/transformers/tikz.ts`, `tikzTheme.ts`                                                  | ` ```tikz ` fences (the Obsidian TikZJax format) compiled to SVG at build time and cached by content hash. Each diagram also gets a dark-mode variant with its colours remapped, so diagrams stay legible in dark mode and keep their hues                                                                                                                                                                                                                                                                                                       |
-| Tabs            | `plugins/transformers/tabs.ts`                                                                  | the Obsidian "Markdown Tabs" plugin: ` ```tabs ` blocks, e.g. the same code in Julia, Lean and Haskell. Text between the code is markdown (links, emphasis, math)                                                                                                                                                                                                                                                                                                                                                                                |
-| Typst and LaTeX | `plugins/transformers/latex.ts`                                                                 | math with Typst, KaTeX or MathJax, chosen per formula: a chain like `["typst", "katex"]` lets one note mix both. A page pins itself with `math: typst` or `math: latex` in its frontmatter; a ` ```typst ` fence always renders with Typst                                                                                                                                                                                                                                                                                                       |
-| Title heading   | `plugins/transformers/titleHeading.ts`                                                          | drops a note's leading `# <title>`, which Quartz already shows as the page title                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Bylines         | `components/Authors.tsx` (+ `ContentMeta`, `PageList`, `RecentNotes`)                           | `authors:` in the frontmatter shows "by …", linked to the person's page on mathstruct.org/people                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Translations    | `util/translations.ts`, `plugins/transformers/translations.ts`, `components/LanguageSwitch.tsx` | a note `Note.md` may have a translation `Note.zh.md` beside it (slug `Note-zh`). The original shows a "中文" link under its title, the translation an "English" link back, with `<html lang>` and the interface strings in its language. Links in a translation go to translated pages where they exist. Translations are reached only through that link: they are left out of the search, the graph, the explorer, folder and tag listings, backlinks, recent notes, the sitemap and RSS. Further languages: one line in `translationLanguages` |
-| Site icon       | `components/PageTitle.tsx`                                                                      | optional image next to the site title                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Look            | `styles/mathstruct.scss`, `components/Wordmark.tsx`, theme in `mathstruct/config.ts`            | black and white, like mathstruct.org's front page: Inter Tight, Inter and JetBrains Mono, hairlines, mono labels, a faint grid behind the top of the page, pill buttons, listings as rows, neutral callouts. The math∫truct wordmark tops the sidebar: as the title on mathstruct.org, small above the title (linking to mathstruct.org) on a project site                                                                                                                                                                                       |
-| fixes           | `ofm.ts`, `mermaid.inline.ts`, `spa.inline.ts`                                                  | a wikilink whose label has math or code (`[[Corelation\|$\mathbf{Corel}$]]`) no longer breaks; a Mermaid `<<trait>>` no longer swallows the diagram; links to pages on the same domain that are not part of the site (e.g. the API docs) load normally instead of being morphed into the page                                                                                                                                                                                                                                                    |
-| preset          | `mathstruct/config.ts`, `layout.ts`                                                             | the shared configuration: theme, fonts, all plugins switched on, layout, giscus comments                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| build script    | `mathstruct/site.sh`                                                                            | builds one site from its config and its vault                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+## What a note can use
+
+|                 | what it does                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Links           | `[[Note]]`, `[[Note#Heading]]`, `[[Note\|label]]`, where a label may have math or code, `![[embeds]]`, block ids, and markdown links                                                                                                                         |
+| Typst and LaTeX | math with Typst, KaTeX or MathJax, chosen per formula: a chain like `["typst", "katex"]` lets one note mix both. A page pins itself with `math: typst` or `math: latex` in its frontmatter; a ` ```typst ` fence always renders with Typst                   |
+| TikZ            | ` ```tikz ` fences (the Obsidian TikZJax format), compiled to SVG at build time and cached by content hash. Each diagram also gets a dark-mode variant with its colours remapped                                                                             |
+| Mermaid         | ` ```mermaid ` fences, drawn at build time                                                                                                                                                                                                                   |
+| Tabs            | ` ```tabs ` blocks, e.g. the same code in Julia, Lean and Haskell. Text between the code is markdown                                                                                                                                                         |
+| Callouts        | `> [!note]` and the other types                                                                                                                                                                                                                              |
+| Bylines         | `authors:` in the frontmatter shows "by …", linked to the person's page on mathstruct.org/people                                                                                                                                                             |
+| Translations    | a note `Note.md` may have a translation `Note.zh.md` beside it. Each links to the other under its title. Translations are reached only through that link: they are left out of the search, the graph, the explorer, listings, backlinks, the sitemap and RSS |
+
+The full contract, with the URLs a site keeps, is `vault/Project/Specifications/Q-SPEC-001 What a Site Relies On.md`.
 
 ## How a site uses it
 
@@ -37,68 +37,11 @@ A site keeps only what is its own, in `site/`:
 
 ```
 site/
-  build.sh            fetches this repository into site/.quartz/ and calls mathstruct/site.sh
-  quartz.config.ts    siteConfig({ pageTitle, baseUrl, ... })
-  quartz.layout.ts    siteLayout({ footerLinks, comments, ... })
-  .tikz-cache/        rendered diagrams, committed so CI only renders new ones
-  static/             optional: replaces files in quartz/static/ (e.g. the site's icon.png)
+  build.sh          fetches this repository into site/.quartz/ and calls mathstruct/site.sh
+  site.config.ts    the site's options
+  .tikz-cache/      rendered diagrams, committed so CI only renders new ones
+  static/           optional: replaces files in engine/static/ (e.g. the site's icon.png)
 ```
-
-```sh
-site/build.sh            # -> site/public/
-site/build.sh --serve    # live preview on http://localhost:8080
-```
-
-`site/build.sh` moves its checkout to `QUARTZ_REF` (default `main`) before every build, so a
-change pushed here reaches every site the next time it is built. To hold a site at a version,
-set `QUARTZ_REF` in its `build.sh` to a tag or a commit.
-
-The options of `siteConfig` and `siteLayout` are documented in `mathstruct/config.ts` and `mathstruct/layout.ts`.
-
-## Changing it
-
-1. Change this repository, e.g. add a plugin in `quartz/plugins/` and switch it on in
-   `mathstruct/config.ts` (a component: `mathstruct/layout.ts`).
-2. Try it on a site without pushing: point the site's build at this checkout,
-
-   ```sh
-   QUARTZ_DIR=~/Code/Icosahedrite site/build.sh --serve
-   ```
-
-3. Check `npx tsc --noEmit`, `npx prettier --check .` and `npm test`; CI runs them and builds
-   Quartz's own docs (`npx quartz build -d docs`) with the preset.
-4. Push to `main`. Each site picks the change up on its next deploy (or rerun the deploy
-   workflow).
-
-## Updating Quartz
-
-This repository keeps upstream's history, so a new Quartz release is a merge:
-
-```sh
-git remote add upstream https://github.com/jackyzha0/quartz.git   # once
-git fetch upstream && git merge upstream/v4
-```
-
-Our changes are small and listed above, so conflicts stay small. After merging, build a
-couple of sites with `QUARTZ_DIR` before pushing.
-
-Quartz is MIT-licensed ([LICENSE.txt](LICENSE.txt)), and so are the additions here.
-
-## The project's records
-
-`vault/` holds this repository's own notes, as in the other MathStruct repositories: where the
-work stands (`vault/Project/Status.md`), decisions, problems, specifications and the feature
-backlog. `AGENTS.md` gives the working conventions; `vault/Start Here.md` the conventions of the
-notes.
-
-## The new engine
-
-`engine/` holds icosahedrite, this engine rebuilt on Astro (`vault/Project/Decisions/`, Q-ADR-0003
-and Q-ADR-0004). A site is built with it as soon as its `site/` has a `site.config.ts` instead of the
-two Quartz files; all sites in the table above have one but FiniteFields, whose switch is a pull request. This repository's own site
-(`site/`, `vault/`, <https://mathstruct.org/Icosahedrite/>) is built with it by
-`.github/workflows/deploy.yaml`; where the others stand is in `vault/Project/Status.md`.
-`.tikz-cache/` and `static/` are used as before.
 
 ```ts
 // site/site.config.ts
@@ -110,11 +53,48 @@ export default {
 ```
 
 The options are documented in `engine/src/lib/site.ts` (`Options`); a build stops at one it does not
-know. A switched site's `build.sh` takes `ICOSAHEDRITE_REF` and `ICOSAHEDRITE_DIR`, where that of a
-Quartz site takes `QUARTZ_REF` and `QUARTZ_DIR`:
+know.
 
 ```sh
-ICOSAHEDRITE_DIR=~/Code/Icosahedrite site/build.sh --serve    # http://localhost:8080/Sophia/
+site/build.sh            # -> site/public/
+site/build.sh --serve    # live preview, e.g. http://localhost:8080/Sophia/
 ```
 
-It needs Node 22.18 or newer.
+It needs Node 22.18 or newer. `site/build.sh` moves its checkout to `ICOSAHEDRITE_REF` (default
+`main`) before every build. To hold a site at a version, set `ICOSAHEDRITE_REF` in its `build.sh` to a
+commit.
+
+## Changing it
+
+1. Change the engine in this repository.
+2. Try it on a site without pushing, by pointing the site's build at this checkout:
+
+   ```sh
+   ICOSAHEDRITE_DIR=~/Code/Icosahedrite site/build.sh --serve
+   ```
+
+3. Run the checks listed in `AGENTS.md`; CI runs them too.
+4. Merge to `main`. Each site picks the change up on its next deploy (or rerun the deploy workflow).
+
+`tools/` surveys what the vaults use, compares two builds of a site and checks the size budget.
+
+## Sites still on Quartz
+
+Until December 2026 this repository was a version of [Quartz 4](https://quartz.jzhao.xyz). A site that has
+`quartz.config.ts` and `quartz.layout.ts` goes on building as long as its `build.sh` holds the engine at a
+commit that has Quartz. The last one is:
+
+```sh
+QUARTZ_REF="${QUARTZ_REF:-1da90080c158892e6e71d917b9ade8509632c44c}"
+```
+
+Such commits are in the history of `main`, which must therefore never be rewritten. To switch a site,
+replace its two Quartz files by a `site.config.ts` with the same settings, and rename `QUARTZ_REF` and
+`QUARTZ_DIR` in its `build.sh` to `ICOSAHEDRITE_REF` and `ICOSAHEDRITE_DIR`. A component of the site's
+own has no counterpart: there is one layout for all sites.
+
+## The project's records
+
+`vault/` holds this repository's own notes, as in the other MathStruct repositories: where the work
+stands (`vault/Project/Status.md`), decisions, problems, specifications and the feature backlog.
+`AGENTS.md` gives the working conventions; `vault/Start Here.md` the conventions of the notes.

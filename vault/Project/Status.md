@@ -7,22 +7,24 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: the six sites have switched (A11 done); FiniteFields, a seventh, is prepared.
+**Last updated:** 2026-12-22: all seven MathStruct sites have switched, and Quartz is removed on the branch (A13).
+Its merge waits for two sites outside the organisation, see *Next*.
 
 ## Branches
 
 | branch | state |
 |---|---|
-| `main` | what every site builds from (FiniteFields: from a pinned commit of it) |
-| `claude/sharp-cannon-8yw2cq` | here: the clean-up after the switch. In FiniteFields, a branch of the same name made from `main`: its switch commit, pushed |
+| `main` | what the sites build from (FiniteFields: from a commit of it); still has Quartz |
+| `claude/sharp-cannon-8yw2cq` | A13, Quartz removed; **not to be merged before the first point of *Next*** |
 
 ## Done last
 
 - A11 ([[Backlog Done 2026-12]], [[The Switch 2026-12-22]]): the six sites switched, each checked as
   deployed; `tools/sites/` and `ICOSAHEDRITE=1` removed.
-- FiniteFields, compared with its Quartz build: no URL or title lost, no link newly broken, 33
-  fixed; a median page 236 → 20 KB. Its engine stays pinned (its ADR-0008), so it gets a fix here
-  only when the commit in its `site/build.sh` is moved.
+- A13 ([[Backlog Done 2026-12]]): Quartz removed.
+- FiniteFields switched and is checked as deployed: its 37 old URLs load, 70 links followed, none broken.
+  Its engine stays pinned (its ADR-0008), so it gets a fix here only when the commit in its
+  `site/build.sh` is moved.
 - A14 ([[Backlog Done 2026-12]]): this vault's site and its deployment.
 - A10 ([[Backlog Done 2026-12]]): `tools/budget.sh`, and the job `budget` in CI: 10 KB
   of script and data a page. [[Q-ADR-0007 One configuration file per site]] is accepted.
@@ -30,14 +32,19 @@
   file per site, the choice of the engine by it, and `--serve` with the new engine.
 - A8 and C16 ([[Client Features 2026-12-22]]); [[Q-ADR-0006 Client features without a router]] is
   accepted.
-- `static/contentIndex.json` has to stay until FiniteFields has left Quartz (A13): a Quartz site's
-  search fetches it from every other site. The other sites' search finds nothing on it until then.
 
 ## Next
 
-1. FiniteFields: merge its switch and look at the deployed site. Then A13, retiring Quartz, can start.
+1. Two sites outside the organisation build with Quartz from this repository's `main`, and their next
+   build fails once A13 is merged: `DanielBoigk/ModularEIT.jl` and `MagierSpieleSchmiede/mage-game`.
+   First set `QUARTZ_REF` in their `site/build.sh` to `1da90080c158892e6e71d917b9ade8509632c44c`, or
+   switch them. Then merge A13. Sites that hold a commit already, which it does not touch:
+   `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. Found
+   with GitHub's code search, which covers public default branches: a private repository could be
+   missing.
 2. A15 can start any time; it would have found most of the links listed as broken in [[The Switch 2026-12-22]].
-3. Daniel: whether section B can be dropped, now that no site it would help runs on Quartz.
+3. Daniel: whether the three sites that hold a commit should switch too. wiki-template has a component of
+   its own (`ReadingGuide`), for which the engine has no counterpart.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
    C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 
@@ -52,7 +59,8 @@ which hid the wrong dates until 2026-12-22. To compare a change with `main`: mak
 `npx tsx tools/survey.ts table <out>/*.survey.json` and
 `npx tsx tools/parity.ts summary <out>/*.weight.json`; per site
 `npx tsx tools/parity.ts compare <out>/<site>.weight.json <out2>/<site>.weight.json`. Both builds must
-be weighed by the same `tools/parity.ts`. A site as it was with Quartz: its commit before the switch.
+be weighed by the same `tools/parity.ts`. A site as it was with Quartz: its commit
+before the switch, built by `tools/baseline.sh` of `1da9008` with that commit as the engine.
 
 The size budget: `tools/budget.sh <out> <site repos…>`, about a minute with the CT-ML Wiki.
 
@@ -79,17 +87,11 @@ at a time for each checkout: builds and the dev server share
   emitters race for that file).
 - The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
 - `tools/parity.ts` does not compare the dates shown on pages.
-- The repository is now `MathStruct/Icosahedrite` on GitHub, renamed ahead of the plan
-  ([[Q-ADR-0004 The engine's name]]: at the first switch). GitHub redirects the old address, which the
-  `build.sh` of FiniteFields still has until its switch is merged, as long as no new `MathStruct/quartz` is
-  made. The workflow `Check` goes by the owner now, not by the repository's name. The engine's checkout
-  in a site is still called `.quartz/` (`docs/quartz/`).
-- The parity harness counts quote marks and list looseness as differences, where the engine is the
-  correct one ([[Markdown Pipeline 2026-12-17]]); they will show in every comparison until the
-  switch.
+- The repository is now `MathStruct/Icosahedrite` on GitHub ([[Q-ADR-0004 The engine's name]]). GitHub
+  redirects the old address, which the sites still on Quartz have, as long as no new
+  `MathStruct/quartz` is made. The engine's checkout in a site is still called `.quartz/`
+  (`docs/quartz/`).
 - Building Lenticulum.jl rewrites its `vault/Bibliography.md` (the site's own step, with either
   engine); restore it in the site checkout after a comparison.
 - Sections C–E are not specified beyond Daniel's v2 list: card format, edge types and the
   pass-1 index want a `Q-SPEC` before D1 and C22 start; their costs are expectations.
-- Quartz's docs build (CI) runs with the committed `quartz.config.ts`, which is Lenticulum's
-  (title suffix " · Lenticulum"); harmless for the smoke test, but misleading.

@@ -38,7 +38,7 @@ const features: { name: string; files: RegExp; marks: RegExp }[] = [
 ]
 
 /** §6.4: what waits until the search or the graph is used */
-const onUse = /^(pagefind\/|static\/contentIndex\.json$|static\/graph\.json$)/
+const onUse = /^(pagefind\/|static\/graph\.json$)/
 
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`
 

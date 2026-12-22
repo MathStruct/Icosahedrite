@@ -21,6 +21,9 @@ Option 2. A site keeps `site/build.sh`, `quartz.config.ts`, `quartz.layout.ts`, 
 and optionally `static/`; `site/build.sh` fetches this repository at `QUARTZ_REF` (default
 `main`) and calls `mathstruct/site.sh`. `QUARTZ_DIR` builds with a local checkout instead.
 
+Since Quartz is retired (A13, 2026-12-22): the files are `site.config.ts`, `.tikz-cache/` and
+`static/`, and the variables `ICOSAHEDRITE_REF` and `ICOSAHEDRITE_DIR`. The decision stands.
+
 ## Consequences
 
 - A fix lands once and reaches every site on its next build.

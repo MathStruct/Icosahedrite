@@ -87,7 +87,7 @@ export interface SitePaths {
 
 export type SiteConfig = Options & SitePaths
 
-/** the MathStruct sites, as in `mathstruct/layout.ts` */
+/** the MathStruct sites whose search index is that of this engine */
 export const mathstructSites: SearchSite[] = [
   { name: "MathStruct", url: "mathstruct.org" },
   { name: "CT-ML Wiki", url: "mathstruct.org/CategoryTheory-ML-Wiki" },

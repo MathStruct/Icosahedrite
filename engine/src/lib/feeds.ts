@@ -1,7 +1,7 @@
 /**
  * The files about a site's notes for machines (Q-SPEC-001 §5), computed from the notes' data:
- * `sitemap.xml`, `index.xml` (RSS) and `static/contentIndex.json`, as Quartz's `ContentIndex`
- * writes them (`quartz/plugins/emitters/contentIndex.tsx`). Translations are in none of them.
+ * `sitemap.xml` and `index.xml` (RSS), as Quartz's `ContentIndex` wrote them, and what the search
+ * index is made from. Translations are in none of them.
  */
 import { escapeHTML } from "./escape"
 import { pageHref, simplifySlug } from "./path"
@@ -88,42 +88,19 @@ ${items.join("")}</channel>
 `
 }
 
-/** one note in `static/contentIndex.json` */
+/** a note as the search index has it */
 export interface IndexedNote {
   slug: string
-  filePath: string
   title: string
-  /** the notes it links to, as simple slugs */
-  links: string[]
   tags: string[]
   /** the note's text, as HTML */
   content: string
 }
 
-/**
- * Every note's title, tags, links and text by slug. The search index is made from it
- * (`src/integration.ts`), and it stays published in Quartz's format while a site still runs on
- * Quartz: their search fetches it from every other site.
- */
-export function contentIndex(
-  notes: readonly FeedNote[],
-  base: string,
-): Record<string, IndexedNote> {
-  const slugs = new Set(notes.map((n) => n.id))
-  return Object.fromEntries(
-    listed(notes).map((n) => [
-      n.id,
-      {
-        slug: n.id,
-        filePath: n.data.file,
-        title: n.data.title,
-        links: n.data.links
-          .map((url) => slugOfUrl(url, base))
-          .filter((slug) => slugs.has(slug))
-          .map(simplifySlug),
-        tags: n.data.tags,
-        content: n.data.text,
-      },
-    ]),
-  )
-}
+export const searchNotes = (notes: readonly FeedNote[]): IndexedNote[] =>
+  listed(notes).map((n) => ({
+    slug: n.id,
+    title: n.data.title,
+    tags: n.data.tags,
+    content: n.data.text,
+  }))

@@ -24,9 +24,7 @@ jobs:
         run: npm run check
       - name: Tests
         run: npm test
-      - name: Build Quartz's docs with the preset
-        run: npx quartz build -d docs
-      - name: The new engine (engine/)
+      - name: The engine (engine/)
         working-directory: engine
         env:
           ASTRO_TELEMETRY_DISABLED: 1
@@ -36,7 +34,7 @@ jobs:
           npm test
 
   budget:
-    name: Size budget of the new engine
+    name: Size budget
     if: ${{ github.repository_owner == 'MathStruct' }}
     runs-on: ubuntu-latest
     steps:
@@ -58,5 +56,5 @@ jobs:
         run: |
           npm install --global playwright@1.63.0
           playwright install --with-deps --only-shell chromium
-      - name: Build, weigh and check Quartz's docs and the wiki
+      - name: Build, weigh and check this repository's site and the wiki
         run: NODE_PATH="$(npm root --global)" tools/budget.sh "$RUNNER_TEMP/budget" .sites/CategoryTheory-ML-Wiki

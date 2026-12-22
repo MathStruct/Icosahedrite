@@ -1,22 +1,22 @@
-> [!NOTE]
-> This is **MathStruct's Quartz**: upstream Quartz v4 plus the plugins and fixes that all
-> [MathStruct](https://mathstruct.org) sites share. See [MATHSTRUCT.md](MATHSTRUCT.md) for what is
-> added and how the sites use it.
+# icosahedrite
 
-# Quartz v4
+The engine that builds every [MathStruct](https://mathstruct.org) site: a vault of markdown notes in, a
+small static site out. It is built on [Astro](https://astro.build) and named after the first natural
+quasicrystal.
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
+- [MATHSTRUCT.md](MATHSTRUCT.md): what it does, which sites use it, and how a site uses it.
+- [Its own site](https://mathstruct.org/Icosahedrite/), built from `vault/`: where the work stands, the
+  decisions and the backlog.
+- [AGENTS.md](AGENTS.md): the working conventions, for people and coding agents.
 
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
+```sh
+mathstruct/site.sh site vault --serve    # http://localhost:8080/Icosahedrite/
+```
 
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
+It needs Node 22.18 or newer.
 
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
-
-## Sponsors
-
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+Until December 2026 this repository was MathStruct's version of
+[Quartz](https://quartz.jzhao.xyz) by jackyzha0, and much of the engine is ported from it. The last
+commit that contains Quartz is
+[1da9008](https://github.com/MathStruct/Icosahedrite/tree/1da90080c158892e6e71d917b9ade8509632c44c).
+Both are MIT-licensed ([LICENSE.txt](LICENSE.txt)).

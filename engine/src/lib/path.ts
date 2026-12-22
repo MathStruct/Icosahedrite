@@ -1,7 +1,7 @@
 /**
  * Slugs and link targets, ported from Quartz (`quartz/util/path.ts`, `quartz/util/translations.ts`)
  * so that every note keeps its URL (Q-SPEC-001 §4.1, §4.2) and every link its target.
- * `test/path.test.ts` checks these against Quartz's own functions.
+ * `test/path.test.ts` checks these against what Quartz's own functions answered.
  *
  * A *slug* names a page without the base path: `a/b/Note-Name`, `a/index` for a folder's page.
  * A *simple slug* drops the trailing `index`: `a/` (a folder), `/` (the root).

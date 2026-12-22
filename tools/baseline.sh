@@ -4,8 +4,7 @@
 #
 #   tools/baseline.sh ENGINE_DIR OUT_DIR SITE_REPO...
 #
-# ENGINE_DIR  a checkout of this repository to build with (the sites' ICOSAHEDRITE_DIR; QUARTZ_DIR is
-#             set too, for a site's checkout from before its switch)
+# ENGINE_DIR  a checkout of this repository to build with (the sites' ICOSAHEDRITE_DIR)
 # OUT_DIR     receives, per site: <name>/public/ (the built site), <name>.survey.json,
 #             <name>.weight.json and <name>.log
 # SITE_REPO   checkouts of the site repositories; the build script is site/build.sh or
@@ -32,15 +31,14 @@ printf '#!/bin/sh\nexec "%s" "$@"\n' "$ENGINE/mathstruct/site.sh" >"$shim/mathst
 chmod +x "$shim/mathstruct/site.sh"
 ENGINE="$shim"
 
-export ICOSAHEDRITE_DIR="$ENGINE" QUARTZ_DIR="$ENGINE"
+export ICOSAHEDRITE_DIR="$ENGINE"
 
 # the config file a site is built with, and the site's path on the domain from its baseUrl
 # ("mathstruct.org/Sophia" -> /Sophia/)
 config_of() {
   local site="$1/site"
   [[ -x "$site/build.sh" ]] || site="$1/docs/site"
-  if [[ -f "$site/site.config.ts" ]]; then echo "$site/site.config.ts"
-  else echo "$site/quartz.config.ts"; fi
+  echo "$site/site.config.ts"
 }
 base_of() {
   local url

@@ -45,6 +45,9 @@ others 30). None is broken on Sophia, Lenticulum.jl and the CT-ML Wiki; one is o
 (`LICENSE`), one on mathstruct.org (a note of Sophia that moved), and two on Moonkale: `[[Overview]]`,
 which two notes are named, and `[[Prompt26]]`, which is not published.
 
+FiniteFields, a seventh site, followed the same day: its 37 URLs load, and of 70 links followed none is
+broken. It holds the engine at a commit.
+
 Moonkale's notes under `sophia/` all showed the date of the build. The comparison above could not
 find it, since Quartz showed the same: neither engine followed `markdown/sophia`, a symbolic link, to
 the path git knows. Nor does `git log` list the files a merge adds, as the one that brought Sophia

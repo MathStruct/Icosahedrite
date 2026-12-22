@@ -5,7 +5,7 @@ import path from "node:path"
 import { describe, test } from "node:test"
 import sharp from "sharp"
 import { escapeHTML, unescapeHTML } from "../src/lib/escape"
-import { contentIndex, rss, rssLimit, sitemap, type FeedNote } from "../src/lib/feeds"
+import { rss, rssLimit, searchNotes, sitemap, type FeedNote } from "../src/lib/feeds"
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "../src/lib/files"
 
 const site = {
@@ -69,29 +69,16 @@ describe("feeds", () => {
     assert.equal(all(created, "title")[1], "N10")
   })
 
-  test("the content index is Quartz's, with links to notes only", () => {
-    const index = contentIndex(
-      [
-        note("a/index", 1, {
-          text: "p &lt; q",
-          tags: ["t"],
-          links: ["/S/b", "/S/", "/S/pic.png", "/S/gone"],
-        }),
-        note("b", 1),
-        note("index", 1),
-        note("b-zh", 1, { translation: { lang: "zh" } }),
-      ],
-      "/S",
-    )
-    assert.deepEqual(Object.keys(index), ["a/index", "b", "index"])
-    assert.deepEqual(index["a/index"], {
-      slug: "a/index",
-      filePath: "a/index.md",
-      title: "a/index",
-      links: ["b", "/"],
-      tags: ["t"],
-      content: "p &lt; q",
-    })
+  test("the search has every note but translations", () => {
+    const notes = searchNotes([
+      note("a/index", 1, { text: "p &lt; q", tags: ["t"] }),
+      note("b", 1),
+      note("b-zh", 1, { translation: { lang: "zh" } }),
+    ])
+    assert.deepEqual(notes, [
+      { slug: "a/index", title: "a/index", tags: ["t"], content: "p &lt; q" },
+      { slug: "b", title: "b", tags: [], content: "" },
+    ])
   })
 
   test("escaping is undone exactly", () => {
@@ -164,8 +151,8 @@ describe("files beside the pages", () => {
 
   test("the search index has every note, and none of Pagefind's own pages", async () => {
     const { dir, read, list, done } = setup()
-    const notes = contentIndex([note("a/index", 1, { text: "one" }), note("b", 1)], "/S")
-    await writeSearchIndex(Object.values(notes), "en-GB", dir)
+    const notes = searchNotes([note("a/index", 1, { text: "one" }), note("b", 1)])
+    await writeSearchIndex(notes, "en-GB", dir)
     const entry = JSON.parse(read("pagefind/pagefind-entry.json"))
     assert.deepEqual(
       Object.entries<{ page_count: number }>(entry.languages).map(([l, x]) => [l, x.page_count]),

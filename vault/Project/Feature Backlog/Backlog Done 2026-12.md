@@ -7,6 +7,22 @@
 
 ## 2026-12-22
 
+A13: Quartz is retired. Removed: `quartz/`, upstream's `docs/`, workflows and templates, the preset
+(`mathstruct/config.ts`, `layout.ts`) and 526 npm packages; the root `package.json` is that of
+`tools/` alone. The last commit with Quartz is `1da9008`; `mathstruct/site.sh` stops at a site that
+still has Quartz's configuration and says how to hold the engine there. What took the place of what:
+
+- `static/contentIndex.json` is no longer published. The search index is made from
+  `static/searchNotes.json`, which the build removes again.
+- The answers of Quartz's slug and link functions are recorded in `engine/test/quartzPaths.json`,
+  and `engine/test/path.test.ts` holds the engine to them.
+- `tools/budget.sh` builds this repository's site where it built Quartz's docs.
+- `README.md` and `MATHSTRUCT.md` are written anew.
+
+Section B ([[Backlog B Bridge]]) is dropped with it. The clean-up after A11 had left a test that read
+the removed `tools/sites/`: Node's test runner reports a suite that throws, but counts no failure and
+exits with 0, so neither the gates nor CI stopped at it. The test is gone.
+
 A11: the six sites switched, each by the merge of one pull request (Sophia 24, Moonkale 46,
 LenticulumLM 1, Lenticulum.jl 47, CT-ML Wiki 1, mathstruct.org 35) and checked as deployed: no URL
 of an old sitemap is lost ([[The Switch 2026-12-22]]). `tools/sites/` is gone, the same files being in

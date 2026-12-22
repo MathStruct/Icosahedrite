@@ -1,6 +1,6 @@
 #open-problem #measurement
 
-> **Status: open (2026-12-17).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Q-SPEC-001 What a Site Relies On]] §6.
+> **Status: solved (2026-12-22): option 2, on the sites since they switched (A11). A page loads at most 10 KB of script and data, checked in CI (A10).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Q-SPEC-001 What a Site Relies On]] §6.
 
 > Sources: measured 2026-12-17 on commit 4e13764: `npx quartz build -d docs` with the preset (84 HTML pages from 76 files, built in 7.6 s); sizes with `stat` and `gzip -9`. code: `quartz/components/renderPage.tsx` (`pageResources`), `quartz/plugins/emitters/componentResources.ts`.
 
