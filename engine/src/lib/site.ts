@@ -1,11 +1,11 @@
 /**
- * A site's configuration: which vault to build and where it is served. Read from the JSON file
- * named by `ICOSAHEDRITE_SITE`; without it, this repository's own vault. The options of
- * Q-SPEC-001 §2 not listed here arrive with the backlog rows that use them (A4–A9).
+ * A site's configuration (Q-SPEC-001 §2): the options its `site.config.ts` exports, and where its
+ * files are. `mathstruct/site.sh` names the site's directory (`ICOSAHEDRITE_SITE`) and its vault
+ * (`ICOSAHEDRITE_VAULT`); without them, this repository's own site (`site/`, `vault/`) is built.
  */
-import { readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import type { Dates, DateSource } from "./transformers/dates"
 
 /** another site whose search index is searched after this one's */
@@ -16,31 +16,26 @@ export interface SearchSite {
   url: string
 }
 
-export interface SiteConfig {
-  /** the vault's directory; relative paths are relative to the configuration file */
-  vault: string
+/** every option of a site, as the engine uses them; `site.config.ts` need only set some */
+interface Options {
   /** where the site is served, without protocol; may have a path (`mathstruct.org/Sophia`) */
   baseUrl: string
   pageTitle: string
+  /** after a page's title in the browser's tab, e.g. " · Lenticulum" (default none) */
   pageTitleSuffix: string
+  /** the language of the interface and of dates (default `en-US`) */
   locale: string
   /** glob patterns of the vault left out of the build, besides those of every site */
   ignorePatterns: string[]
   /** the math engines, tried in order per formula: `katex`, `typst`, `mathjax` (default KaTeX) */
   math: string | string[]
-  /** where a page's dates come from, in order */
+  /** where a page's dates come from, in order (default frontmatter, git, filesystem) */
   dateSources: DateSource[]
-  /** the date a note is listed and fed by */
+  /** the date a note is listed and fed by (default `modified`; a blog wants `created`) */
   defaultDateType: keyof Dates
-  /** the site's cache of rendered TikZ diagrams; relative paths are relative to the configuration
-   * file (default: `.tikz-cache` beside the vault) */
-  tikzCache: string
-  /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon);
-   * relative paths are relative to the configuration file, and it need not exist */
-  static: string
-  /** write an RSS feed, `index.xml` */
+  /** write an RSS feed, `index.xml` (default true) */
   rss: boolean
-  /** write a `CNAME` from `baseUrl`; for the site that owns the domain */
+  /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
    * site (`people/`) on the site that has the people's pages */
@@ -77,6 +72,21 @@ export interface SiteConfig {
   }
 }
 
+/** what a site's `site.config.ts` exports by default */
+export type SiteOptions = Partial<Options> & Pick<Options, "baseUrl" | "pageTitle">
+
+/** where a site's files are, absolute */
+export interface SitePaths {
+  vault: string
+  /** the site's cache of rendered TikZ diagrams, `.tikz-cache` of the site's directory */
+  tikzCache: string
+  /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon):
+   * `static` of the site's directory, which need not exist */
+  static: string
+}
+
+export type SiteConfig = Options & SitePaths
+
 /** the MathStruct sites, as in `mathstruct/layout.ts` */
 export const mathstructSites: SearchSite[] = [
   { name: "MathStruct", url: "mathstruct.org" },
@@ -94,25 +104,17 @@ export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache"]
 
 export const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..")
 
-const defaults: SiteConfig = {
-  vault: path.join(engineRoot, "../vault"),
-  baseUrl: "mathstruct.org/quartz",
-  pageTitle: "icosahedrite",
+const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   pageTitleSuffix: "",
   locale: "en-US",
-  ignorePatterns: ["templates"],
+  ignorePatterns: [],
   math: "katex",
   dateSources: ["frontmatter", "git", "filesystem"],
   defaultDateType: "modified",
-  tikzCache: path.join(engineRoot, "../vault/.tikz-cache"),
-  static: path.join(engineRoot, "../vault/static"),
   rss: true,
   cname: false,
   peoplePages: defaultPeoplePages,
-  footerLinks: {
-    GitHub: "https://github.com/MathStruct/quartz",
-    MathStruct: "https://mathstruct.org/",
-  },
+  footerLinks: {},
   commentsEnabled: true,
   wordmark: true,
   wordmarkStyle: "integral",
@@ -121,22 +123,107 @@ const defaults: SiteConfig = {
   searchSites: mathstructSites,
 }
 
-export function loadSite(file = process.env.ICOSAHEDRITE_SITE): SiteConfig {
-  if (!file) return defaults
-  const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<SiteConfig>
-  if (!raw.vault || !raw.baseUrl) throw new Error(`${file}: "vault" and "baseUrl" are required`)
-  const dir = path.dirname(file)
-  const vault = path.resolve(dir, raw.vault)
+type Check = [expected: string, holds: (value: unknown) => boolean]
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+const text: Check = ["a string", (v) => typeof v === "string"]
+const flag: Check = ["true or false", (v) => typeof v === "boolean"]
+const texts: Check = ["a list of strings", (v) => Array.isArray(v) && v.every(text[1])]
+const oneOf = (...values: string[]): Check => [
+  `one of ${values.join(", ")}`,
+  (v) => values.includes(v as string),
+]
+const listOf = ([expected, holds]: Check): Check => [
+  `a list, each ${expected}`,
+  (v) => Array.isArray(v) && v.every(holds),
+]
+const fields = (...names: string[]): Check => [
+  `an object with ${names.join(", ")}`,
+  (v) => isObject(v) && names.every((name) => typeof v[name] === "string"),
+]
+const engine = oneOf("katex", "typst", "mathjax")
+
+/** a site's repository does not check the types of its `site.config.ts`, so the build does */
+const checks: Record<keyof Options, Check> = {
+  baseUrl: ["an address without protocol", (v) => typeof v === "string" && /^[^/:]+(\/|$)/.test(v)],
+  pageTitle: text,
+  pageTitleSuffix: text,
+  locale: text,
+  ignorePatterns: texts,
+  math: [
+    `${engine[0]}, or a list of them`,
+    (v) => engine[1](v) || (Array.isArray(v) && v.length > 0 && v.every(engine[1])),
+  ],
+  dateSources: listOf(oneOf("frontmatter", "git", "filesystem")),
+  defaultDateType: oneOf("created", "modified", "published"),
+  rss: flag,
+  cname: flag,
+  peoplePages: text,
+  footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],
+  comments: fields("repo", "repoId", "category", "categoryId"),
+  commentsEnabled: flag,
+  icon: text,
+  wordmark: flag,
+  wordmarkStyle: oneOf("integral", "clef"),
+  wordmarkHref: text,
+  folderOrder: texts,
+  searchSites: listOf(fields("name", "url")),
+  recentNotes: ["an object", isObject],
+}
+
+/** the options with the defaults for those not set; throws, naming every option that is wrong */
+export function siteOptions(options: unknown): Options {
+  if (!isObject(options)) throw new Error("the default export is not an object of site options")
+  const set = Object.entries(options).filter(([, value]) => value !== undefined)
+  const problems = set.flatMap(([key, value]) => {
+    if (!Object.hasOwn(checks, key)) return [`there is no option ${key}`]
+    const [expected, holds] = checks[key as keyof Options]
+    return holds(value) ? [] : [`${key} is not ${expected}`]
+  })
+  for (const key of ["baseUrl", "pageTitle"])
+    if (options[key] === undefined) problems.push(`${key} is missing`)
+  if (problems.length) throw new Error(problems.join("; "))
+  return { ...defaults, ...(Object.fromEntries(set) as SiteOptions) }
+}
+
+/** the files of the site built: by the environment, else this repository's own */
+export function siteFilesFromEnv(env = process.env) {
+  const dir = path.resolve(env.ICOSAHEDRITE_SITE || path.join(engineRoot, "../site"))
   return {
-    ...defaults,
-    ignorePatterns: [],
-    footerLinks: {},
-    pageTitle: raw.baseUrl,
-    ...raw,
-    vault,
-    tikzCache: raw.tikzCache ? path.resolve(dir, raw.tikzCache) : path.join(vault, ".tikz-cache"),
-    static: path.resolve(dir, raw.static ?? "static"),
+    dir,
+    vault: path.resolve(env.ICOSAHEDRITE_VAULT || path.join(engineRoot, "../vault")),
+    config: path.resolve(env.ICOSAHEDRITE_CONFIG || path.join(dir, "site.config.ts")),
   }
+}
+
+/** reads a site's configuration; a preview build is published at `SITE_BASEURL` instead */
+export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> {
+  const { dir, vault, config } = files
+  if (!existsSync(config)) throw new Error(`${config} does not exist`)
+  // read anew each time: the dev server reads it again when it has changed
+  const module = await import(/* @vite-ignore */ `${pathToFileURL(config)}?${Date.now()}`)
+  try {
+    const options = siteOptions(module.default)
+    if (process.env.SITE_BASEURL) options.baseUrl = process.env.SITE_BASEURL
+    const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
+    return { ...options, vault, tikzCache, static: own }
+  } catch (error) {
+    throw new Error(`${config}: ${(error as Error).message}`)
+  }
+}
+
+/**
+ * The site being built. `astro.config.ts` reads it (`readSite`) and passes it on in the
+ * environment, because the pages are bundled apart from the configuration.
+ */
+export function setSite(site: SiteConfig): void {
+  process.env.ICOSAHEDRITE_RESOLVED = JSON.stringify(site)
+}
+
+export function loadSite(): SiteConfig {
+  const json = process.env.ICOSAHEDRITE_RESOLVED
+  if (!json) throw new Error("no site: astro.config.ts has not read one")
+  return JSON.parse(json) as SiteConfig
 }
 
 /** `mathstruct.org/Sophia/` -> `{ origin: "https://mathstruct.org", base: "/Sophia" }` */

@@ -7,6 +7,31 @@
 
 ## 2026-12-22
 
+A9: the site interface. `mathstruct/site.sh` builds a site that has a `site.config.ts` with the new
+engine, any other with Quartz as before; arguments, `.tikz-cache/`, `static/` and the sites' own
+`build.sh` are unchanged ([[Q-ADR-0007 One configuration file per site]], proposed). The engine
+reads that file itself (`engine/src/lib/site.ts`) and names every option that is unknown or wrong.
+`SITE_BASEURL` still replaces the address for a preview build. The configurations of the six sites
+are written, in `tools/sites/`, and `ICOSAHEDRITE=1 tools/baseline.sh` uses them in place of
+`tools/icosahedrite-site.sh` and `tools/site-json.ts`, which are gone; this repository's own site is
+configured in `site/`.
+
+`--serve` runs Astro's dev server, which now answers as the built site does
+(`engine/src/lib/preview.ts`): folder pages at `a` and `a/`, attachments, `static/`, `favicon.ico`,
+and the search index, made when a search first asks for it. The loader watches the vault's folders
+(`src/lib/live.ts`), not those a site ignores, and the browser reloads by itself. On Sophia (360
+notes): 12 s to start, 2 s from saving a note to seeing it, 9–12 s after a file has come or gone or
+the configuration has changed, because every note is rendered again.
+
+Result: all six configurations give exactly the options `tools/site-json.ts` read from the sites'
+Quartz files. The six sites built through the new `site.sh` are those of A8 file by file, but for one
+constant of the graph changed after A8's comparison and the date of Lenticulum.jl's bibliography,
+which its build writes anew; so A8's comparison with Quartz holds. Sophia without a `site.config.ts`
+is built by Quartz as before. Cost: nothing on a page. Tests: `engine/test/vault.test.ts` (3 more),
+`tools/tools.test.ts` (one per configuration). Not checked: macOS; `--serve` of the two sites that
+stage their notes, where, as with Quartz, a change shows only after a new start. Known: a page asked
+for while the dev server restarts after a change of the configuration may hang; reload it.
+
 A8: client features. `engine/src/client/page.ts` is the script of every page (theme, reader mode,
 shortcuts, the current headings in the contents) and loads the others on first use: `search.ts`
 (this site's Pagefind index, then those of `searchSites`; `#tag words`; the page of a result beside
@@ -15,7 +40,7 @@ panel, the whole site in a window) and `preview.ts` (the page of a link). Copy b
 the window that enlarges a diagram have scripts on the pages that use them. Mermaid diagrams are
 drawn by the build (`src/lib/transformers/mermaid.ts`, Mermaid 13), callouts that fold are
 `<details>`, and speculation rules fetch the page a mouse rests on, in place of the client router
-the row had planned ([[Q-ADR-0006 Client features without a router]], proposed). New site option
+the row had planned ([[Q-ADR-0006 Client features without a router]]). New site option
 `searchSites`. Cost: 3.2 KB of script on a median note (Quartz: 214 KB), the median page with its
 scripts and styles 14–25 KB on the five project sites; the search loads 18 KB when opened, the
 graph 25–30 KB. Result: [[Client Features 2026-12-22]]. Tests: `engine/test/graph.test.ts` (3), one
@@ -23,7 +48,7 @@ more each in `markdown.test.ts` and `shell.test.ts`. Not checked: Firefox, Safar
 touch on the graph.
 
 C16: fast navigation, with A8: speculation rules by default. Astro's view transitions are left out
-([[Q-ADR-0006 Client features without a router]], proposed).
+([[Q-ADR-0006 Client features without a router]]).
 
 ## 2026-12-21
 

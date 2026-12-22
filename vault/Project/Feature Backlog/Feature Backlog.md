@@ -41,8 +41,7 @@ below, mark it done there or remove it.
 ```mermaid
 graph LR
   A15[A15 unresolved<br/>links]
-  A9[A9 site<br/>interface] --> A11[A11 switch<br/>the sites]
-  A10[A10 size<br/>budget in CI] --> A11
+  A10[A10 size<br/>budget in CI] --> A11[A11 switch<br/>the sites]
   A11 --> A12[A12 landing pages<br/>into the engine]
   A11 --> A13[A13 retire<br/>Quartz]
 ```
@@ -59,7 +58,7 @@ graph LR
   C22 --> C5
   A15[A15] --> C12[C12 link<br/>health]
   A10[A10] --> C13[C13 URL<br/>gate]
-  A9[A9] --> C20[C20 branch<br/>previews]
+  C20[C20 branch<br/>previews]
   C12 --> C20
   C13 --> C20
   C22 --> D1[D1 cards and<br/>typed edges]
@@ -76,10 +75,10 @@ graph LR
 
 ## Proposed order
 
-A1–A8 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
+A1–A9 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
 [[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]],
 [[Page Shell 2026-12-21]],
-[[Client Features 2026-12-22]]). Next A9; the comparison finds nothing missing any more. A10 and A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
+[[Client Features 2026-12-22]]). Next A10, then the first switch (A11); the comparison finds nothing missing any more. A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
 their links now. A14 (this vault as a site) can be done any time with the current engine.
 
 Sections C–E follow Daniel's phases (2026-12-17); parity comes first, and content loading stays
@@ -88,7 +87,7 @@ collections and a pass, not as template rewrites.
 
 | phase | rows | done when |
 |---|---|---|
-| 1 parity | A9–A11, B (if worth it), C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
+| 1 parity | A10, A11, B (if worth it), C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | C22, C1–C6, C12, C17–C19, C21 | theorems across pages, macros and glossary, contextual backlinks, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |

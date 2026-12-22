@@ -31,7 +31,6 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: 1
         run: |
-          npm ci
+          ../mathstruct/site.sh ../site ../vault dist
           npm run check
           npm test
-          npm run build

@@ -3,10 +3,15 @@ import { test } from "node:test"
 import { explorerItems, type ExplorerNode } from "../src/lib/explorer"
 import { authorsOf } from "../src/lib/people"
 import { buildShell, type ShellNote } from "../src/lib/shell"
-import { loadSite, sitesOtherThan } from "../src/lib/site"
+import { siteOptions, sitesOtherThan } from "../src/lib/site"
 import { formatDate, stringsFor } from "../src/lib/strings"
 
-const site = { ...loadSite(), baseUrl: "mathstruct.org/Site" }
+const site = {
+  ...siteOptions({ pageTitle: "Site", baseUrl: "mathstruct.org/Site" }),
+  vault: "",
+  static: "",
+  tikzCache: "",
+}
 const day = (n: number) => `2026-01-0${n}T00:00:00.000Z`
 const note = (id: string, data: Partial<ShellNote["data"]> = {}): ShellNote => ({
   id,

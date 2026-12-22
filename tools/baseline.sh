@@ -12,8 +12,8 @@
 #             docs/site/build.sh (the sites that stage their notes into ENGINE_DIR/content)
 #
 # Environment: BROWSER_PAGES (default 5) pages per site loaded in Chromium; 0 for none.
-# ICOSAHEDRITE=1 builds with the new engine in ENGINE_DIR/engine instead of Quartz (through
-# tools/icosahedrite-site.sh, which stands in for mathstruct/site.sh).
+# ICOSAHEDRITE=1 builds the sites that have not switched with the new engine too, configured by
+# tools/sites/<repo>.config.ts of this checkout.
 # Then: npx tsx tools/survey.ts table OUT_DIR/*.survey.json
 #       npx tsx tools/parity.ts summary OUT_DIR/*.weight.json
 set -euo pipefail
@@ -26,16 +26,24 @@ shift 2
 BROWSER_PAGES="${BROWSER_PAGES:-5}"
 TSX="$TOOLS/../node_modules/.bin/tsx"
 if [[ "${ICOSAHEDRITE:-0}" == 1 ]]; then
-  [[ -x "$ENGINE/engine/node_modules/.bin/astro" ]] || { echo "run npm ci in $ENGINE/engine first"; exit 1; }
+  # two sites stage their notes into <engine>/content; a stand-in keeps them out of the checkout
   shim="$(mktemp -d)"
   trap 'rm -rf "$shim"' EXIT
   mkdir -p "$shim/mathstruct"
-  ln -s "$ENGINE/tools/icosahedrite-site.sh" "$shim/mathstruct/site.sh"
-  ENGINE="$shim" # the staged sites copy their notes into $ENGINE/content
+  printf '#!/bin/sh\nexec "%s" "$@"\n' "$ENGINE/mathstruct/site.sh" >"$shim/mathstruct/site.sh"
+  chmod +x "$shim/mathstruct/site.sh"
+  ENGINE="$shim"
 fi
 
-# a site's config file, and its path on the domain from its baseUrl ("mathstruct.org/Sophia" -> /Sophia/)
-config_of() { if [[ -x "$1/site/build.sh" ]]; then echo "$1/site/quartz.config.ts"; else echo "$1/docs/site/quartz.config.ts"; fi; }
+# the config file a site is built with, and the site's path on the domain from its baseUrl
+# ("mathstruct.org/Sophia" -> /Sophia/)
+config_of() {
+  local site="$1/site"
+  [[ -x "$site/build.sh" ]] || site="$1/docs/site"
+  if [[ -f "$site/site.config.ts" ]]; then echo "$site/site.config.ts"
+  elif [[ "${ICOSAHEDRITE:-0}" == 1 ]]; then echo "$TOOLS/sites/$(basename "$(cd "$1" && pwd)").config.ts"
+  else echo "$site/quartz.config.ts"; fi
+}
 base_of() {
   local url
   url="$(grep -m1 'baseUrl' "$(config_of "$1")" | grep -o '"[^"]*"' | tail -1 | tr -d '"')"
@@ -51,6 +59,8 @@ for repo in "$@"; do
   public="$OUT/$name/public"
   rm -rf "$public" && mkdir -p "$public"
   echo ">> $name"
+  config="$(config_of "$repo")"
+  if [[ "$config" != */quartz.config.ts ]]; then export SITE_CONFIG="$config"; else unset SITE_CONFIG; fi
   start=$(date +%s)
   if [[ -x "$repo/site/build.sh" ]]; then
     site="$repo/site"
@@ -67,7 +77,7 @@ for repo in "$@"; do
   fi
   echo "   built in $(($(date +%s) - start)) s"
 
-  "$TSX" "$TOOLS/survey.ts" scan "$content" --name "$name" --config "$site/quartz.config.ts" \
+  "$TSX" "$TOOLS/survey.ts" scan "$content" --name "$name" --config "$config" \
     --out "$OUT/$name.survey.json" || echo "   survey failed"
   roots=(--base "${BASES[$repo]}")
   for other in "$@"; do

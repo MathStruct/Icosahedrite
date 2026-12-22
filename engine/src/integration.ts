@@ -5,7 +5,8 @@ import type { AstroIntegration } from "astro"
 import type { IndexedNote } from "./lib/feeds"
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "./lib/files"
 import { indexStandIn } from "./lib/route"
-import type { SiteConfig } from "./lib/site"
+import { previewHandler } from "./lib/preview"
+import { siteFilesFromEnv, type SiteConfig } from "./lib/site"
 
 async function* walk(dir: string): AsyncGenerator<string> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -49,6 +50,21 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
           `${attachments} attachments; ${notes.length} notes in the search index, ` +
             `${Math.round(bytes / 1024)} KB`,
         )
+      },
+    },
+  }
+}
+
+/** the dev server answers as the built site does (`src/lib/preview.ts`) */
+export function livePreview(site: SiteConfig): AstroIntegration {
+  return {
+    name: "icosahedrite:live-preview",
+    hooks: {
+      // a changed configuration restarts the server
+      "astro:config:setup": ({ addWatchFile }) => addWatchFile(siteFilesFromEnv().config),
+      "astro:server:setup": ({ server }) => {
+        server.watcher.add(siteFilesFromEnv().config)
+        server.middlewares.use(previewHandler(site))
       },
     },
   }

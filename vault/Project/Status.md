@@ -7,35 +7,35 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: A8 done; the new engine has every feature the sites' readers have
-today, with 3.2 KB of script on a page, and only the site interface (A9) is missing for a switch.
+**Last updated:** 2026-12-22: A9 done; `mathstruct/site.sh` builds a site with the new engine as
+soon as the site has a `site.config.ts`. Everything a switch needs is there but the size check (A10).
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what every site builds from; Quartz 4.5.2 with MathStruct's plugins (4e13764) |
-| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components, client features); Quartz unchanged; not merged |
+| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components, client features, the site interface); `quartz/` unchanged; not merged |
 
 ## Done last
 
-- A8 and C16 ([[Backlog Done 2026-12]]): `engine/src/client/` (the scripts), `Controls.astro`,
-  `Graph.astro`, `CopyButtons.astro`, `Tabs.astro`, `Diagrams.astro`, and Mermaid at build time.
-- [[Client Features 2026-12-22]]: since A7 only the 28 pages with Mermaid diagrams changed.
+- A9 ([[Backlog Done 2026-12]], [[Q-ADR-0007 One configuration file per site]]): one configuration
+  file per site, the choice of the engine by it, and `--serve` with the new engine. The six sites'
+  files wait in `tools/sites/`.
+- A8 and C16 ([[Client Features 2026-12-22]]); [[Q-ADR-0006 Client features without a router]] is
+  accepted.
 - `static/contentIndex.json` has to stay until the last site has left Quartz (A13): the Quartz
   sites' search fetches it from every other site. The other way round, a switched site's search
   finds nothing on a Quartz site.
 
 ## Next
 
-1. A9 (the site interface): `mathstruct/site.sh` with the new engine. It replaces
-   `tools/icosahedrite-site.sh`, `tools/site-json.ts` and the JSON of `engine/src/lib/site.ts`, whose
-   `SiteConfig` lists every option there is. Whether a site keeps its `quartz.config.ts` and
-   `quartz.layout.ts` or is rewritten once is open ([[Q-SPEC-001 What a Site Relies On]]). The dev
-   server serves folder pages only at their stand-in route, and no attachments or search index.
-2. A10 and A15 can start any time.
-3. Daniel: [[Q-ADR-0006 Client features without a router]] (proposed, built that way); the size budget
-   of Q-SPEC-001 §6; whether section B is worth doing.
+1. A10 (the size budget in CI), then A11, the first switch. The sites build from `main`, so this
+   branch has to be merged first; a merge changes nothing for a site without a `site.config.ts`.
+   The order in the A11 row begins with this vault's own site (A14), which needs an `index.md`.
+2. A15 can start any time.
+3. Daniel: [[Q-ADR-0007 One configuration file per site]] (proposed, built that way); the size budget
+   of Q-SPEC-001 §6; whether section B is worth doing; when to merge this branch.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
    C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 
@@ -45,7 +45,7 @@ Fetch this branch before starting: another session may have pushed to it.
 
 Clone the six site repositories. Quartz: make a worktree of `main` (`git worktree add --detach
 ../engine-main origin/main`), then `tools/baseline.sh ../engine-main <out> <site repos…>`. The
-new engine: `npm ci` in `engine/`, then `ICOSAHEDRITE=1 tools/baseline.sh <this checkout> <out2>
+new engine: `ICOSAHEDRITE=1 tools/baseline.sh <this checkout> <out2>
 <site repos…>`. Tables with `npx tsx tools/survey.ts table <out>/*.survey.json` and
 `npx tsx tools/parity.ts summary <out>/*.weight.json`; per site
 `npx tsx tools/parity.ts compare <out>/<site>.weight.json <out2>/<site>.weight.json`. About two
@@ -53,9 +53,10 @@ minutes of builds each, plus the browser runs. Both builds must be weighed by th
 `tools/parity.ts`: a weight file from before A6 has no listings to compare, one from before A4 no article text (weigh
 it again with `tools/parity.ts weigh <out>/<site>/public --name <site> --base /<path>/ --out …`).
 
-The engine alone: `cd engine && npm run build` builds this vault into `engine/dist/`;
-`ICOSAHEDRITE_SITE=<site.json> ICOSAHEDRITE_OUT=<dir> npx astro build` builds another
-(`engine/src/lib/site.ts` names the fields).
+The engine alone: `mathstruct/site.sh site vault [--serve]` builds this vault (into `site/public/`)
+or serves it, `SITE_CONFIG=tools/sites/<site>.config.ts QUARTZ_DIR=<this checkout> site/build.sh` in
+a site's repository that site. One at a time for each checkout: builds and the dev server share
+`engine/.astro/`.
 
 ## Open
 
@@ -63,8 +64,6 @@ The engine alone: `cd engine && npm run build` builds this vault into `engine/di
   emitters race for that file).
 - The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
 - The vault itself is not published (A14).
-- `astro dev` serves folder pages only at their stand-in route, and no attachments, `static/` or
-  search index (A9).
 - The repository is to be renamed icosahedrite when the first site switches (A11,
   [[Q-ADR-0004 The engine's name]]).
 - The parity harness counts quote marks and list looseness as differences, where the engine is the

@@ -16,4 +16,5 @@ their status line.
 | [[Q-ADR-0003 Rebuild the engine on Astro]] | Rebuild the engine on Astro, reusing the unified plugins, in phases checked against the Quartz builds | accepted 2026-12-17 |
 | [[Q-ADR-0004 The engine's name]] | The rebuilt engine is called icosahedrite; the repository is renamed when the first site switches | accepted 2026-12-17 |
 | [[Q-ADR-0005 The page shell without scripts]] | The page has the explorer open down to itself and fetches the rest on demand; folding, menu and theme without scripts; fonts and KaTeX from the site | accepted 2026-12-22 |
-| [[Q-ADR-0006 Client features without a router]] | The browser's own navigation with prefetching instead of a client router; Mermaid as SVG at build time; search, graph and previews loaded on use | proposed 2026-12-22 |
+| [[Q-ADR-0006 Client features without a router]] | The browser's own navigation with prefetching instead of a client router; Mermaid as SVG at build time; search, graph and previews loaded on use | accepted 2026-12-22 |
+| [[Q-ADR-0007 One configuration file per site]] | A site is configured by one `site.config.ts`; having it is what makes the new engine build the site | proposed 2026-12-22 |

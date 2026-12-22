@@ -17,11 +17,13 @@ describes the Quartz engine as it is; where the rebuild may differ on purpose, i
 1. A site calls `mathstruct/site.sh SITE_DIR CONTENT_DIR [OUT_DIR] [--serve]` through its own
    `site/build.sh`, which fetches this repository at `QUARTZ_REF` (default `main`), or uses
    `QUARTZ_DIR` as it is.
-2. `SITE_DIR` holds the site's configuration, `.tikz-cache/` (committed, keyed by content hash;
+2. `SITE_DIR` holds the site's configuration (`site.config.ts`: the new engine builds the site;
+   otherwise `quartz.config.ts` and `quartz.layout.ts`: Quartz does; [[Q-ADR-0007 One configuration file per site]], proposed), `.tikz-cache/` (committed, keyed by content hash;
    created if missing) and optionally `static/`, whose files replace the engine's static files
    (e.g. `icon.png`).
 3. `OUT_DIR` (default `SITE_DIR/public`) receives a complete static site for GitHub Pages.
-4. `--serve` serves on `http://localhost:8080` and rebuilds when a note changes.
+4. `--serve` serves on `http://localhost:8080` (the new engine: below it at the site's path,
+   `/Sophia/`) and shows a note again when it changes. `SITE_BASEURL` replaces `baseUrl`.
 5. The build reports pages whose math failed to render (today: KaTeX's `katex-error`).
 6. The checkout of the engine is left clean after a build.
 
@@ -38,10 +40,10 @@ The site's configuration sets (`mathstruct/config.ts` `SiteOptions`, `mathstruct
   `wordmarkStyle` (`integral`, `clef`), `wordmarkHref`, `explorer` options, `right` (extra
   components), `searchSites` (other sites the search looks through; default all MathStruct sites).
 
-The new engine has `folderOrder` for the explorer's `sortFn` and `recentNotes` for `right`
-([[Q-ADR-0005 The page shell without scripts]]).
-
-The rebuild may rename these options; it must offer each of them or record in an ADR why not.
+In the new engine these are the options of one file, `site.config.ts`, under the same names, but
+`folderOrder` for the explorer's `sortFn` and `recentNotes` for `right`
+([[Q-ADR-0005 The page shell without scripts]]). `Options` in `engine/src/lib/site.ts` documents
+them; a build with an unknown or wrong option stops and names it.
 
 ### §3 Markdown syntax in use
 
@@ -108,7 +110,7 @@ contents with the current heading marked, backlinks, recent notes, callout foldi
 on code, Mermaid diagrams, giscus comments, navigation without full reloads. Formulas
 cannot be copied as LaTeX, though Quartz loads a script for it ([[Client Features 2026-12-22]]). The
 new engine has all of these but the last, for which it prefetches
-([[Q-ADR-0006 Client features without a router]], proposed).
+([[Q-ADR-0006 Client features without a router]]).
 
 The budget (proposed; the baseline is [[QP-001 Every page downloads every feature]]):
 
@@ -132,7 +134,5 @@ resolution, the new engine against Quartz's functions. The budget is not yet enf
 
 ## Open
 
-- §2: whether the rebuild keeps `siteConfig`/`siteLayout` as they are or a site's configuration
-  is rewritten once at the switch ([[Q-ADR-0003 Rebuild the engine on Astro]]).
 - §6: the budget's numbers are proposals until Daniel accepts them; they are now measured on the
   sites ([[Baseline 2026-12-17]]).

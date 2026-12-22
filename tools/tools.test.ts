@@ -13,14 +13,7 @@ import {
   weighStatic,
 } from "./parity"
 import type { SiteWeight } from "./parity"
-import {
-  booleanOption,
-  folderOrderOf,
-  layoutJson,
-  listOption,
-  siteJson,
-  stringOption,
-} from "./site-json"
+import { siteOptions } from "../engine/src/lib/site"
 import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
 describe("parity: URLs and links", () => {
@@ -349,60 +342,15 @@ describe("survey", () => {
   })
 })
 
-describe("site-json", () => {
-  test("options are read from a Quartz configuration, defaults after ?? included", () => {
-    const config = `const baseUrl = 1
-    configuration: {
-      pageTitle: "Sophia",
-      baseUrl: process.env.VAULT_BASEURL ?? "mathstruct.org/Sophia",
-      ignorePatterns: ["target", "**/*.rs"], // comment
-      math: ["typst", "katex"],
-    }`
-    assert.deepStrictEqual(siteJson(config, "/v", "/site"), {
-      vault: "/v",
-      baseUrl: "mathstruct.org/Sophia",
-      pageTitle: "Sophia",
-      pageTitleSuffix: "",
-      // with the patterns every site ignores, which the engine adds again (harmless)
-      ignorePatterns: ["private", ".obsidian", ".tikz-cache", "target", "**/*.rs"],
-      math: ["typst", "katex"],
-      dateSources: ["frontmatter", "git", "filesystem"],
-      defaultDateType: "modified",
-      locale: "en-US",
-      rss: true,
-      cname: false,
-      static: "/site/static",
-      tikzCache: "/site/.tikz-cache",
+describe("the sites' configurations for the new engine", () => {
+  const dir = path.join(import.meta.dirname, "sites")
+  for (const file of fs.readdirSync(dir)) {
+    test(file, async () => {
+      const options = siteOptions((await import(path.join(dir, file))).default)
+      assert.match(options.baseUrl, /^mathstruct\.org/)
+      // `tools/survey.ts` reads the patterns from the text
+      const text = fs.readFileSync(path.join(dir, file), "utf8")
+      assert.deepStrictEqual(ignorePatternsOf(text).slice(3), options.ignorePatterns)
     })
-    assert.strictEqual(stringOption(config, "missing"), undefined)
-    assert.strictEqual(booleanOption("  // rss: true\n  rss: false,", "rss"), false)
-    assert.strictEqual(booleanOption(config, "rss"), undefined)
-    assert.deepStrictEqual(listOption('  dateSources: ["frontmatter"],', "dateSources"), [
-      "frontmatter",
-    ])
-  })
-
-  test("layout options are what the site passes to the preset", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "layout-"))
-    const file = path.join(dir, "quartz.layout.ts")
-    fs.writeFileSync(
-      file,
-      `import { siteLayout } from "./mathstruct/layout"
-      export const { sharedPageComponents, defaultContentPageLayout, defaultListPageLayout } =
-        siteLayout({
-          footerLinks: { A: "https://a.org" },
-          explorer: { sortFn: (a) => { const rank: Record<string, number> = { src: 1, "my-docs": 0 }; return rank[a] } },
-        })`,
-    )
-    try {
-      assert.deepStrictEqual(await layoutJson(file), {
-        footerLinks: { A: "https://a.org" },
-        folderOrder: ["my-docs", "src"],
-      })
-    } finally {
-      fs.rmSync(dir, { recursive: true })
-    }
-    assert.strictEqual(folderOrderOf(undefined), undefined)
-    assert.throws(() => folderOrderOf(() => 0))
-  })
+  }
 })

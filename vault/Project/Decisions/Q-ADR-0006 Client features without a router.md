@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-22, Claude; built that way with A8).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0005 The page shell without scripts]], [[QP-001 Every page downloads every feature]].
+> **Status: accepted (2026-12-22, Daniel; proposed by Claude the same day, built with A8).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0005 The page shell without scripts]], [[QP-001 Every page downloads every feature]].
 
 > Sources: [[Client Features 2026-12-22]]; Quartz's scripts (`quartz/components/scripts/`); `engine/src/client/`, `engine/src/lib/transformers/mermaid.ts`.
 
@@ -29,7 +29,7 @@ loaded when a reader opens the graph.
 
 ## Decision
 
-Proposed, and built this way:
+Accepted, and built this way:
 
 - navigation is option 2; no view transitions;
 - Mermaid diagrams are SVG made by the build, in the site's colours for both themes. A diagram that

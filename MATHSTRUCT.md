@@ -93,5 +93,25 @@ notes.
 ## The new engine
 
 `engine/` holds icosahedrite, this engine rebuilt on Astro (`vault/Project/Decisions/`, Q-ADR-0003
-and Q-ADR-0004). No site builds with it yet; until they switch one by one, everything above stays
-as it is.
+and Q-ADR-0004). A site is built with it as soon as its `site/` has a `site.config.ts` instead of the
+two Quartz files; none has yet, and for the others everything above stays as it is. Nothing else
+in a site changes: `site/build.sh`, `.tikz-cache/` and `static/` are used as before.
+
+```ts
+// site/site.config.ts
+export default {
+  pageTitle: "Sophia",
+  baseUrl: "mathstruct.org/Sophia",
+  footerLinks: { GitHub: "https://github.com/MathStruct/Sophia" },
+}
+```
+
+The options are documented in `engine/src/lib/site.ts` (`Options`); a build stops at one it does not
+know. The files for the six sites are ready in `tools/sites/`. To try one before the site switches:
+
+```sh
+SITE_CONFIG=~/Code/MathStruct-quartz/tools/sites/Sophia.config.ts \
+  QUARTZ_DIR=~/Code/MathStruct-quartz site/build.sh --serve    # http://localhost:8080/Sophia/
+```
+
+It needs Node 22.18 or newer.
