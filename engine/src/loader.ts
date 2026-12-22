@@ -72,8 +72,8 @@ export function vaultLoader(site: SiteConfig): Loader {
         const notes = new Map(Array.from(rendered, ([slug, { note }]) => [slug, note]))
         const index = await buildSiteIndex(
           vault.notes.map(({ slug, file, aliases }) => {
-            const { title, tags, links, translation } = notes.get(slug)!
-            return { slug, file, aliases, title, tags, links, translation }
+            const { title, tags, links, linkContexts, translation } = notes.get(slug)!
+            return { slug, file, aliases, title, tags, links, linkContexts, translation }
           }),
           site,
           base,

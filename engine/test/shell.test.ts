@@ -91,9 +91,9 @@ test("breadcrumbs name folders by their index note, else by the folder", () => {
 
 test("a page's backlinks are the index's, with titles and URLs", () => {
   const { backlinks } = buildShell([note("a/index", { title: "A" }), note("B")], site, {
-    backlinks: new Map([["B", ["a/index"]]]),
+    backlinks: new Map([["B", [{ from: "a/index", context: "see <b>B</b>" }]]]),
   })
-  assert.deepEqual(backlinks("B"), [{ title: "A", href: "/Site/a/" }])
+  assert.deepEqual(backlinks("B"), [{ title: "A", href: "/Site/a/", context: "see <b>B</b>" }])
   assert.deepEqual(backlinks("a/index"), [])
 })
 

@@ -9,7 +9,8 @@
  *   video embeds, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
- *   links (root-relative, Q-SPEC-001 §4.5), translations, the description, math.
+ *   links (root-relative, Q-SPEC-001 §4.5), translations, the words around links, the
+ *   description, math.
  *
  * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
  * rendered. Every internal link is resolved against the whole vault (`transformers/links.ts`).
@@ -30,6 +31,7 @@ import { visit } from "unist-util-visit"
 import { VFile } from "vfile"
 import { slugIndex, type SlugIndex } from "./path"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
+import { rehypeLinkContexts } from "./transformers/linkContexts"
 import { rehypeLinks } from "./transformers/links"
 import { rehypeMath, remarkTypstFences, type MathEngine } from "./transformers/math"
 import {
@@ -84,6 +86,8 @@ export interface RenderedNote {
   text: string
   /** root-relative targets of the note's internal links and resources, without anchors */
   links: string[]
+  /** the words around the note's links, as HTML, by the slug linked to */
+  linkContexts: Record<string, string>
   blocks: Record<string, Element>
   features: Feature[]
   translation?: { lang: string; original?: string }
@@ -108,6 +112,7 @@ function rehypeCodeFeature() {
 }
 
 export function createPipeline(ctx: RenderContext): Processor<any, any, any, any, any> {
+  const engines = ctx.math ?? ["katex"]
   const slugs = ctx.slugs ?? new Set([...ctx.index.values()].flat())
   return (
     unified()
@@ -136,10 +141,11 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(rehypeAutolinkHeadings, headingAnchor)
       .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
       .use(rehypeTranslations(slugs, ctx.base))
+      .use(rehypeLinkContexts(engines))
       .use(rehypeDescription)
       .use(
         rehypeMath({
-          engines: ctx.math ?? ["katex"],
+          engines,
           katexOptions: { throwOnError: false, strict: false },
         }),
       )
@@ -170,6 +176,7 @@ export async function renderNote(
     description: file.data.description ?? "",
     text: file.data.text ?? "",
     links: file.data.links ?? [],
+    linkContexts: file.data.linkContexts ?? {},
     blocks: file.data.blocks ?? {},
     features: [...(file.data.features ?? [])].sort(),
     translation: file.data.translation,

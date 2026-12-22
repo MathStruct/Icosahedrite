@@ -7,17 +7,18 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, is done.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, is merged; C6, contextual backlinks, is done.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | merged with C22 |
+| `claude/sharp-cannon-8yw2cq` | C6, not merged |
 
 ## Done last
 
+- C6 ([[Backlog Done 2026-12]]): each backlink with the words around the link. It changes every page with backlinks.
 - C22 ([[Backlog Done 2026-12]], [[Q-SPEC-002 The Two Passes and the Index]]): the two-pass build. No site's output
   changes by it. [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]] is accepted.
 - C13 ([[Backlog Done 2026-12]]): in CI a build stops if a published URL would be gone. A site is checked in full
@@ -50,8 +51,7 @@
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
 2. C12 can start without anything else: it puts A15's list into CI's summary.
-3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, so C1 (theorems) and C6 (contextual
-   backlinks) can start; C6 is the smaller. C19 (popovers) builds on A8's link previews.
+3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, so C1 (theorems) can start. C19 (popovers) builds on A8's link previews.
 
 ## How to rerun the comparisons
 
@@ -83,6 +83,8 @@ at a time for each checkout: builds and the dev server share
   has to look at the setting.
 - mathstruct.org's `projects/sophialang` links to a note of Sophia that moved from `vault/Design/` to
   `vault/Research/` (Minimal Binaries).
+- The table of contents shows below the note on narrow screens, though `TableOfContents.astro` hides it there: `.panel`
+  comes later in the stylesheet. Hide it or drop the rule.
 - Comments were not seen working on any switched site: giscus cannot be reached from the container.
 - FiniteFields shows the date of the build on every note: its `build.sh` copies the notes out of the
   repository first.
