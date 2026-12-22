@@ -14,6 +14,8 @@ the search and in descriptions. The words are English, German or Chinese, by the
 `engine/src/lib/transformers/theorems.ts` (pass 1), `engine/src/lib/references.ts` (pass 2), `targets` of the index
 ([[Q-SPEC-002 The Two Passes and the Index]] §2).
 
+A link in a table is named the same way (fixed after C1 was merged: it read as the note's title).
+
 The build now warns of a block id used twice, and of a link or an embed whose block is not there. A link to an id with
 capital letters works; before, the browser did not find it, and an embed of it showed only a link.
 

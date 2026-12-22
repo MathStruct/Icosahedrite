@@ -108,6 +108,17 @@ test("a link without a text of its own is named after the theorem, from anywhere
   assert.match(page("C").html, /Satz 2 \(On /)
 })
 
+test("a link in a table is named after its theorem too", async () => {
+  const { page } = await site({
+    A: "> [!lemma] Zorn\n> x\n\n^lem-z",
+    B: "| a | b |\n|---|---|\n| [[A#^lem-z]] | [[A#^lem-z\\|mine]] |\n",
+  })
+  assert.deepEqual(linksIn(page("B").html), [
+    "/S/A#lem-z Lemma (Zorn) in <em>A</em>",
+    "/S/A#lem-z mine",
+  ])
+})
+
 test("an embedded theorem keeps its number, and the links in it their names", async () => {
   const { page } = await site({ A: two, B: "> [!theorem] Mine\n> z\n\n![[A#^thm-X]]" })
   const { html, features } = page("B")
