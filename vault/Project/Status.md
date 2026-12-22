@@ -7,17 +7,19 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 is merged.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 is merged, C13 done on the branch.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | this note |
+| `claude/sharp-cannon-8yw2cq` | C13, not merged |
 
 ## Done last
 
+- C13 ([[Backlog Done 2026-12]]): in CI a build stops if a published URL would be gone. A site is checked in full
+  from its second build with it on; the first compares only the notes, by the sitemap.
 - A15 ([[Backlog Done 2026-12]]): a build lists the links to nothing published, and pages show them as text.
   mathstruct.org is live with it (its 12 links to `landing/` load); the other sites get it with their next
   build, and their broken links are theirs to fix.
@@ -44,8 +46,7 @@
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
-2. C13 or C12 can start without anything else: C13 keeps public URLs from disappearing, C12 puts A15's
-   list into CI's summary.
+2. C12 can start without anything else: it puts A15's list into CI's summary.
 3. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
    C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 

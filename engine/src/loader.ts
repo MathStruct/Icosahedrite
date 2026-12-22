@@ -4,6 +4,7 @@ import { brokenLinks, describeBroken, markBrokenLinks, publishedFiles } from "./
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
 import { splitBaseUrl, type SiteConfig } from "./lib/site"
+import type { Ambiguous } from "./lib/publishedUrls"
 import { stringsFor } from "./lib/strings"
 import { datesOf, gitDates } from "./lib/transformers/dates"
 import { mathEngines } from "./lib/transformers/math"
@@ -81,12 +82,17 @@ export function vaultLoader(site: SiteConfig): Loader {
         }
         const { notFoundText } = stringsFor(site.locale)
         const broken: string[] = []
+        const ambiguous: Ambiguous[] = []
 
         store.clear()
         for (const note of vault.notes) {
           const r = rendered.get(note.slug)!.note
           const missing = brokenLinks(r.tree, check)
           if (missing.length) broken.push(describeBroken(note.file, missing, vault.index))
+          for (const target of missing) {
+            const slugs = vault.index.get(target) ?? []
+            if (slugs.length > 1) ambiguous.push({ file: note.file, target, slugs })
+          }
           // a note is embedded elsewhere as it was rendered, so its tree is kept
           const tree = structuredClone(r.tree)
           if (r.features.includes("transclusion")) {
@@ -137,6 +143,8 @@ export function vaultLoader(site: SiteConfig): Loader {
             if (!live.brokenLinks.includes(line)) logger.warn(`links to nothing published: ${line}`)
         }
         live.brokenLinks = broken
+        live.ambiguousLinks = ambiguous
+        live.files = check.files
         live.pages = vault.notes.flatMap(({ slug, aliases }) => [slug, ...aliases])
         logger.info(
           before.size === 0

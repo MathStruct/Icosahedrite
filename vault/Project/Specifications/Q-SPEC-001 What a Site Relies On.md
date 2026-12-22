@@ -39,7 +39,8 @@ it):
   e.g. `mathstruct.org/Sophia`), `locale`, `ignorePatterns` (added to `private`, `.obsidian`,
   `.tikz-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
   or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `peoplePages`,
-  `addedPaths` (what the site's own script adds after the build, so that links there count as working);
+  `addedPaths` (what the site's own script adds after the build, so that links there count as working),
+  `removedPaths` (published URLs that are to go);
 - **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark`,
   `wordmarkStyle` (`integral`, `clef`), `wordmarkHref`, `folderOrder` (of the explorer),
   `recentNotes`, `searchSites` (other sites the search looks through; default all MathStruct sites).
@@ -96,13 +97,15 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
    by construction. Today's engine does not ([[QP-002 Folder pages beside a same-named note break their links]]).
 6. A link whose target is not published is shown as marked text (`span.broken-link`), not as a link, and
    the build lists it (A15).
+7. A build in CI stops if a URL that the live site has would be gone without a redirect, unless
+   `removedPaths` names it (C13).
 
 ### §5 Emitted files besides pages
 
 `sitemap.xml`; `index.xml` (RSS, unless `rss: false`); `CNAME` (if `cname`); `favicon.ico`;
 `static/` (the engine's and the site's); the vault's attachments (images, PDFs) at their paths;
 `pagefind/` (the search index, which the other sites' search reads too); `static/graph.json` and
-`static/explorer.json`. Quartz's `static/contentIndex.json` is no longer written (A13).
+`static/explorer.json`; `static/urls.json`, which the next build reads (C13). Quartz's `static/contentIndex.json` is no longer written (A13).
 
 ### §6 Client features and the size budget
 

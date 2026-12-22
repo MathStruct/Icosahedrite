@@ -54,10 +54,8 @@ graph LR
   C3[C3 macro<br/>preamble] --> C5[C5 symbol<br/>glossary]
   C22 --> C5
   C12[C12 link<br/>health]
-  C13[C13 URL<br/>gate]
   C20[C20 branch<br/>previews]
   C12 --> C20
-  C13 --> C20
   C22 --> D1[D1 cards and<br/>typed edges]
   D1 --> C10[C10 Pagefind<br/>facets]
   D1 --> D2[D2 card<br/>embeds]
@@ -84,7 +82,7 @@ collections and a pass, not as template rewrites.
 
 | phase | rows | done when |
 |---|---|---|
-| 1 parity | C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
+| 1 parity | C10, C11 (C13 is done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | C22, C1–C6, C12, C17–C19, C21 | theorems across pages, macros and glossary, contextual backlinks, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
