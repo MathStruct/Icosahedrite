@@ -38,9 +38,11 @@ note, which Quartz dates by the time of the build and the new engine by their ne
 ## As deployed
 
 Checked on 2026-12-22 after each deployment, with throwaway scripts (not in the repository): every
-URL of the old sitemap loads (Sophia 360, Moonkale 603), and the search and the graph work in
-Chromium. Of the links on the front page and some notes (Sophia 15, Moonkale 25), none is broken on
-Sophia and two on Moonkale: `[[Overview]]`, which two notes are named, and `[[Prompt26]]`, which is
+URL of the old sitemap loads (Sophia 360, Moonkale 603, LenticulumLM 16, Lenticulum.jl 385, CT-ML
+Wiki 474), and the search and the graph work in
+Chromium. Of the links on the front page and some notes (Sophia 15, Moonkale 25,
+LenticulumLM all, the others 30), none is broken on Sophia, Lenticulum.jl and the CT-ML Wiki, one on
+LenticulumLM (`LICENSE`), and two on Moonkale: `[[Overview]]`, which two notes are named, and `[[Prompt26]]`, which is
 not published.
 
 Moonkale's notes under `sophia/` all showed the date of the build. The comparison above could not
@@ -51,6 +53,5 @@ date on the five other sites, and dates two notes of Lenticulum.jl that had none
 
 ## Not checked
 
-- The four sites not yet switched, as deployed; their own workflows (GitHub Actions, Documenter for the two
-  Lenticulum sites), and preview builds of Lenticulum.jl.
+- mathstruct.org as deployed; its own workflow, and preview builds of Lenticulum.jl.
 - Comments (giscus) and TikZ's fonts: their hosts could not be reached from the container.
