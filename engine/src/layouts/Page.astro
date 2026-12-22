@@ -12,13 +12,18 @@ import Backlinks from "../components/Backlinks.astro"
 import Breadcrumbs from "../components/Breadcrumbs.astro"
 import Comments from "../components/Comments.astro"
 import ContentMeta from "../components/ContentMeta.astro"
+import Controls from "../components/Controls.astro"
+import CopyButtons from "../components/CopyButtons.astro"
+import Diagrams from "../components/Diagrams.astro"
 import Explorer from "../components/Explorer.astro"
 import Footer from "../components/Footer.astro"
+import Graph from "../components/Graph.astro"
 import LanguageSwitch from "../components/LanguageSwitch.astro"
 import PageTitle from "../components/PageTitle.astro"
 import RecentNotes from "../components/RecentNotes.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import TagList from "../components/TagList.astro"
+import Tabs from "../components/Tabs.astro"
 import { unescapeHTML } from "../lib/escape"
 import { absoluteUrl } from "../lib/feeds"
 import { loadSite, splitBaseUrl } from "../lib/site"
@@ -28,6 +33,7 @@ import { siteShell } from "../siteShell"
 import calloutsCss from "../styles/callouts.css?url"
 import codeCss from "../styles/code.css?url"
 import listingCss from "../styles/listing.css?url"
+import mermaidCss from "../styles/mermaid.css?url"
 import mathCss from "../styles/math.css?url"
 import tabsCss from "../styles/tabs.css?url"
 import tikzCss from "../styles/tikz.css?url"
@@ -65,7 +71,7 @@ const stylesheets: Record<string, string[]> = {
   typst: [mathCss],
   tikz: [tikzFontCss, tikzCss],
   code: [codeCss],
-  mermaid: [codeCss],
+  mermaid: [mermaidCss],
   tabs: [tabsCss],
   callouts: [calloutsCss],
 }
@@ -86,6 +92,20 @@ const social = frontmatter.socialDescription
 const ogDescription = typeof social === "string" ? social : description
 const fullTitle = title + site.pageTitleSuffix
 const commentsOff = frontmatter.comments === false || frontmatter.comments === "false"
+// the page a mouse rests on is fetched before the click, where the browser can (Q-ADR-0006)
+const prefetch = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: `${base}/*` },
+          { not: { selector_matches: "[href$='.pdf'], [href$='.zip'], [href$='.mp4']" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+})
 const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
 ---
 
@@ -114,11 +134,21 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
       <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
     ))}
     {[...styles].map((href) => <link rel="stylesheet" href={href} />)}
+    <script is:inline>
+      // as in src/client/choices.ts, before the first paint
+      document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script>
+    <script is:inline type="speculationrules" set:html={prefetch} />
+    <script>
+      import "../client/page"
+    </script>
   </head>
   <body data-slug={slug}>
     <div class="page">
       <div class="left sidebar">
         <PageTitle />
+        <Controls locale={locale} />
         <Explorer slug={place} locale={locale} />
       </div>
       <main class="center">
@@ -150,6 +180,8 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
           isNote && (
             <>
               {shell.recent && <RecentNotes {...shell.recent} locale={locale} />}
+              {/* a translation is not in the graph */}
+              {note && !translation && <Graph locale={locale} />}
               <TableOfContents toc={note?.data.toc} locale={locale} />
               <Backlinks notes={shell.backlinks(slug)} locale={locale} />
             </>
@@ -158,5 +190,8 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
       </div>
       <Footer locale={locale} />
     </div>
+    {features.includes("code") && <CopyButtons locale={locale} />}
+    {features.includes("tabs") && <Tabs />}
+    {features.includes("mermaid") && <Diagrams locale={locale} />}
   </body>
 </html>

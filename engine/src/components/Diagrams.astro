@@ -1,0 +1,48 @@
+---
+/** a button on every Mermaid diagram that shows it in a window, where it can be enlarged */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+}
+
+const strings = stringsFor(Astro.props.locale)
+---
+
+<template id="enlarge-button">
+  <button type="button" class="enlarge" aria-label={strings.enlarge} title={strings.enlarge}></button>
+</template>
+<dialog class="modal diagram-window">
+  <div class="diagram"></div>
+  <button type="button" data-zoom="0.8" aria-label={strings.smaller}>−</button>
+  <button type="button" data-zoom="1.25" aria-label={strings.larger}>+</button>
+  <button type="button" class="close" aria-label={strings.close}></button>
+</dialog>
+
+<script>
+  const template = document.querySelector<HTMLTemplateElement>("#enlarge-button")!
+  const dialog = document.querySelector<HTMLDialogElement>(".diagram-window")!
+  const place = dialog.querySelector(".diagram")!
+
+  for (const figure of document.querySelectorAll("article .diagram")) {
+    const button = template.content.firstElementChild!.cloneNode() as HTMLButtonElement
+    figure.append(button)
+    button.addEventListener("click", () => {
+      const drawing = figure.querySelector("svg")!.cloneNode(true) as SVGSVGElement
+      place.replaceChildren(drawing)
+      dialog.showModal()
+      const { width, height } = drawing.viewBox.baseVal
+      const fit = Math.min(place.clientWidth / width, place.clientHeight / height, 2)
+      drawing.style.maxWidth = "none"
+      drawing.style.width = `${width * fit}px`
+    })
+  }
+  dialog.addEventListener("click", ({ target }) => {
+    if (!(target instanceof HTMLElement)) return
+    const { zoom } = target.dataset
+    if (zoom) {
+      const drawing = place.querySelector("svg")!
+      drawing.style.width = `${parseFloat(drawing.style.width) * Number(zoom)}px`
+    } else if (target === dialog || target.matches(".close")) dialog.close()
+  })
+</script>

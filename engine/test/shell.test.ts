@@ -3,7 +3,7 @@ import { test } from "node:test"
 import { explorerItems, type ExplorerNode } from "../src/lib/explorer"
 import { authorsOf } from "../src/lib/people"
 import { buildShell, type ShellNote } from "../src/lib/shell"
-import { loadSite } from "../src/lib/site"
+import { loadSite, sitesOtherThan } from "../src/lib/site"
 import { formatDate, stringsFor } from "../src/lib/strings"
 
 const site = { ...loadSite(), baseUrl: "mathstruct.org/Site" }
@@ -138,4 +138,13 @@ test("a translation has the engine's words in its language, an unknown one in En
   assert.equal(stringsFor("zh-CN").readingTime(3), "3分钟阅读")
   assert.equal(stringsFor("en-GB").contents, "Table of Contents")
   assert.equal(stringsFor("fr-FR").contents, "Table of Contents")
+})
+
+test("the search leaves out the site it is on, also in a preview build of it", () => {
+  const sites = ["mathstruct.org", "mathstruct.org/Sophia"].map((url) => ({ name: url, url }))
+  const others = (baseUrl: string) => sitesOtherThan(sites, baseUrl).map(({ url }) => url)
+  assert.deepEqual(others("mathstruct.org"), ["mathstruct.org/Sophia"])
+  assert.deepEqual(others("mathstruct.org/Sophia/preview/"), ["mathstruct.org"])
+  assert.deepEqual(others("mathstruct.org/SophiaX"), ["mathstruct.org/Sophia"])
+  assert.deepEqual(others("example.org"), ["mathstruct.org", "mathstruct.org/Sophia"])
 })

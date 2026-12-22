@@ -47,8 +47,8 @@ article {
     }
   }
 
-  /* the labels of a diagram */
-  svg text {
+  /* the labels of a TikZ diagram */
+  svg:not(.mermaid) text {
     fill: var(--darkgray);
   }
 

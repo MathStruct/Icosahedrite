@@ -1,0 +1,33 @@
+/* a window over the page: the search, the whole graph, an enlarged diagram */
+.modal {
+  box-sizing: border-box;
+  width: min(90vw, 80rem);
+  height: 80vh;
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--ms-line);
+  border-radius: 14px;
+  overflow: hidden;
+  color: inherit;
+  background: var(--light);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 35%);
+  &::backdrop {
+    background: color-mix(in srgb, var(--light) 55%, transparent);
+    backdrop-filter: blur(4px);
+  }
+  & > .close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    background: var(--tertiary);
+    cursor: pointer;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")
+      center / 1.4rem no-repeat;
+    &:hover {
+      background: var(--dark);
+    }
+  }
+}

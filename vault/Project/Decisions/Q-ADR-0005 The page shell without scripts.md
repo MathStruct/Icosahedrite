@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-21, Claude; built that way with A7).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[QP-001 Every page downloads every feature]].
+> **Status: accepted (Daniel, 2026-12-22; proposed 2026-12-21 by Claude, built with A7).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[QP-001 Every page downloads every feature]].
 
 > Sources: [[Page Shell 2026-12-21]]; `quartz/components/Explorer.tsx` and its script; `engine/src/layouts/Page.astro`, `engine/src/components/`.
 
@@ -28,8 +28,6 @@ to choose anew for each.
 **Fonts and KaTeX's stylesheet.** From Google and jsDelivr as today, or from the site.
 
 ## Decision
-
-Proposed, and built this way:
 
 - the explorer is option 3;
 - folding is `<details>`, the menu a `popover`, the colours `light-dark()`: no script. The theme

@@ -1,0 +1,78 @@
+@import "./modal.css";
+
+/* Mermaid diagrams, rendered to SVG at build time: the site's colours for both themes */
+.diagram {
+  --mermaid-background: var(--light);
+  --mermaid-primaryColor: var(--light);
+  --mermaid-primaryTextColor: var(--darkgray);
+  --mermaid-primaryBorderColor: var(--tertiary);
+  --mermaid-lineColor: var(--darkgray);
+  --mermaid-textColor: var(--darkgray);
+  --mermaid-nodeTextColor: var(--darkgray);
+  --mermaid-titleColor: var(--darkgray);
+  --mermaid-clusterBkg: var(--ms-raised);
+  --mermaid-clusterBorder: var(--ms-line-strong);
+  --mermaid-edgeLabelBackground: var(--light);
+  --mermaid-flowchartEdgeLabelColor: var(--darkgray);
+  --mermaid-stateEdgeLabelColor: var(--darkgray);
+  --mermaid-classEdgeLabelColor: var(--darkgray);
+  --mermaid-noteBkgColor: var(--ms-raised);
+  --mermaid-noteBorderColor: var(--ms-line-strong);
+  --mermaid-noteTextColor: var(--darkgray);
+}
+article .diagram {
+  position: relative;
+  margin: 1.5rem 0;
+  text-align: center;
+  & > svg {
+    height: auto;
+  }
+  & > .enlarge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    background: var(--tertiary);
+    cursor: pointer;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3h5v5m0-5-6 6M8 17H3v-5m0 5 6-6'/%3E%3C/svg%3E")
+      center / 1.1rem no-repeat;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+  &:hover > .enlarge,
+  & > .enlarge:focus-visible {
+    opacity: 1;
+  }
+}
+.diagram-window {
+  & > .diagram {
+    display: grid;
+    place-items: safe center;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 1rem;
+    overflow: auto;
+  }
+  & > button[data-zoom] {
+    position: absolute;
+    bottom: 1rem;
+    right: 3.6rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: 1px solid var(--ms-line-strong);
+    border-radius: 999px;
+    background: var(--light);
+    color: var(--dark);
+    font-size: 1.1rem;
+    cursor: pointer;
+    &:last-of-type,
+    & + button[data-zoom] {
+      right: 1rem;
+    }
+  }
+}

@@ -115,9 +115,14 @@ describe("the markdown pipeline", () => {
     const html = await render("> [!warning]- Careful\n> body\n>\n> more")
     assert.match(
       html,
-      /^<blockquote class="callout warning is-collapsible is-collapsed" data-callout="warning" data-callout-fold="true">/,
+      /^<details class="callout warning is-collapsible" data-callout="warning" data-callout-fold="true">\n<summary class="callout-title">/,
     )
     assert.match(html, /<div class="callout-title-inner"><p>Careful <\/p><\/div>/)
+    assert.match(await render("> [!note]+ Open\n> body"), /^<details class="[^"]*" open/)
+    assert.match(
+      await render("> [!note] Fixed\n> body"),
+      /^<blockquote [^>]*>\n<div class="callout-title">/,
+    )
     assert.match(html, /<div class="callout-content">\n<p>body<\/p>\n<p>more<\/p>\n<\/div>/)
     assert.match(await render("> [!important]\n> x"), /class="callout tip"[^>]*>.*Important/s)
   })
@@ -128,7 +133,7 @@ describe("the markdown pipeline", () => {
     )
     assert.match(
       html,
-      /<button type="button" class="tab-button active" data-tab="0">Julia<\/button><button type="button" class="tab-button" data-tab="1">Rust<\/button>/,
+      /<button type="button" role="tab" aria-selected="true" class="tab-button active" data-tab="0">Julia<\/button><button type="button" role="tab" aria-selected="false" class="tab-button" data-tab="1">Rust<\/button>/,
     )
     assert.equal(html.match(/data-rehype-pretty-code-figure/g)?.length, 2)
     assert.match(html, /<a href="\/S\/Note" class="internal" data-slug="Note">Note<\/a>/)
@@ -163,17 +168,28 @@ describe("the markdown pipeline", () => {
     assert.deepEqual(Object.keys(r.blocks), ["claim", "it"])
   })
 
-  test("Mermaid, video and YouTube", async () => {
-    const html = await render(
-      "```mermaid\ngraph LR\n```\n\n![](clip.mp4)\n\n![](https://youtu.be/dQw4w9WgXcQ)",
-    )
-    assert.match(html, /<button class="expand-button"/)
-    assert.match(html, /<code class="mermaid" data-clipboard="&#x22;graph LR&#x22;">/)
+  test("video and YouTube", async () => {
+    const html = await render("![](clip.mp4)\n\n![](https://youtu.be/dQw4w9WgXcQ)")
     assert.match(html, /<video controls src="\/S\/clip.mp4"><\/video>/)
     assert.match(
       html,
       /<iframe class="external-embed youtube"[^>]*src="https:\/\/www.youtube.com\/embed\/dQw4w9WgXcQ"/,
     )
+  })
+
+  test("Mermaid is drawn at build time; what does not parse stays as written", async () => {
+    const r = await renderMarkdown("Other", "```mermaid\ngraph LR\n  A[One] -->|to| B\n```", ctx)
+    assert.match(
+      r.html,
+      /^<figure class="diagram"><svg [^>]*class="mermaid[^>]*>.*One.*<\/svg><\/figure>$/s,
+    )
+    assert.deepEqual([r.features, r.messages], [["mermaid"], []])
+    // the search finds a diagram's source
+    assert.match(r.text, /A\[One\]/)
+
+    const broken = await renderMarkdown("Other", "```mermaid\nflowchart LR\n  A[One --> \n```", ctx)
+    assert.match(broken.html, /<pre><code class="mermaid">flowchart LR/)
+    assert.equal(broken.messages.length, 1)
   })
 
   test("the description: the frontmatter's, else the first sentences", async () => {

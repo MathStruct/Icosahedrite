@@ -7,36 +7,37 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-21: A7 done; the new engine has its page shell and the MathStruct look,
-and its pages match Quartz's on the six sites but for differences that are explained.
+**Last updated:** 2026-12-22: A8 done; the new engine has every feature the sites' readers have
+today, with 3.2 KB of script on a page, and only the site interface (A9) is missing for a switch.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what every site builds from; Quartz 4.5.2 with MathStruct's plugins (4e13764) |
-| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components); Quartz unchanged; not merged |
+| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components, client features); Quartz unchanged; not merged |
 
 ## Done last
 
-- A7 ([[Backlog Done 2026-12]]): `engine/src/layouts/Page.astro`, `engine/src/components/`,
-  `engine/src/styles/`; the data in `engine/src/lib/shell.ts` and `tree.ts`.
-- [[Page Shell 2026-12-21]]: a plain note loads 1.3 KB of script; no URL, file or link missing.
+- A8 and C16 ([[Backlog Done 2026-12]]): `engine/src/client/` (the scripts), `Controls.astro`,
+  `Graph.astro`, `CopyButtons.astro`, `Tabs.astro`, `Diagrams.astro`, and Mermaid at build time.
+- [[Client Features 2026-12-22]]: since A7 only the 28 pages with Mermaid diagrams changed.
 - `static/contentIndex.json` has to stay until the last site has left Quartz (A13): the Quartz
-  sites' search fetches it from every other site.
+  sites' search fetches it from every other site. The other way round, a switched site's search
+  finds nothing on a Quartz site.
 
 ## Next
 
-1. A8 (client features). `data.features` names what a page uses; `Page.astro` maps features to
-   stylesheets, and scripts can go the same way. The row says what the shell expects. Mermaid blocks
-   show their source and Quartz's expand button, tabs their first tab, and folded callouts cannot be
-   opened until then.
+1. A9 (the site interface): `mathstruct/site.sh` with the new engine. It replaces
+   `tools/icosahedrite-site.sh`, `tools/site-json.ts` and the JSON of `engine/src/lib/site.ts`, whose
+   `SiteConfig` lists every option there is. Whether a site keeps its `quartz.config.ts` and
+   `quartz.layout.ts` or is rewritten once is open ([[Q-SPEC-001 What a Site Relies On]]). The dev
+   server serves folder pages only at their stand-in route, and no attachments or search index.
 2. A10 and A15 can start any time.
-3. Daniel: [[Q-ADR-0005 The page shell without scripts]] (proposed, built that way); the size budget
+3. Daniel: [[Q-ADR-0006 Client features without a router]] (proposed, built that way); the size budget
    of Q-SPEC-001 §6; whether section B is worth doing.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
-   C22, the two-pass build; settle C16
-   (prefetch or client router) and C19 (popovers in place of link previews) when designing A8.
+   C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 
 ## How to rerun the comparisons
 

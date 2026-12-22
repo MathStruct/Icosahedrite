@@ -42,13 +42,12 @@ import {
 import {
   ofmText,
   rehypeBlockReferences,
-  rehypeMermaid,
   rehypeYouTube,
   remarkCallouts,
-  remarkMermaid,
   remarkOfm,
   remarkVideoEmbed,
 } from "./transformers/ofm"
+import { rehypeMermaid, remarkMermaid } from "./transformers/mermaid"
 import { remarkTabs } from "./transformers/tabs"
 import { remarkTikz } from "./transformers/tikz"
 import { rehypeTranslations } from "./transformers/translations"
@@ -110,42 +109,45 @@ function rehypeCodeFeature() {
 
 export function createPipeline(ctx: RenderContext): Processor<any, any, any, any, any> {
   const slugs = ctx.slugs ?? new Set([...ctx.index.values()].flat())
-  return unified()
-    .use(remarkParse)
-    .use(remarkDropTitleHeading)
-    .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
-    .use(remarkTabs)
-    .use(remarkOfm)
-    .use(remarkVideoEmbed)
-    .use(remarkCallouts)
-    .use(remarkMermaid)
-    .use(remarkGfm)
-    .use(remarkSmartypants)
-    .use(remarkTableOfContents)
-    .use(remarkMath)
-    .use(remarkTypstFences)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypePrettyCode, {
-      theme: { light: "github-light", dark: "github-dark" },
-      keepBackground: false,
-    })
-    .use(rehypeCodeFeature)
-    .use(rehypeRaw)
-    .use(rehypeBlockReferences)
-    .use(rehypeYouTube)
-    .use(rehypeMermaid)
-    .use(rehypeSlug)
-    .use(rehypeAutolinkHeadings, headingAnchor)
-    .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
-    .use(rehypeTranslations(slugs, ctx.base))
-    .use(rehypeDescription)
-    .use(
-      rehypeMath({
-        engines: ctx.math ?? ["katex"],
-        katexOptions: { throwOnError: false, strict: false },
-      }),
-    )
-    .use(rehypeTableContainers) as any
+  return (
+    unified()
+      .use(remarkParse)
+      .use(remarkDropTitleHeading)
+      .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
+      .use(remarkTabs)
+      .use(remarkOfm)
+      .use(remarkVideoEmbed)
+      .use(remarkCallouts)
+      .use(remarkMermaid)
+      .use(remarkGfm)
+      .use(remarkSmartypants)
+      .use(remarkTableOfContents)
+      .use(remarkMath)
+      .use(remarkTypstFences)
+      .use(remarkRehype, { allowDangerousHtml: true })
+      .use(rehypePrettyCode, {
+        theme: { light: "github-light", dark: "github-dark" },
+        keepBackground: false,
+      })
+      .use(rehypeCodeFeature)
+      .use(rehypeRaw)
+      .use(rehypeBlockReferences)
+      .use(rehypeYouTube)
+      .use(rehypeSlug)
+      .use(rehypeAutolinkHeadings, headingAnchor)
+      .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
+      .use(rehypeTranslations(slugs, ctx.base))
+      .use(rehypeDescription)
+      .use(
+        rehypeMath({
+          engines: ctx.math ?? ["katex"],
+          katexOptions: { throwOnError: false, strict: false },
+        }),
+      )
+      .use(rehypeTableContainers)
+      // after the text for search is taken, which has a diagram as it is written
+      .use(rehypeMermaid) as any
+  )
 }
 
 export async function renderNote(

@@ -39,7 +39,7 @@ The site's configuration sets (`mathstruct/config.ts` `SiteOptions`, `mathstruct
   components), `searchSites` (other sites the search looks through; default all MathStruct sites).
 
 The new engine has `folderOrder` for the explorer's `sortFn` and `recentNotes` for `right`
-([[Q-ADR-0005 The page shell without scripts]], proposed); `searchSites` comes with A8.
+([[Q-ADR-0005 The page shell without scripts]]).
 
 The rebuild may rename these options; it must offer each of them or record in an ADR why not.
 
@@ -56,7 +56,7 @@ Notes are markdown with optional YAML frontmatter. The full counts per site are 
 | tables | all six | GFM |
 | ` ```tabs ` fences | CT-ML Wiki (321 notes), Lenticulum.jl | tabs |
 | ` ```tikz ` fences (TikZJax format) | four (72 notes) | SVG at build time, cached, dark-mode variant |
-| ` ```mermaid ` fences | Moonkale (26 notes), Lenticulum.jl | rendered in the browser |
+| ` ```mermaid ` fences | Moonkale (26 notes), Lenticulum.jl | rendered in the browser; by the new engine at build time |
 | callouts `> [!type]` (note, important, warning, success, tip, info, quote) | four (113 notes) | |
 | code with syntax highlighting (sh, haskell, julia, rust, toml, sql, cypher, datalog, …) | all six | |
 | markdown links to notes `[a](b)`, images `![](…)` | five | |
@@ -105,7 +105,10 @@ new engine writes it for the sites still on Quartz, and searches `pagefind/`).
 Features a reader has today: light/dark mode (remembered), reader mode, full-text search across
 this site and `searchSites`, link previews on hover, local and global graph, file explorer, table of
 contents with the current heading marked, backlinks, recent notes, callout folding, copy buttons
-on code, copyable math, Mermaid diagrams, giscus comments, navigation without full reloads.
+on code, Mermaid diagrams, giscus comments, navigation without full reloads. Formulas
+cannot be copied as LaTeX, though Quartz loads a script for it ([[Client Features 2026-12-22]]). The
+new engine has all of these but the last, for which it prefetches
+([[Q-ADR-0006 Client features without a router]], proposed).
 
 The budget (proposed; the baseline is [[QP-001 Every page downloads every feature]]):
 
@@ -114,7 +117,7 @@ The budget (proposed; the baseline is [[QP-001 Every page downloads every featur
    and data before interaction (today: 214 KB of script plus the content index, 27 KB to 1.3 MB,
    on every page of the five Quartz sites; [[Baseline 2026-12-17]]);
 3. KaTeX and TikZ styles and fonts load only on pages with math or diagrams;
-4. search, graph and Mermaid load their code and data when first used;
+4. search and graph load their code and data when first used, and diagrams are drawn by the build;
 5. the parity harness reports the bytes per page for both engines, and CI fails a change that
    raises them above the budget.
 

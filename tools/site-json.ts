@@ -79,7 +79,7 @@ export async function layoutJson(file: string) {
       "export const siteLayout = (o) => ({ sharedPageComponents: o })",
     )
     const layout = await import(pathToFileURL(path.join(dir, "quartz.layout.ts")).href)
-    const { explorer, right, searchSites: _, ...options } = layout.sharedPageComponents
+    const { explorer, right, ...options } = layout.sharedPageComponents
     if (right?.length) throw new Error(`${file}: \`right\` has no counterpart yet (recentNotes?)`)
     return { ...options, folderOrder: folderOrderOf(explorer?.sortFn) }
   } finally {

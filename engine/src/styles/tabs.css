@@ -32,6 +32,9 @@
     &.active {
       display: block;
     }
+    @media (scripting: none) {
+      display: block;
+    }
     pre {
       margin: 0.75rem 0;
     }

@@ -8,6 +8,14 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { Dates, DateSource } from "./transformers/dates"
 
+/** another site whose search index is searched after this one's */
+export interface SearchSite {
+  /** shown on its results, e.g. "CT-ML Wiki" */
+  name: string
+  /** its base URL without protocol, e.g. "mathstruct.org/Sophia" */
+  url: string
+}
+
 export interface SiteConfig {
   /** the vault's directory; relative paths are relative to the configuration file */
   vault: string
@@ -54,6 +62,9 @@ export interface SiteConfig {
   wordmarkHref: string
   /** folders the explorer lists before the others, by the last segment of their slug */
   folderOrder: string[]
+  /** the other sites the search looks through, after this one (default: the MathStruct sites; `[]`
+   * for none); this site itself is left out of the list */
+  searchSites: SearchSite[]
   /** the newest notes, at the top of the right column of every note */
   recentNotes?: {
     title?: string
@@ -65,6 +76,16 @@ export interface SiteConfig {
     tags?: boolean
   }
 }
+
+/** the MathStruct sites, as in `mathstruct/layout.ts` */
+export const mathstructSites: SearchSite[] = [
+  { name: "MathStruct", url: "mathstruct.org" },
+  { name: "CT-ML Wiki", url: "mathstruct.org/CategoryTheory-ML-Wiki" },
+  { name: "Lenticulum.jl", url: "mathstruct.org/Lenticulum.jl" },
+  { name: "LenticulumLM", url: "mathstruct.org/LenticulumLM" },
+  { name: "Sophia", url: "mathstruct.org/Sophia" },
+  { name: "Moonkale", url: "mathstruct.org/Moonkale" },
+]
 
 export const defaultPeoplePages = "https://mathstruct.org/people/"
 
@@ -97,6 +118,7 @@ const defaults: SiteConfig = {
   wordmarkStyle: "integral",
   wordmarkHref: "https://mathstruct.org/",
   folderOrder: [],
+  searchSites: mathstructSites,
 }
 
 export function loadSite(file = process.env.ICOSAHEDRITE_SITE): SiteConfig {
@@ -122,4 +144,18 @@ export function splitBaseUrl(baseUrl: string): { origin: string; base: string } 
   const [host, ...rest] = baseUrl.replace(/^https?:\/\//, "").split("/")
   const segments = rest.filter((s) => s !== "")
   return { origin: `https://${host}`, base: segments.length ? "/" + segments.join("/") : "" }
+}
+
+/**
+ * `sites` without the one built, which is the one whose URL is the longest path prefix of `baseUrl`
+ * (a preview build at `<site>/preview` leaves out `<site>`)
+ */
+export function sitesOtherThan(sites: readonly SearchSite[], baseUrl: string): SearchSite[] {
+  const trim = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/+$/, "")
+  const own = trim(baseUrl)
+  const self = sites
+    .map(({ url }) => trim(url))
+    .filter((url) => own === url || own.startsWith(url + "/"))
+    .sort((a, b) => b.length - a.length)[0]
+  return sites.filter(({ url }) => trim(url) !== self)
 }

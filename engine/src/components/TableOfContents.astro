@@ -42,5 +42,12 @@ const strings = stringsFor(Astro.props.locale)
         opacity: 1;
       }
     }
+    /* src/client/page.ts marks what has been reached */
+    &:has(.in-view) li > a:not(.in-view, :hover) {
+      opacity: 0.5;
+    }
+    .in-view {
+      opacity: 1;
+    }
   }
 </style>

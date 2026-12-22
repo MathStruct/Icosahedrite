@@ -41,8 +41,7 @@ below, mark it done there or remove it.
 ```mermaid
 graph LR
   A15[A15 unresolved<br/>links]
-  A8[A8 client<br/>features] --> A9[A9 site<br/>interface]
-  A9 --> A11[A11 switch<br/>the sites]
+  A9[A9 site<br/>interface] --> A11[A11 switch<br/>the sites]
   A10[A10 size<br/>budget in CI] --> A11
   A11 --> A12[A12 landing pages<br/>into the engine]
   A11 --> A13[A13 retire<br/>Quartz]
@@ -58,7 +57,6 @@ graph LR
   C22 --> C19[C19 popovers]
   C3[C3 macro<br/>preamble] --> C5[C5 symbol<br/>glossary]
   C22 --> C5
-  A8[A8] --> C19
   A15[A15] --> C12[C12 link<br/>health]
   A10[A10] --> C13[C13 URL<br/>gate]
   A9[A9] --> C20[C20 branch<br/>previews]
@@ -78,9 +76,10 @@ graph LR
 
 ## Proposed order
 
-A1–A7 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
+A1–A8 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
 [[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]],
-[[Page Shell 2026-12-21]]). Next A8; the comparison finds nothing missing any more. A10 and A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
+[[Page Shell 2026-12-21]],
+[[Client Features 2026-12-22]]). Next A9; the comparison finds nothing missing any more. A10 and A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
 their links now. A14 (this vault as a site) can be done any time with the current engine.
 
 Sections C–E follow Daniel's phases (2026-12-17); parity comes first, and content loading stays
@@ -89,12 +88,12 @@ collections and a pass, not as template rewrites.
 
 | phase | rows | done when |
 |---|---|---|
-| 1 parity | A8–A11, B (if worth it), C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
+| 1 parity | A9–A11, B (if worth it), C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | C22, C1–C6, C12, C17–C19, C21 | theorems across pages, macros and glossary, contextual backlinks, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | C7–C9, C14–C16, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |
+| 5 polish and deferred | C7–C9, C14, C15, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |
 
 Daniel's highest by impact per byte: C1, C6, C10, C19, C21. C2, C3 and C21 need nothing open and
-could start beside phase 1; C16 and C19 touch A8's plan (client router, link previews) and are best
-settled while A8 is designed.
+could start beside phase 1. C16 is done with A8 (prefetching, no client router), and C19 builds on
+A8's link previews.

@@ -82,7 +82,7 @@ export function remarkTabs() {
       const nav = tabs
         .map(
           (t, i) =>
-            `<button type="button" class="tab-button${i === 0 ? " active" : ""}" data-tab="${i}">${escape(t.title)}</button>`,
+            `<button type="button" role="tab" aria-selected="${i === 0}" class="tab-button${i === 0 ? " active" : ""}" data-tab="${i}">${escape(t.title)}</button>`,
         )
         .join("")
       const out: RootContent[] = [
@@ -94,7 +94,7 @@ export function remarkTabs() {
       tabs.forEach((t, i) => {
         out.push({
           type: "html",
-          value: `<div class="tab-panel${i === 0 ? " active" : ""}" data-tab="${i}">`,
+          value: `<div role="tabpanel" class="tab-panel${i === 0 ? " active" : ""}" data-tab="${i}">`,
         })
         out.push(...t.nodes)
         out.push({ type: "html", value: `</div>` })

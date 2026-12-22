@@ -5,7 +5,7 @@
  * ids, video and YouTube embeds. Links are left as written; `links.ts` resolves them.
  */
 import type { Element, Literal, Root as Hast } from "hast"
-import type { BlockContent, Code, DefinitionContent, Html, Paragraph, Root } from "mdast"
+import type { BlockContent, DefinitionContent, Html, Paragraph, Root } from "mdast"
 import { findAndReplace, type ReplaceFunction } from "mdast-util-find-and-replace"
 import { toHast } from "mdast-util-to-hast"
 import { toHtml } from "hast-util-to-html"
@@ -232,6 +232,8 @@ export function remarkCallouts() {
       const calloutType = calloutMapping[typeString.toLowerCase()] ?? typeString.toLowerCase()
       const collapse = collapseChar === "+" || collapseChar === "-"
       const titleContent = match.input.slice(directive.length).trim()
+      // one that folds is a <details>, which needs no script
+      const titleTag = collapse ? "summary" : "div"
       const useDefaultTitle = titleContent === "" && restOfTitle.length === 0
       const title = mdastToHtml({
         type: "paragraph",
@@ -245,13 +247,10 @@ export function remarkCallouts() {
       })
       const titleHtml: Html = {
         type: "html",
-        value: `<div
-                  class="callout-title"
-                >
-                  <div class="callout-icon"></div>
-                  <div class="callout-title-inner">${title}</div>
-                  ${collapse ? `<div class="fold-callout-icon"></div>` : ""}
-                </div>`,
+        value:
+          `<${titleTag} class="callout-title"><div class="callout-icon"></div>` +
+          `<div class="callout-title-inner">${title}</div>` +
+          `${collapse ? `<div class="fold-callout-icon"></div>` : ""}</${titleTag}>`,
       }
       const content: (BlockContent | DefinitionContent)[] = [titleHtml]
       if (remainingText.length > 0) {
@@ -271,12 +270,13 @@ export function remarkCallouts() {
 
       const classNames = ["callout", calloutType]
       if (collapse) classNames.push("is-collapsible")
-      if (collapseChar === "-") classNames.push("is-collapsed")
       node.data = {
+        ...(collapse && { hName: "details" }),
         hProperties: {
           ...(node.data?.hProperties ?? {}),
           // one string, as Quartz writes it (`class="callout note"`)
           className: classNames.join(" ") as unknown as string[],
+          open: collapseChar === "+" || undefined,
           "data-callout": calloutType,
           // "true" as Quartz writes it; absent when not foldable
           "data-callout-fold": collapse ? "true" : undefined,
@@ -287,23 +287,10 @@ export function remarkCallouts() {
   }
 }
 
-/** ```mermaid fences, rendered in the browser (A8) */
-export function remarkMermaid() {
-  return (tree: Root, file: VFile) => {
-    visit(tree, "code", (node: Code) => {
-      if (node.lang !== "mermaid") return
-      useFeature(file.data, "mermaid")
-      node.data = {
-        hProperties: { className: ["mermaid"], "data-clipboard": JSON.stringify(node.value) },
-      }
-    })
-  }
-}
-
 /** block ids `^id` at the end of a paragraph, list item or after a blockquote */
 export function rehypeBlockReferences() {
   const inlineTagTypes = new Set(["p", "li"])
-  const blockTagTypes = new Set(["blockquote"])
+  const blockTagTypes = new Set(["blockquote", "details"])
   return (tree: Hast, file: VFile) => {
     const blocks: Record<string, Element> = (file.data.blocks = {})
     visit(tree, "element", (node, index, parent) => {
@@ -377,66 +364,6 @@ export function rehypeYouTube() {
           ? `https://www.youtube.com/embed/${videoId}${playlistId ? `?list=${playlistId}` : ""}`
           : `https://www.youtube.com/embed/videoseries?list=${playlistId}`,
       }
-    })
-  }
-}
-
-const expandIcon =
-  "M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"
-
-/** a Mermaid diagram with its expand button and dialog, as Quartz's script expects them */
-export function rehypeMermaid() {
-  return (tree: Hast) => {
-    visit(tree, "element", (node: Element, _idx, parent) => {
-      if (node.tagName !== "code") return
-      if (!((node.properties?.className ?? []) as string[]).includes("mermaid")) return
-      parent!.children = [
-        {
-          type: "element",
-          tagName: "button",
-          properties: {
-            className: ["expand-button"],
-            "aria-label": "Expand mermaid diagram",
-            "data-view-component": "true",
-          },
-          children: [
-            {
-              type: "element",
-              tagName: "svg",
-              properties: { width: 16, height: 16, viewBox: "0 0 16 16", fill: "currentColor" },
-              children: [
-                {
-                  type: "element",
-                  tagName: "path",
-                  properties: { fillRule: "evenodd", d: expandIcon },
-                  children: [],
-                },
-              ],
-            },
-          ],
-        },
-        node,
-        {
-          type: "element",
-          tagName: "div",
-          properties: { id: "mermaid-container", role: "dialog" },
-          children: [
-            {
-              type: "element",
-              tagName: "div",
-              properties: { id: "mermaid-space" },
-              children: [
-                {
-                  type: "element",
-                  tagName: "div",
-                  properties: { className: ["mermaid-content"] },
-                  children: [],
-                },
-              ],
-            },
-          ],
-        },
-      ]
     })
   }
 }

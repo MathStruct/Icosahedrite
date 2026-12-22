@@ -1,0 +1,60 @@
+---
+/**
+ * The panel of the note's graph. Closed until a reader opens it, and then open on every page (the
+ * inline script, before the first paint); only then are its script and data loaded
+ * (`src/client/graph.ts`). Its button shows the graph of the whole site.
+ */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+}
+
+const strings = stringsFor(Astro.props.locale)
+---
+
+<div class="graph panel">
+  <details><summary class="panel-title">{strings.graph}</summary></details>
+  <script is:inline>
+    if (localStorage.graph) document.currentScript.previousElementSibling.open = true
+  </script>
+  <div class="graph-view">
+    <button type="button" data-action="graph" aria-label={strings.wholeGraph} title={strings.wholeGraph}></button>
+  </div>
+</div>
+
+<style is:global>
+  .graph {
+    flex: none;
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+  .graph-view {
+    position: relative;
+    height: 250px;
+    margin-top: 0.5rem;
+    border: 1px solid var(--ms-line);
+    border-radius: 14px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 1px 1px, var(--ms-grid) 1px, transparent 0) 0 0 / 16px 16px,
+      var(--light);
+    & > button {
+      position: absolute;
+      z-index: 1;
+      top: 0.4rem;
+      right: 0.4rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: none;
+      background: var(--tertiary);
+      cursor: pointer;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3h5v5m0-5-6 6M8 17H3v-5m0 5 6-6'/%3E%3C/svg%3E")
+        center / 1.1rem no-repeat;
+      &:hover {
+        background: var(--dark);
+      }
+    }
+  }
+</style>
