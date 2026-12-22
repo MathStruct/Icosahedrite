@@ -24,7 +24,7 @@ section.
 | id | section | what |
 |---|---|---|
 | A | [[Backlog A Astro Rebuild]] | the engine rebuilt on Astro, checked against the Quartz builds, and the sites switched one by one ([[Q-ADR-0003 Rebuild the engine on Astro]], accepted 2026-12-17) |
-| B | [[Backlog B Bridge]] | fixes to the Quartz engine the sites run on until they switch; each superseded by an A row |
+| B | [[Backlog B Bridge]] | fixes to the Quartz engine the sites ran on until they switched; each superseded by an A row |
 | C | [[Backlog C Site Improvements]] | beyond parity: the two-pass build, theorem environments, macros, bibliography, contextual backlinks, popovers, dual-format math and diagrams, branch previews |
 | D | [[Backlog D Cards and the Split Layout]] | cards with typed edges, the split frame, the card rail, comparisons |
 | E | [[Backlog E Code and Markdown]] | code symbols as the third entity: symbol index, anchored includes, symbols in the graph, Documenter.jl |
@@ -41,8 +41,8 @@ below, mark it done there or remove it.
 ```mermaid
 graph LR
   A15[A15 unresolved<br/>links]
-  A11[A11 switch<br/>the sites] --> A12[A12 landing pages<br/>into the engine]
-  A11 --> A13[A13 retire<br/>Quartz]
+  A12[A12 landing pages<br/>into the engine]
+  A13[A13 retire<br/>Quartz]
 ```
 
 Sections C–E (A rows they need on the left; rows without dependencies left out):
@@ -74,11 +74,11 @@ graph LR
 
 ## Proposed order
 
-A1–A10 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
+A1–A11 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
 [[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]],
 [[Page Shell 2026-12-21]],
-[[Client Features 2026-12-22]]). Next the switch (A11): its commits are made and compared ([[The Switch 2026-12-22]]), all but mathstruct.org merged. A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
-their links now.
+[[Client Features 2026-12-22]]). A11, the switch, is done ([[The Switch 2026-12-22]]). A13 can start
+when FiniteFields has switched, A15 now. Section B is moot: no other site runs on Quartz.
 
 Sections C–E follow Daniel's phases (2026-12-17); parity comes first, and content loading stays
 apart from rendering (as in A7) so that cards and the index plug in as further content
@@ -86,7 +86,7 @@ collections and a pass, not as template rewrites.
 
 | phase | rows | done when |
 |---|---|---|
-| 1 parity | A11, B (if worth it), C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
+| 1 parity | A13, C10, C11, C13 | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | C22, C1–C6, C12, C17–C19, C21 | theorems across pages, macros and glossary, contextual backlinks, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |

@@ -23,6 +23,7 @@ export const mathstructSites: SearchSite[] = [
   { name: "LenticulumLM", url: "mathstruct.org/LenticulumLM" },
   { name: "Sophia", url: "mathstruct.org/Sophia" },
   { name: "Moonkale", url: "mathstruct.org/Moonkale" },
+  { name: "FiniteFields", url: "mathstruct.org/FiniteFields" },
 ]
 
 export interface LayoutOptions {

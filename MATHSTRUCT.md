@@ -5,14 +5,15 @@ This is [Quartz v4](https://quartz.jzhao.xyz) with the plugins and fixes that ev
 its own copy of Quartz and the copies drifted apart. Now a fix or a new extension lands here
 once, and every site picks it up on its next build.
 
-| site                                                                        | repository                        | content                        |
-| --------------------------------------------------------------------------- | --------------------------------- | ------------------------------ |
-| [mathstruct.org](https://mathstruct.org)                                    | MathStruct/MathStruct.github.io   | `content/`                     |
-| [Category Theory & ML Wiki](https://mathstruct.org/CategoryTheory-ML-Wiki/) | MathStruct/CategoryTheory-ML-Wiki | `wiki/`                        |
-| [Lenticulum.jl](https://mathstruct.org/Lenticulum.jl/)                      | MathStruct/Lenticulum.jl          | staged by `docs/site/build.sh` |
-| [LenticulumLM](https://mathstruct.org/LenticulumLM/)                        | MathStruct/LenticulumLM           | staged by `docs/site/build.sh` |
-| [Sophia](https://mathstruct.org/Sophia/)                                    | MathStruct/Sophia                 | the repository root            |
-| [Moonkale](https://mathstruct.org/Moonkale/)                                | MathStruct/Moonkale               | `markdown/`                    |
+| site                                                                        | repository                        | content                            |
+| --------------------------------------------------------------------------- | --------------------------------- | ---------------------------------- |
+| [mathstruct.org](https://mathstruct.org)                                    | MathStruct/MathStruct.github.io   | `content/`                         |
+| [Category Theory & ML Wiki](https://mathstruct.org/CategoryTheory-ML-Wiki/) | MathStruct/CategoryTheory-ML-Wiki | `wiki/`                            |
+| [Lenticulum.jl](https://mathstruct.org/Lenticulum.jl/)                      | MathStruct/Lenticulum.jl          | staged by `docs/site/build.sh`     |
+| [LenticulumLM](https://mathstruct.org/LenticulumLM/)                        | MathStruct/LenticulumLM           | staged by `docs/site/build.sh`     |
+| [Sophia](https://mathstruct.org/Sophia/)                                    | MathStruct/Sophia                 | the repository root                |
+| [Moonkale](https://mathstruct.org/Moonkale/)                                | MathStruct/Moonkale               | `markdown/`                        |
+| [FiniteFields](https://mathstruct.org/FiniteFields/)                        | MathStruct/FiniteFields           | `vault/` and the notes in `julia/` |
 
 ## What is added to Quartz
 
@@ -94,7 +95,7 @@ notes.
 
 `engine/` holds icosahedrite, this engine rebuilt on Astro (`vault/Project/Decisions/`, Q-ADR-0003
 and Q-ADR-0004). A site is built with it as soon as its `site/` has a `site.config.ts` instead of the
-two Quartz files; for the others everything above stays as it is. This repository's own site
+two Quartz files; all sites in the table above have one but FiniteFields, whose switch is a pull request. This repository's own site
 (`site/`, `vault/`, <https://mathstruct.org/Icosahedrite/>) is built with it by
 `.github/workflows/deploy.yaml`; where the others stand is in `vault/Project/Status.md`.
 `.tikz-cache/` and `static/` are used as before.
@@ -114,14 +115,6 @@ Quartz site takes `QUARTZ_REF` and `QUARTZ_DIR`:
 
 ```sh
 ICOSAHEDRITE_DIR=~/Code/Icosahedrite site/build.sh --serve    # http://localhost:8080/Sophia/
-```
-
-The files for the sites that have not switched are in `tools/sites/`. To try one before its site
-switches:
-
-```sh
-SITE_CONFIG=~/Code/Icosahedrite/tools/sites/Sophia.config.ts \
-  QUARTZ_DIR=~/Code/Icosahedrite site/build.sh --serve
 ```
 
 It needs Node 22.18 or newer.

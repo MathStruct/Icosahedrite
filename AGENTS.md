@@ -16,15 +16,15 @@ or say so plainly.
 
 ## The repository
 
-| where         | what                                                                                                                                                                                                                                                                                                                                                                         |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `quartz/`     | Quartz 4 with MathStruct's plugins and fixes (`MATHSTRUCT.md` lists them)                                                                                                                                                                                                                                                                                                    |
-| `engine/`     | icosahedrite, the engine rebuilt on Astro (Q-ADR-0003, backlog section A); its own `package.json`; a site is built with it once it has a `site.config.ts`                                                                                                                                                                                                                    |
-| `mathstruct/` | the shared preset (`config.ts`, `layout.ts`), the wordmark, and `site.sh`, which builds one site with either engine                                                                                                                                                                                                                                                          |
-| `site/`       | the configuration of this repository's own site, built from `vault/`                                                                                                                                                                                                                                                                                                         |
-| `docs/`       | upstream Quartz's documentation; CI builds it with the preset as a smoke test                                                                                                                                                                                                                                                                                                |
-| `tools/`      | `survey.ts` (what a vault uses), `parity.ts` (URLs, links and bytes per page of a built site; two builds compared), `budget.sh` (the size budget of the new engine's pages), `baseline.sh` (builds sites with an engine checkout, Quartz or with `ICOSAHEDRITE=1` the new engine, and runs both), `sites/` (the sites' configurations for the new engine, until they switch) |
-| `vault/`      | this project's own notes: `Project/` (status, decisions, problems, specifications, the feature backlog) and `templates/`                                                                                                                                                                                                                                                     |
+| where         | what                                                                                                                                                                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quartz/`     | Quartz 4 with MathStruct's plugins and fixes (`MATHSTRUCT.md` lists them)                                                                                                                                                                       |
+| `engine/`     | icosahedrite, the engine rebuilt on Astro (Q-ADR-0003, backlog section A); its own `package.json`; a site is built with it once it has a `site.config.ts`                                                                                       |
+| `mathstruct/` | the shared preset (`config.ts`, `layout.ts`), the wordmark, and `site.sh`, which builds one site with either engine                                                                                                                             |
+| `site/`       | the configuration of this repository's own site, built from `vault/`                                                                                                                                                                            |
+| `docs/`       | upstream Quartz's documentation; CI builds it with the preset as a smoke test                                                                                                                                                                   |
+| `tools/`      | `survey.ts` (what a vault uses), `parity.ts` (URLs, links and bytes per page of a built site; two builds compared), `budget.sh` (the size budget of the new engine's pages), `baseline.sh` (builds sites with an engine checkout and runs both) |
+| `vault/`      | this project's own notes: `Project/` (status, decisions, problems, specifications, the feature backlog) and `templates/`                                                                                                                        |
 
 `vault/Start Here.md` gives the conventions; read it before writing a note.
 
@@ -46,13 +46,11 @@ These are decided (`vault/Project/Decisions/Q-ADR-0002 Static, small and not bou
 **Gates.** Before a commit: `npx tsc --noEmit`, `npx prettier --check .`, `npm test`, and
 `npx quartz build -d docs`; in `engine/`: `npm run check`, `npm test`, `npm run build` (CI runs
 the same, `.github/workflows/mathstruct.yaml`, and `tools/budget.sh` with one real site: run it too
-after a change to the new engine's scripts, styles or shell). A change to the new engine's output is compared
-with the Quartz builds of the sites (`ICOSAHEDRITE=1 tools/baseline.sh`, then `tools/parity.ts
-compare`), and every difference is either fixed or explained by an open backlog row. A change to
-rendering is also tried on at least one real site: `QUARTZ_DIR=<this checkout> site/build.sh`
-(`ICOSAHEDRITE_DIR` on a site that has switched) in that site's repository, and its output compared with a build from `main` by `tools/parity.ts
-compare` (no URL may go missing, no link newly break). Say which sites were built and which were
-not.
+after a change to the new engine's scripts, styles or shell). A change to
+the new engine's output is also tried on at least one real site: `ICOSAHEDRITE_DIR=<this checkout>
+site/build.sh` in that site's repository, or `tools/baseline.sh` for several, and its output
+compared with a build from `main` by `tools/parity.ts compare` (no URL may go missing, no link newly
+break); every difference is meant or explained. Say which sites were built and which were not.
 
 **Feature backlog.** `vault/Project/Feature Backlog/` is kept current without being asked:
 `Feature Backlog.md` is the index (conventions, the dependency graph), each section has its own

@@ -4,9 +4,8 @@
 #
 #   tools/baseline.sh ENGINE_DIR OUT_DIR SITE_REPO...
 #
-# ENGINE_DIR  a checkout of this repository to build with (ICOSAHEDRITE_DIR; QUARTZ_DIR in a site
-#             that has not switched, which is set too); for a baseline with Quartz, a
-#             worktree of main, so the checkout being worked on stays clean
+# ENGINE_DIR  a checkout of this repository to build with (the sites' ICOSAHEDRITE_DIR; QUARTZ_DIR is
+#             set too, for a site's checkout from before its switch)
 # OUT_DIR     receives, per site: <name>/public/ (the built site), <name>.survey.json,
 #             <name>.weight.json and <name>.log
 # SITE_REPO   checkouts of the site repositories; the build script is site/build.sh or
@@ -14,8 +13,6 @@
 #
 # Environment: BROWSER_PAGES (default 5) pages per site loaded in Chromium; 0 for none, `kinds`
 # for one of each kind (parity.ts).
-# ICOSAHEDRITE=1 builds the sites that have not switched with the new engine too, configured by
-# tools/sites/<repo>.config.ts of this checkout.
 # Then: npx tsx tools/survey.ts table OUT_DIR/*.survey.json
 #       npx tsx tools/parity.ts summary OUT_DIR/*.weight.json
 set -euo pipefail
@@ -27,15 +24,13 @@ OUT="$(cd "$2" && pwd)"
 shift 2
 BROWSER_PAGES="${BROWSER_PAGES:-5}"
 TSX="$TOOLS/../node_modules/.bin/tsx"
-if [[ "${ICOSAHEDRITE:-0}" == 1 ]]; then
-  # two sites stage their notes into <engine>/content; a stand-in keeps them out of the checkout
-  shim="$(mktemp -d)"
-  trap 'rm -rf "$shim"' EXIT
-  mkdir -p "$shim/mathstruct"
-  printf '#!/bin/sh\nexec "%s" "$@"\n' "$ENGINE/mathstruct/site.sh" >"$shim/mathstruct/site.sh"
-  chmod +x "$shim/mathstruct/site.sh"
-  ENGINE="$shim"
-fi
+# two sites stage their notes into <engine>/content; a stand-in keeps them out of the checkout
+shim="$(mktemp -d)"
+trap 'rm -rf "$shim"' EXIT
+mkdir -p "$shim/mathstruct"
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$ENGINE/mathstruct/site.sh" >"$shim/mathstruct/site.sh"
+chmod +x "$shim/mathstruct/site.sh"
+ENGINE="$shim"
 
 export ICOSAHEDRITE_DIR="$ENGINE" QUARTZ_DIR="$ENGINE"
 
@@ -45,7 +40,6 @@ config_of() {
   local site="$1/site"
   [[ -x "$site/build.sh" ]] || site="$1/docs/site"
   if [[ -f "$site/site.config.ts" ]]; then echo "$site/site.config.ts"
-  elif [[ "${ICOSAHEDRITE:-0}" == 1 ]]; then echo "$TOOLS/sites/$(basename "$(cd "$1" && pwd)").config.ts"
   else echo "$site/quartz.config.ts"; fi
 }
 base_of() {
@@ -64,12 +58,12 @@ for repo in "$@"; do
   rm -rf "$public" && mkdir -p "$public"
   echo ">> $name"
   config="$(config_of "$repo")"
-  if [[ "$config" != */quartz.config.ts ]]; then export SITE_CONFIG="$config"; else unset SITE_CONFIG; fi
   start=$(date +%s)
   if [[ -x "$repo/site/build.sh" ]]; then
     site="$repo/site"
     content="$(sed -n 's/^CONTENT="\$HERE\/\(.*\)"$/\1/p' "$site/build.sh")"
-    content="$(cd "$site/$content" && pwd)"
+    # (FiniteFields stages its notes into a temporary folder: survey its vault)
+    content="$(cd "$site/${content:-../vault}" && pwd)"
     "$site/build.sh" "$public" >"$log" 2>&1 || { echo "   build failed, see $log"; continue; }
   elif [[ -x "$repo/docs/site/build.sh" ]]; then
     site="$repo/docs/site"

@@ -1,7 +1,7 @@
 #overview
 
-> Section B of the [[Feature Backlog]]: fixes to the Quartz engine the sites run on until each
-> has switched to the rebuilt one (A11). Worth doing when a row is cheap or the switch is far off;
+> Section B of the [[Feature Backlog]]: fixes to the Quartz engine, for the time until the
+> sites switched to the rebuilt one (A11, done 2026-12-22). To be dropped with Quartz (A13);
 > each row is superseded by an A row, named in *why*. Open rows only.
 
 > Sources: [[Baseline 2026-12-17]]; [[QP-001 Every page downloads every feature]], [[QP-002 Folder pages beside a same-named note break their links]], [[QP-003 Links to missing notes are published silently]].
