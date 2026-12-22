@@ -61,7 +61,7 @@ The options of `siteConfig` and `siteLayout` are documented in `mathstruct/confi
 2. Try it on a site without pushing: point the site's build at this checkout,
 
    ```sh
-   QUARTZ_DIR=~/Code/MathStruct-quartz site/build.sh --serve
+   QUARTZ_DIR=~/Code/Icosahedrite site/build.sh --serve
    ```
 
 3. Check `npx tsc --noEmit`, `npx prettier --check .` and `npm test`; CI runs them and builds
@@ -94,8 +94,10 @@ notes.
 
 `engine/` holds icosahedrite, this engine rebuilt on Astro (`vault/Project/Decisions/`, Q-ADR-0003
 and Q-ADR-0004). A site is built with it as soon as its `site/` has a `site.config.ts` instead of the
-two Quartz files; none has yet, and for the others everything above stays as it is. Nothing else
-in a site changes: `site/build.sh`, `.tikz-cache/` and `static/` are used as before.
+two Quartz files; for the others everything above stays as it is. This repository's own site
+(`site/`, `vault/`, <https://mathstruct.org/Icosahedrite/>) is built with it by
+`.github/workflows/deploy.yaml`; where the others stand is in `vault/Project/Status.md`.
+`.tikz-cache/` and `static/` are used as before.
 
 ```ts
 // site/site.config.ts
@@ -107,11 +109,19 @@ export default {
 ```
 
 The options are documented in `engine/src/lib/site.ts` (`Options`); a build stops at one it does not
-know. The files for the six sites are ready in `tools/sites/`. To try one before the site switches:
+know. A switched site's `build.sh` takes `ICOSAHEDRITE_REF` and `ICOSAHEDRITE_DIR`, where that of a
+Quartz site takes `QUARTZ_REF` and `QUARTZ_DIR`:
 
 ```sh
-SITE_CONFIG=~/Code/MathStruct-quartz/tools/sites/Sophia.config.ts \
-  QUARTZ_DIR=~/Code/MathStruct-quartz site/build.sh --serve    # http://localhost:8080/Sophia/
+ICOSAHEDRITE_DIR=~/Code/Icosahedrite site/build.sh --serve    # http://localhost:8080/Sophia/
+```
+
+The files for the sites that have not switched are in `tools/sites/`. To try one before its site
+switches:
+
+```sh
+SITE_CONFIG=~/Code/Icosahedrite/tools/sites/Sophia.config.ts \
+  QUARTZ_DIR=~/Code/Icosahedrite site/build.sh --serve
 ```
 
 It needs Node 22.18 or newer.

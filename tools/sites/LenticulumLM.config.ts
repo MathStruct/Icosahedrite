@@ -1,5 +1,5 @@
 // What is particular to the LenticulumLM theory vault; everything the MathStruct sites share is in
-// the engine (https://github.com/MathStruct/quartz, whose engine/src/lib/site.ts documents the
+// the engine (https://github.com/MathStruct/Icosahedrite, whose engine/src/lib/site.ts documents the
 // options).
 //
 // docs/site/build.sh stages the vault and builds it with this file; see docs/site/README.md.

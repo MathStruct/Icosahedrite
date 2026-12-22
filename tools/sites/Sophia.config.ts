@@ -1,5 +1,5 @@
 // What is particular to Sophia; everything the MathStruct sites share is in the engine
-// (https://github.com/MathStruct/quartz, whose engine/src/lib/site.ts documents the options).
+// (https://github.com/MathStruct/Icosahedrite, whose engine/src/lib/site.ts documents the options).
 //
 // The content directory is the repository root (see build.sh): the whole repository is the vault,
 // so the per-file design notes next to the Rust and Julia sources are published alongside

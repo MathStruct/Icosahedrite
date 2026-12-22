@@ -16,7 +16,7 @@ describes the Quartz engine as it is; where the rebuild may differ on purpose, i
 
 1. A site calls `mathstruct/site.sh SITE_DIR CONTENT_DIR [OUT_DIR] [--serve]` through its own
    `site/build.sh`, which fetches this repository at `QUARTZ_REF` (default `main`), or uses
-   `QUARTZ_DIR` as it is.
+   `QUARTZ_DIR` as it is. A switched site calls them `ICOSAHEDRITE_REF` and `ICOSAHEDRITE_DIR`.
 2. `SITE_DIR` holds the site's configuration (`site.config.ts`: the new engine builds the site;
    otherwise `quartz.config.ts` and `quartz.layout.ts`: Quartz does; [[Q-ADR-0007 One configuration file per site]]), `.tikz-cache/` (committed, keyed by content hash;
    created if missing) and optionally `static/`, whose files replace the engine's static files
