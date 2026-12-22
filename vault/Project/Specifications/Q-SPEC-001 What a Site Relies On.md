@@ -1,49 +1,48 @@
 #design
 
-> **Status: draft (2026-12-17, Claude; §3 and §6 from the baseline of the six sites).** Related: [[Q-ADR-0001 One shared engine for every site]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Backlog A Astro Rebuild]]. Code: `mathstruct/site.sh`, `mathstruct/config.ts`, `mathstruct/layout.ts`.
+> **Status: draft (2026-12-17, Claude; §3 and §6 from the baseline of the six sites).** Related: [[Q-ADR-0001 One shared engine for every site]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Backlog A Astro Rebuild]]. Code: `mathstruct/site.sh`, `engine/src/lib/site.ts`.
 
 > Sources: code at commit 4e13764; `MATHSTRUCT.md`; measured 2026-12-17: [[Baseline 2026-12-17]] (`tools/baseline.sh` over the six sites), [[QP-001 Every page downloads every feature]].
 
 ## Scope
 
 What the six sites rely on from the engine today, written down so that a rebuilt engine can be
-checked against it (the parity harness, A2) and a change to it is a visible decision. It
-describes the Quartz engine as it is; where the rebuild may differ on purpose, it says so.
+checked against it (the parity harness, A2) and a change to it is a visible decision. It was written
+from the Quartz engine that built the sites until December 2026 ("today" in §3 and §4 is
+2026-12-17); Quartz is retired since (A13).
 
 ## The contract
 
 ### §1 The build entry point
 
 1. A site calls `mathstruct/site.sh SITE_DIR CONTENT_DIR [OUT_DIR] [--serve]` through its own
-   `site/build.sh`, which fetches this repository at `QUARTZ_REF` (default `main`), or uses
-   `QUARTZ_DIR` as it is. A switched site calls them `ICOSAHEDRITE_REF` and `ICOSAHEDRITE_DIR`.
-2. `SITE_DIR` holds the site's configuration (`site.config.ts`: the new engine builds the site;
-   otherwise `quartz.config.ts` and `quartz.layout.ts`: Quartz does; [[Q-ADR-0007 One configuration file per site]]), `.tikz-cache/` (committed, keyed by content hash;
+   `site/build.sh`, which fetches this repository at `ICOSAHEDRITE_REF` (default `main`),
+   or uses `ICOSAHEDRITE_DIR` as it is. A site may hold the engine at a commit, so the history of
+   `main` is never rewritten.
+2. `SITE_DIR` holds the site's configuration (`site.config.ts`,
+   [[Q-ADR-0007 One configuration file per site]]), `.tikz-cache/` (committed, keyed by content hash;
    created if missing) and optionally `static/`, whose files replace the engine's static files
    (e.g. `icon.png`).
 3. `OUT_DIR` (default `SITE_DIR/public`) receives a complete static site for GitHub Pages.
-4. `--serve` serves on `http://localhost:8080` (the new engine: below it at the site's path,
+4. `--serve` serves on `http://localhost:8080` (below it at the site's path,
    `/Sophia/`) and shows a note again when it changes. `SITE_BASEURL` replaces `baseUrl`.
-5. The build reports pages whose math failed to render (today: KaTeX's `katex-error`).
+5. The build reports pages whose math failed to render (KaTeX's `katex-error`).
 6. The checkout of the engine is left clean after a build.
 
 ### §2 Site options
 
-The site's configuration sets (`mathstruct/config.ts` `SiteOptions`, `mathstruct/layout.ts`
-`LayoutOptions`; their doc comments are authoritative):
+The site's configuration, `site.config.ts`, sets (the doc comments of `Options` in
+`engine/src/lib/site.ts` are authoritative; a build with an unknown or wrong option stops and names
+it):
 
 - **site:** `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
   e.g. `mathstruct.org/Sophia`), `locale`, `ignorePatterns` (added to `private`, `.obsidian`,
   `.tikz-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
   or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `peoplePages`;
 - **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark`,
-  `wordmarkStyle` (`integral`, `clef`), `wordmarkHref`, `explorer` options, `right` (extra
-  components), `searchSites` (other sites the search looks through; default all MathStruct sites).
-
-In the new engine these are the options of one file, `site.config.ts`, under the same names, but
-`folderOrder` for the explorer's `sortFn` and `recentNotes` for `right`
-([[Q-ADR-0005 The page shell without scripts]]). `Options` in `engine/src/lib/site.ts` documents
-them; a build with an unknown or wrong option stops and names it.
+  `wordmarkStyle` (`integral`, `clef`), `wordmarkHref`, `folderOrder` (of the explorer),
+  `recentNotes`, `searchSites` (other sites the search looks through; default all MathStruct sites).
+  There are no components of a site's own ([[Q-ADR-0005 The page shell without scripts]]).
 
 ### §3 Markdown syntax in use
 
@@ -82,7 +81,7 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 
 1. A note `a/b/Note Name.md` is served at `<baseUrl>/a/b/Note-Name` (spaces become `-`, `&`
    becomes `-and-`, `%` becomes `-percent`, `?` and `#` are dropped; case is kept;
-   `quartz/util/path.ts`). `index.md` is the folder's page.
+   `engine/src/lib/path.ts`). `index.md` is the folder's page.
 2. A translation `Note.zh.md` is served at `Note-zh`; it is reachable only from its original's
    language switch and left out of search, graph, explorer, listings, backlinks, recent notes,
    sitemap and RSS (`MATHSTRUCT.md`, Translations).
@@ -99,8 +98,8 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 
 `sitemap.xml`; `index.xml` (RSS, unless `rss: false`); `CNAME` (if `cname`); `favicon.ico`;
 `static/` (the engine's and the site's); the vault's attachments (images, PDFs) at their paths;
-`static/contentIndex.json` (used by Quartz's search, graph, popovers and other sites' search; the
-new engine writes it for the sites still on Quartz, and searches `pagefind/`).
+`pagefind/` (the search index, which the other sites' search reads too); `static/graph.json` and
+`static/explorer.json`. Quartz's `static/contentIndex.json` is no longer written (A13).
 
 ### §6 Client features and the size budget
 
@@ -122,8 +121,7 @@ The budget (accepted 2026-12-22; the baseline is [[QP-001 Every page downloads e
 3. KaTeX and TikZ styles and fonts load only on pages with math or diagrams;
 4. search and graph load their code and data when first used, and diagrams are drawn by the build;
 5. the parity harness reports the bytes per page for both engines, and CI fails a change that
-   raises them above the budget (`tools/budget.sh`, on Quartz's docs and the CT-ML Wiki built with
-   the new engine). Files of other hosts, images, fonts and the size of the HTML and the stylesheets
+   raises them above the budget (`tools/budget.sh`, on this repository's site and the CT-ML Wiki). Files of other hosts, images, fonts and the size of the HTML and the stylesheets
    have no limit.
 
 ## Checked by
@@ -131,9 +129,9 @@ The budget (accepted 2026-12-22; the baseline is [[QP-001 Every page downloads e
 `tools/parity.ts` (A2): §3 (each page's article text and elements, two builds compared), §4 (URLs
 missing or added between two builds, broken links from every URL a page is served at, the pages
 each page's content links to, listings, where redirects lead), §5 (files missing) and §6 (bytes per page, static and
-in the browser); `tools/survey.ts` (A1): §3; `tools/baseline.sh` runs both over the sites, with
-the engine each is configured for. `tools/slugs.test.ts`: §4.1, §4.2 and link
-resolution, the new engine against Quartz's functions. `tools/budget.ts`
+in the browser); `tools/survey.ts` (A1): §3; `tools/baseline.sh` runs both over the sites.
+`engine/test/path.test.ts`: §4.1, §4.2 and link resolution, against what Quartz's functions
+answered (recorded in `engine/test/quartzPaths.json`). `tools/budget.ts`
 (A10): §6, in CI.
 
 ## Open

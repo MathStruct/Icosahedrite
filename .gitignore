@@ -2,13 +2,9 @@
 .gitignore
 node_modules
 public
-prof
 tsconfig.tsbuildinfo
 .obsidian
-.quartz-cache
 private/
-.replit
-replit.nix
 .tikz-cache
 engine/dist
 engine/.astro

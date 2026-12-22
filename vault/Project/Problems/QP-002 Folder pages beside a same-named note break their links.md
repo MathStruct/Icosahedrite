@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-12-17) for the sites, which build with Quartz; solved in the new engine (A5, 2026-12-18): its folder pages write links root-relative, and the 87 links work ([[List Pages 2026-12-18]]). Closed when the sites switch (A11), or by B1.** Related: [[Q-SPEC-001 What a Site Relies On]] §4, [[Baseline 2026-12-17]].
+> **Status: solved (2026-12-22): option 2 (A5): folder pages write links root-relative, and the 87 links work ([[List Pages 2026-12-18]]); on the sites since they switched (A11).** Related: [[Q-SPEC-001 What a Site Relies On]] §4, [[Baseline 2026-12-17]].
 
 > Sources: measured 2026-12-17 with `tools/parity.ts` on the six sites built from `main` (4e13764); checked on the live site with `curl` the same day.
 

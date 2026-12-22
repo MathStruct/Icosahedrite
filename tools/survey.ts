@@ -2,11 +2,11 @@
  * A1: what a vault uses. Counts, per site, the markdown syntax, the frontmatter keys, the code
  * fence languages, translations and attachments of the files the engine would publish.
  *
- *   npx tsx tools/survey.ts scan DIR --name NAME [--config quartz.config.ts] [--ignore GLOB]... [--out FILE.json]
+ *   npx tsx tools/survey.ts scan DIR --name NAME [--config site.config.ts] [--ignore GLOB]... [--out FILE.json]
  *   npx tsx tools/survey.ts table A.json B.json ...      # a markdown table, one column per site
  *
  * Files are selected as the engine selects them: every file under DIR except .gitignored ones and
- * the ignore patterns (read from --config, a site's quartz.config.ts, or given with --ignore).
+ * the ignore patterns (read from --config, a site's site.config.ts, or given with --ignore).
  * Counts are of files that use a feature, with the number of uses in brackets.
  */
 import fs from "node:fs"
@@ -14,6 +14,7 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { globby } from "globby"
 import matter from "gray-matter"
+import { ignoredEverywhere, siteOptions } from "../engine/src/lib/site"
 
 /** a feature: what it is called in the table, and how to find it in a note's text */
 export interface Feature {
@@ -131,48 +132,6 @@ export function surveyNote(src: string, s: SiteSurvey, file: string) {
     const t = m[1].toLowerCase()
     s.callouts[t] = (s.callouts[t] ?? 0) + 1
   }
-}
-
-/** the patterns `mathstruct/config.ts` ignores on every site */
-export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache"]
-
-/**
- * A site's ignore patterns, read from the text of its `quartz.config.ts`: the string literals
- * of `ignorePatterns: [...]`, plus those every site ignores. Importing the config would load
- * the whole engine (and its .scss imports), so it is read as text; a config that builds its
- * list from variables is refused rather than read wrongly.
- */
-export function ignorePatternsOf(configSource: string): string[] {
-  const m = configSource.match(/ignorePatterns\s*:\s*\[([\s\S]*?)\]/)
-  if (!m) return [...ignoredEverywhere]
-  // a small scanner: string literals are kept, comments outside them skipped, anything else
-  // but commas and whitespace refused
-  const body = m[1]
-  const literals: string[] = []
-  for (let i = 0; i < body.length; ) {
-    const c = body[i]
-    if (c === '"' || c === "'") {
-      let j = i + 1
-      let lit = ""
-      while (j < body.length && body[j] !== c) {
-        if (body[j] === "\\") j++
-        lit += body[j++]
-      }
-      literals.push(lit)
-      i = j + 1
-    } else if (body.startsWith("//", i)) {
-      i = body.indexOf("\n", i) === -1 ? body.length : body.indexOf("\n", i)
-    } else if (body.startsWith("/*", i)) {
-      i = body.indexOf("*/", i) === -1 ? body.length : body.indexOf("*/", i) + 2
-    } else if (/[\s,]/.test(c)) {
-      i++
-    } else {
-      throw new Error(
-        `ignorePatterns is not a list of string literals (at "${body.slice(i, i + 20)}")`,
-      )
-    }
-  }
-  return [...ignoredEverywhere, ...literals]
 }
 
 export async function scan(dir: string, name: string, ignore: string[]): Promise<SiteSurvey> {
@@ -318,7 +277,10 @@ async function main(argv: string[]) {
     else dir = a
   }
   if (!dir) throw new Error("no directory given")
-  if (config) ignore.push(...ignorePatternsOf(fs.readFileSync(config, "utf8")))
+  if (config) {
+    const { default: options } = await import(pathToFileURL(path.resolve(config)).href)
+    ignore.push(...ignoredEverywhere, ...siteOptions(options).ignorePatterns)
+  }
   const s = await scan(path.resolve(dir), name || path.basename(path.resolve(dir)), ignore)
   const json = JSON.stringify(s, null, 2)
   if (out) fs.writeFileSync(out, json)

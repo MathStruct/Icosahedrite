@@ -17,6 +17,6 @@ renamed notes.
    them (no link, a dotted underline), so a reader is not sent to a 404.
 2. The build fails on them, with an allow-list per site.
 
-**Leaning.** Option 1 in the rebuild (A15), and in Quartz now as B2 since it costs little; the
+**Leaning.** Option 1 in the rebuild (A15), and in Quartz now as B2 since it costs little (dropped with Quartz, A13); the
 sites fix their links from the list. Option 2 is too strict while the vaults are written by many
 agents.

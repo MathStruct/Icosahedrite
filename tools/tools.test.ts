@@ -16,8 +16,7 @@ import {
 } from "./parity"
 import type { BrowserLoad, SiteWeight } from "./parity"
 import { otherPagesBudget, overBudget, scriptAndDataBudget } from "./budget"
-import { siteOptions } from "../engine/src/lib/site"
-import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
+import { scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
 describe("parity: URLs and links", () => {
   test("files map to the URLs they are served at", () => {
@@ -429,41 +428,4 @@ describe("survey", () => {
     assert.deepStrictEqual(s.attachments, { ".png": { files: 1, bytes: 3 } })
     fs.rmSync(tmp, { recursive: true })
   })
-
-  test("ignore patterns are read from a config's text", () => {
-    const cfg = `siteConfig({
-      ignorePatterns: [
-        // sources: "**/*.rs" is not a comment
-        "**/*.rs", 'meta', /* old: "x" */
-        "sophia/**/Cargo.lock",
-      ],
-    })`
-    assert.deepStrictEqual(ignorePatternsOf(cfg), [
-      "private",
-      ".obsidian",
-      ".tikz-cache",
-      "**/*.rs",
-      "meta",
-      "sophia/**/Cargo.lock",
-    ])
-    assert.deepStrictEqual(ignorePatternsOf("siteConfig({})"), [
-      "private",
-      ".obsidian",
-      ".tikz-cache",
-    ])
-    assert.throws(() => ignorePatternsOf("ignorePatterns: [...shared, 'x']"))
-  })
-})
-
-describe("the sites' configurations for the new engine", () => {
-  const dir = path.join(import.meta.dirname, "sites")
-  for (const file of fs.readdirSync(dir)) {
-    test(file, async () => {
-      const options = siteOptions((await import(path.join(dir, file))).default)
-      assert.match(options.baseUrl, /^mathstruct\.org/)
-      // `tools/survey.ts` reads the patterns from the text
-      const text = fs.readFileSync(path.join(dir, file), "utf8")
-      assert.deepStrictEqual(ignorePatternsOf(text).slice(3), options.ignorePatterns)
-    })
-  }
 })

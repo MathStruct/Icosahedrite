@@ -73,9 +73,9 @@ export function previewHandler(site: SiteConfig) {
   const search = perVersion(async (req) => {
     const { localAddress = "127.0.0.1", localPort } = req.socket
     const host = localAddress.includes(":") ? `[${localAddress}]` : localAddress
-    const index = await fetch(`http://${host}:${localPort}${base}/static/contentIndex.json`)
-    if (!index.ok) throw new Error(`static/contentIndex.json: ${index.status}`)
-    const notes = Object.values((await index.json()) as Record<string, IndexedNote>)
+    const index = await fetch(`http://${host}:${localPort}${base}/static/searchNotes.json`)
+    if (!index.ok) throw new Error(`static/searchNotes.json: ${index.status}`)
+    const notes = (await index.json()) as IndexedNote[]
     const files = await searchIndex(notes, site.locale)
     return new Map(files.map(({ path: name, content }) => [name, content]))
   })

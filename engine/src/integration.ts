@@ -1,4 +1,4 @@
-import { readdir, readFile, rename } from "node:fs/promises"
+import { readdir, readFile, rename, rm } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
@@ -43,8 +43,10 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
         const out = fileURLToPath(dir)
         const attachments = await copyAttachments(site, out, (m) => logger.warn(m))
         await writeSiteFiles(site, out)
-        const index = await readFile(path.join(out, "static/contentIndex.json"), "utf8")
-        const notes = Object.values(JSON.parse(index) as Record<string, IndexedNote>)
+        // written by `src/pages/static/searchNotes.json.ts` for the index alone
+        const source = path.join(out, "static/searchNotes.json")
+        const notes = JSON.parse(await readFile(source, "utf8")) as IndexedNote[]
+        await rm(source)
         const bytes = await writeSearchIndex(notes, site.locale, out)
         logger.info(
           `${attachments} attachments; ${notes.length} notes in the search index, ` +
