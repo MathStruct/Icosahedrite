@@ -1,0 +1,64 @@
+---
+import { loadSite } from "../lib/site"
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+}
+
+const { footerLinks } = loadSite()
+const { locale } = Astro.props
+const strings = stringsFor(locale)
+const links = Object.entries(footerLinks)
+---
+
+<footer>
+  <p>
+    {strings.createdWith}
+    <a href="https://github.com/MathStruct/quartz">icosahedrite</a> © {new Date().getFullYear()}
+  </p>
+  {
+    links.length > 0 && (
+      <ul>
+        {links.map(([text, href]) => (
+          <li>
+            <a href={href}>{text}</a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</footer>
+
+<style is:global>
+  footer {
+    grid-area: footer;
+    margin: 4rem 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ms-line);
+    & > p {
+      margin: 0 0 0.25rem;
+      font-family: var(--codeFont);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: var(--tertiary);
+    }
+    & > ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      margin: 0;
+      padding: 0;
+    }
+    a {
+      font-weight: 400;
+    }
+    li a {
+      color: var(--darkgray);
+      &:hover {
+        color: var(--dark);
+      }
+    }
+  }
+</style>

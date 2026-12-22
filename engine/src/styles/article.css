@@ -1,0 +1,188 @@
+/* the content of a note: what markdown can write on any page */
+article {
+  h1 {
+    font-size: 2rem;
+  }
+  h2 {
+    font-size: 1.65rem;
+    letter-spacing: -0.035em;
+    margin-top: 2.8rem;
+  }
+  h3 {
+    font-size: 1.22rem;
+    margin-top: 2rem;
+  }
+  p,
+  li {
+    line-height: 1.75rem;
+  }
+  li > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  p > strong {
+    color: var(--dark);
+  }
+
+  /* links: text colour with a hairline underline; an inline #tag is a pill */
+  a.internal:not(.tag-link, :has(> img)),
+  a.external {
+    text-decoration: underline 1px var(--ms-line-strong);
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.2s var(--ms-ease);
+    &:hover {
+      text-decoration-color: var(--dark);
+    }
+  }
+  a.internal.broken {
+    color: var(--tertiary);
+    opacity: 0.5;
+    text-decoration-style: dashed;
+  }
+  .external-icon {
+    height: 1ex;
+    margin: 0 0.15em;
+    & > path {
+      fill: var(--tertiary);
+    }
+  }
+
+  /* the labels of a TikZ diagram */
+  svg:not(.mermaid) text {
+    fill: var(--darkgray);
+  }
+
+  blockquote {
+    margin: 1.5rem 0;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--dark);
+  }
+
+  .text-highlight {
+    background: var(--textHighlight);
+    padding: 0 0.1rem;
+    border-radius: 5px;
+  }
+
+  :not(pre) > code {
+    font-family: var(--codeFont);
+    font-size: 0.86em;
+    color: var(--dark);
+    background: var(--ms-raised);
+    border: 1px solid var(--ms-line);
+    border-radius: 6px;
+    padding: 0.05rem 0.3rem;
+  }
+
+  img {
+    max-width: 100%;
+    margin: 1rem 0;
+    border: 1px solid var(--ms-line);
+    border-radius: 12px;
+  }
+  p > img + em {
+    display: block;
+    transform: translateY(-1rem);
+  }
+  audio,
+  video {
+    width: 100%;
+    border-radius: 5px;
+  }
+  .external-embed.youtube,
+  iframe.pdf {
+    aspect-ratio: 16 / 9;
+    height: 100%;
+    width: 100%;
+    border-radius: 5px;
+  }
+
+  /* tables: mono column heads, hairline rows */
+  .table-container {
+    overflow-x: auto;
+    & > table {
+      margin: 1rem;
+      padding: 1.5rem;
+      border-collapse: collapse;
+      & > * {
+        line-height: 2rem;
+      }
+    }
+  }
+  th,
+  td {
+    min-width: 75px;
+    padding: 0.55rem 0.7rem;
+  }
+  th {
+    font-family: var(--codeFont);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--tertiary);
+    border-bottom: 1px solid var(--ms-line-strong);
+    padding: 0.6rem 0.7rem;
+  }
+  tr:not(:last-child) {
+    border-bottom: 1px solid var(--ms-line);
+  }
+
+  .footnotes {
+    margin-top: 2rem;
+    border-top: 1px solid var(--lightgray);
+  }
+
+  /* task lists */
+  li:has(> input[type="checkbox"]) {
+    list-style-type: none;
+    padding-left: 0;
+  }
+  li:has(> input[type="checkbox"]:checked) {
+    text-decoration: line-through var(--gray);
+    color: var(--gray);
+  }
+  input[type="checkbox"] {
+    appearance: none;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    margin-inline: -1.4rem 0.2rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 3px;
+    background: var(--light);
+    transform: translateY(2px);
+    &:checked {
+      border-color: var(--secondary);
+      background: var(--secondary);
+      &::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 1px;
+        width: 4px;
+        height: 8px;
+        border: solid var(--light);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+  }
+
+  .transclude ul {
+    padding-left: 1rem;
+  }
+
+  /* a formula that no engine could render */
+  .math-error {
+    font-family: var(--codeFont);
+    color: #c33;
+    border-bottom: 1px dotted #c33;
+  }
+  pre.math-error {
+    border: none;
+    border-left: 3px solid #c33;
+    padding-left: 0.6rem;
+  }
+}

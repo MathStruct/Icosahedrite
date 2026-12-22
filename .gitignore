@@ -10,3 +10,5 @@ private/
 .replit
 replit.nix
 .tikz-cache
+engine/dist
+engine/.astro

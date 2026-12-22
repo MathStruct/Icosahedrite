@@ -1,0 +1,65 @@
+---
+/**
+ * The site's title, with the math∫truct wordmark: small above the title, or as the title itself on
+ * the organisation's own site (`pageTitle` "MathStruct"). The wordmarks are images in the
+ * stylesheet (outlines of Liberation Serif and Noto Music, SIL OFL 1.1), drawn in the text colour.
+ */
+import { loadSite, splitBaseUrl } from "../lib/site"
+
+const { pageTitle, baseUrl, icon, wordmark, wordmarkStyle, wordmarkHref } = loadSite()
+const { base } = splitBaseUrl(baseUrl)
+const home = base + "/"
+const isOrganisation = wordmark && pageTitle.trim().toLowerCase() === "mathstruct"
+---
+
+<div class="page-title">
+  {
+    isOrganisation ? (
+      <a class="wordmark large" href={home} aria-label={pageTitle} />
+    ) : (
+      <>
+        {wordmark && <a class:list={["wordmark", wordmarkStyle]} href={wordmarkHref} aria-label="MathStruct" />}
+        <a class="site-title" href={home}>
+          {icon && <img src={`${base}/${icon}`} alt="" width="28" height="28" />}
+          {pageTitle}
+        </a>
+      </>
+    )
+  }
+</div>
+
+<style is:global>
+  .page-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .site-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--titleFont);
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    & > img {
+      border-radius: 6px;
+    }
+  }
+  .wordmark {
+    width: 71px;
+    height: 17px;
+    background: currentcolor;
+    mask: url("../styles/wordmark.svg") center / contain no-repeat;
+    &.large {
+      width: 125px;
+      height: 30px;
+    }
+    &.clef {
+      width: 73px;
+      height: 18.8px;
+      mask-image: url("../styles/wordmark-clef.svg?no-inline");
+    }
+  }
+</style>

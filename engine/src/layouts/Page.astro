@@ -1,0 +1,198 @@
+---
+/**
+ * The page shell of every page: the left column (title, explorer), the page itself, the right
+ * column of a note (recent notes, contents, backlinks) and the footer. Its data comes from
+ * `src/lib/shell.ts`.
+ */
+import type { CollectionEntry } from "astro:content"
+import katexCss from "katex/dist/katex.min.css?url"
+import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url"
+import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
+import Backlinks from "../components/Backlinks.astro"
+import Breadcrumbs from "../components/Breadcrumbs.astro"
+import Comments from "../components/Comments.astro"
+import ContentMeta from "../components/ContentMeta.astro"
+import Controls from "../components/Controls.astro"
+import CopyButtons from "../components/CopyButtons.astro"
+import Diagrams from "../components/Diagrams.astro"
+import Explorer from "../components/Explorer.astro"
+import Footer from "../components/Footer.astro"
+import Graph from "../components/Graph.astro"
+import LanguageSwitch from "../components/LanguageSwitch.astro"
+import PageTitle from "../components/PageTitle.astro"
+import RecentNotes from "../components/RecentNotes.astro"
+import TableOfContents from "../components/TableOfContents.astro"
+import TagList from "../components/TagList.astro"
+import Tabs from "../components/Tabs.astro"
+import { unescapeHTML } from "../lib/escape"
+import { absoluteUrl } from "../lib/feeds"
+import { loadSite, splitBaseUrl } from "../lib/site"
+import { tikzFontCss } from "../lib/transformers/tikz"
+import { translationLocales } from "../lib/transformers/translations"
+import { siteShell } from "../siteShell"
+import calloutsCss from "../styles/callouts.css?url"
+import codeCss from "../styles/code.css?url"
+import listingCss from "../styles/listing.css?url"
+import mermaidCss from "../styles/mermaid.css?url"
+import mathCss from "../styles/math.css?url"
+import tabsCss from "../styles/tabs.css?url"
+import tikzCss from "../styles/tikz.css?url"
+import "../styles/base.css"
+import "../styles/article.css"
+import "../styles/layout.css"
+
+interface Props {
+  title: string
+  slug: string
+  /** the note on the page; a folder or tag page need not have one */
+  note?: CollectionEntry<"notes">
+  /** what the page uses besides the note's own features (`lib/transformers/data.ts`) */
+  features?: readonly string[]
+  /** a folder or tag page, whose slot `listing` has the entries */
+  isListing?: boolean
+}
+
+const { title, slug, note, isListing = false } = Astro.props
+const site = loadSite()
+const { base } = splitBaseUrl(site.baseUrl)
+const shell = await siteShell()
+const { frontmatter = {}, translation } = note?.data ?? {}
+// a translation stands where its original does
+const place = translation?.original ?? slug
+const isIndex = place === "index"
+const isNote = !isListing && slug !== "404"
+const crumbs = isIndex ? [] : shell.breadcrumbs(place)
+if (translation && crumbs.length) crumbs[crumbs.length - 1].title = title
+
+// a feature's stylesheets only on the pages that use it (Q-SPEC-001 §6)
+const stylesheets: Record<string, string[]> = {
+  katex: [katexCss, mathCss],
+  mathjax: [mathCss],
+  typst: [mathCss],
+  tikz: [tikzFontCss, tikzCss],
+  code: [codeCss],
+  highlighting: [codeCss],
+  mermaid: [mermaidCss],
+  tabs: [tabsCss],
+  callouts: [calloutsCss],
+}
+const features = [...(note?.data.features ?? []), ...(Astro.props.features ?? [])]
+const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? []))
+if (isListing) styles.add(listingCss)
+
+// a translation has its own words and dates around it too
+const locale = translation ? translationLocales[translation.lang] : site.locale
+const lang = typeof frontmatter.lang === "string" ? frontmatter.lang : site.locale.split("-")[0]
+const classes = Array.isArray(frontmatter.cssclasses) ? frontmatter.cssclasses : []
+// the frontmatter's description as written, else the one the pipeline found
+const description =
+  typeof frontmatter.description === "string"
+    ? frontmatter.description
+    : unescapeHTML(note?.data.description.trim() ?? "")
+const social = frontmatter.socialDescription
+const ogDescription = typeof social === "string" ? social : description
+const fullTitle = title + site.pageTitleSuffix
+const commentsOff = frontmatter.comments === false || frontmatter.comments === "false"
+// the page a mouse rests on is fetched before the click, where the browser can (Q-ADR-0006)
+const prefetch = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: `${base}/*` },
+          { not: { selector_matches: "[href$='.pdf'], [href$='.zip'], [href$='.mp4']" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+})
+const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <meta property="og:site_name" content={site.pageTitle} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:type" content="website" />
+    {ogDescription && <meta property="og:description" content={ogDescription} />}
+    {slug !== "404" && <meta property="og:url" content={absoluteUrl(slug, site.baseUrl)} />}
+    <meta property="og:image" content={absoluteUrl("static/og-image.png", site.baseUrl)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="generator" content="icosahedrite" />
+    <link rel="icon" href={`${base}/static/icon.png`} />
+    {
+      site.rss && (
+        <link rel="alternate" type="application/rss+xml" title="RSS Feed" href={`${base}/index.xml`} />
+      )
+    }
+    {[inter, interTight].map((font) => (
+      <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
+    ))}
+    {[...styles].map((href) => <link rel="stylesheet" href={href} />)}
+    <script is:inline>
+      // as in src/client/choices.ts, before the first paint
+      document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
+      if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
+    </script>
+    <script is:inline type="speculationrules" set:html={prefetch} />
+    <script>
+      import "../client/page"
+    </script>
+  </head>
+  <body data-slug={slug}>
+    <div class="page">
+      <div class="left sidebar">
+        <PageTitle />
+        <Controls locale={locale} />
+        <Explorer slug={place} locale={locale} />
+      </div>
+      <main class="center">
+        <header class="popover-hint">
+          <Breadcrumbs crumbs={crumbs} locale={locale} />
+          <h1 class="article-title">{title}</h1>
+          <LanguageSwitch translation={translation} translations={note?.data.translations} />
+          {note && !isIndex && <ContentMeta note={note} locale={locale} />}
+          {note && isNote && <TagList tags={note.data.tags} />}
+        </header>
+        {
+          hasContent && (
+            <article class:list={["popover-hint", ...classes]}>
+              <slot />
+            </article>
+          )
+        }
+        <slot name="listing" />
+        {
+          site.comments &&
+            site.commentsEnabled &&
+            slug !== "404" &&
+            !slug.startsWith("tags/") &&
+            !commentsOff && <Comments {...site.comments} />
+        }
+      </main>
+      <div class="right sidebar">
+        {
+          isNote && (
+            <>
+              {shell.recent && <RecentNotes {...shell.recent} locale={locale} />}
+              {/* a translation is not in the graph */}
+              {note && !translation && <Graph locale={locale} />}
+              <TableOfContents toc={note?.data.toc} locale={locale} />
+              <Backlinks notes={shell.backlinks(slug)} locale={locale} />
+            </>
+          )
+        }
+      </div>
+      <Footer locale={locale} />
+    </div>
+    {features.includes("code") && <CopyButtons locale={locale} />}
+    {features.includes("tabs") && <Tabs />}
+    {features.includes("mermaid") && <Diagrams locale={locale} />}
+  </body>
+</html>

@@ -1,0 +1,20 @@
+#overview
+
+> The decisions recorded for MathStruct's site engine, numbered `Q-ADR-nnnn`. A decision is
+> `proposed` until Daniel accepts it. An accepted decision is not reopened without a new ADR that
+> supersedes it. Use the ADR template (`vault/templates/ADR Template.md`) for a new one.
+
+> Sources: original to this repository.
+
+The log starts on 2026-12-17. Decisions taken before then and recorded retrospectively say so in
+their status line.
+
+| # | Decision | Status |
+|---|---|---|
+| [[Q-ADR-0001 One shared engine for every site]] | Every MathStruct site builds with this repository; a site keeps only its configuration | accepted (retrospective) |
+| [[Q-ADR-0002 Static, small and not bound to Obsidian]] | The output stays static, every page stays small, every feature is for all sites; Obsidian parity is not a goal | accepted 2026-12-17 |
+| [[Q-ADR-0003 Rebuild the engine on Astro]] | Rebuild the engine on Astro, reusing the unified plugins, in phases checked against the Quartz builds | accepted 2026-12-17 |
+| [[Q-ADR-0004 The engine's name]] | The rebuilt engine is called icosahedrite; the repository is renamed when the first site switches | accepted 2026-12-17 |
+| [[Q-ADR-0005 The page shell without scripts]] | The page has the explorer open down to itself and fetches the rest on demand; folding, menu and theme without scripts; fonts and KaTeX from the site | accepted 2026-12-22 |
+| [[Q-ADR-0006 Client features without a router]] | The browser's own navigation with prefetching instead of a client router; Mermaid as SVG at build time; search, graph and previews loaded on use | accepted 2026-12-22 |
+| [[Q-ADR-0007 One configuration file per site]] | A site is configured by one `site.config.ts`; having it is what makes the new engine build the site | accepted 2026-12-22 |

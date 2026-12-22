@@ -1,0 +1,42 @@
+/* ```tabs blocks: the same code in several languages */
+.obsidian-tabs {
+  margin: 1rem 0;
+  border: 1px solid var(--ms-line);
+  border-radius: 12px;
+  overflow: hidden;
+  .tab-nav {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--ms-raised);
+    border-bottom: 1px solid var(--ms-line);
+  }
+  .tab-button {
+    margin-bottom: -1px;
+    padding: 0.4rem 1rem;
+    border: none;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    font-family: var(--codeFont);
+    font-size: 0.78rem;
+    color: var(--tertiary);
+    cursor: pointer;
+    &.active {
+      color: var(--dark);
+      font-weight: 500;
+      border-bottom-color: var(--dark);
+    }
+  }
+  .tab-panel {
+    display: none;
+    padding: 0 0.75rem;
+    &.active {
+      display: block;
+    }
+    @media (scripting: none) {
+      display: block;
+    }
+    pre {
+      margin: 0.75rem 0;
+    }
+  }
+}

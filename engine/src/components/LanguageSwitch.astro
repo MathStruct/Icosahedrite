@@ -1,0 +1,46 @@
+---
+/**
+ * On a page with a translation a link to it ("中文"), on a translation one back to the original
+ * ("English"). The only way to a translation: it is in no listing, feed or search.
+ */
+import type { CollectionEntry } from "astro:content"
+import { pageHref } from "../lib/path"
+import { loadSite, splitBaseUrl } from "../lib/site"
+import { originalLanguage, translationLabels } from "../lib/transformers/translations"
+
+type Data = CollectionEntry<"notes">["data"]
+interface Props {
+  translation?: Data["translation"]
+  translations?: Data["translations"]
+}
+
+const { translation, translations = {} } = Astro.props
+const { base } = splitBaseUrl(loadSite().baseUrl)
+const links = Object.entries<string>(translations).map(([lang, slug]) => ({
+  lang,
+  slug,
+  label: translationLabels[lang] ?? lang,
+}))
+if (translation?.original) links.unshift({ ...originalLanguage, slug: translation.original })
+---
+
+{
+  links.length > 0 && (
+    <p class="language-switch">
+      {links.map(({ lang, slug, label }) => (
+        <a href={pageHref(slug, base)} lang={lang} hreflang={lang} rel="alternate">
+          {label}
+        </a>
+      ))}
+    </p>
+  )
+}
+
+<style is:global>
+  .language-switch {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0.25rem 0 1rem;
+    font-size: 0.9rem;
+  }
+</style>

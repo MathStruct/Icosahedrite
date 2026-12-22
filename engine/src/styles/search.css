@@ -1,0 +1,97 @@
+@import "./modal.css";
+
+.modal.search {
+  width: min(92vw, 70rem);
+  height: fit-content;
+  margin-top: 10vh;
+
+  & > input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.9rem 3.2rem 0.9rem 1.2rem;
+    border: none;
+    outline: none;
+    background: none;
+    color: var(--dark);
+    font: 1.15rem var(--headerFont);
+    letter-spacing: -0.01em;
+    &::placeholder {
+      color: var(--tertiary);
+    }
+  }
+  &:not(.has-query) > .found {
+    display: none;
+  }
+  & > .found {
+    display: grid;
+    grid-template-columns: minmax(16rem, 2fr) 3fr;
+    grid-template-rows: 100%;
+    height: 65vh;
+    border-top: 1px solid var(--ms-line);
+    @media (max-width: 800px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .results {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid var(--ms-line);
+    & > p {
+      margin: 0;
+      padding: 1rem 1.2rem 0.5rem;
+    }
+  }
+  .result {
+    display: block;
+    padding: 0.8rem 1.2rem;
+    border-bottom: 1px solid var(--ms-line);
+    font-weight: 400;
+    &[aria-selected="true"] {
+      background: var(--highlight);
+    }
+    & > p {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      margin: 0.3rem 0 0;
+      font-size: 0.85rem;
+      line-height: 1.35rem;
+      color: var(--tertiary);
+    }
+    & > .result-tags {
+      font-family: var(--codeFont);
+      font-size: 0.72rem;
+    }
+    mark {
+      background: none;
+      color: var(--dark);
+      font-weight: 600;
+    }
+  }
+  .result-site {
+    margin-right: 0.5em;
+    padding: 0.1em 0.5em;
+    border: 1px solid var(--ms-line-strong);
+    border-radius: 999px;
+    font-size: 0.75em;
+    font-weight: 400;
+  }
+
+  .result-page {
+    padding: 0 2rem 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    @media (max-width: 800px) {
+      display: none;
+    }
+    h1.article-title {
+      font-size: 1.8rem;
+    }
+  }
+}
+::highlight(found) {
+  background: var(--textHighlight);
+}

@@ -1,0 +1,79 @@
+---
+import { getCollection } from "astro:content"
+import Listing from "../components/Listing.astro"
+import Page from "../layouts/Page.astro"
+import { buildListings } from "../lib/listing"
+import { routeOf } from "../lib/route"
+import { loadSite, splitBaseUrl } from "../lib/site"
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes")
+  const bySlug = new Map(notes.map((note) => [note.id, note]))
+  const site = loadSite()
+  const { base } = splitBaseUrl(site.baseUrl)
+  const { noteSlugs, folderPages, tagPages, redirects, warnings } = buildListings(notes, base, site)
+  for (const warning of warnings) console.warn(warning)
+
+  const listPages = [...new Map([...folderPages, ...tagPages].map((page) => [page.slug, page])).values()]
+  return [
+    ...noteSlugs.map((slug) => {
+      const note = bySlug.get(slug)!
+      return {
+        params: { slug: routeOf(slug) },
+        props: { slug, title: note.data.title, note, listing: undefined, redirect: undefined },
+      }
+    }),
+    ...listPages.map((page) => ({
+      params: { slug: routeOf(page.slug) },
+      props: {
+        slug: page.slug,
+        title: page.title,
+        note: page.content ? bySlug.get(page.content) : undefined,
+        listing: {
+          summary: page.summary,
+          sections: page.sections.map((section) => {
+            const description = section.content ? bySlug.get(section.content) : undefined
+            return {
+              ...section,
+              html: description?.rendered?.html,
+              features: description?.data.features ?? [],
+            }
+          }),
+        },
+        redirect: undefined,
+      },
+    })),
+    ...redirects.map(({ slug, href }) => ({
+      params: { slug: routeOf(slug) },
+      props: { slug, title: href, note: undefined, listing: undefined, redirect: href },
+    })),
+  ]
+}
+
+const { note, slug, title, listing, redirect } = Astro.props
+---
+
+{
+  redirect ? (
+    <html lang="en">
+      <head>
+        <meta charset="utf-8" />
+        <title>{title}</title>
+        <link rel="canonical" href={redirect} />
+        <meta name="robots" content="noindex" />
+        <meta http-equiv="refresh" content={`0; url=${redirect}`} />
+      </head>
+    </html>
+  ) : (
+    <Page
+      title={title}
+      slug={slug}
+      note={note}
+      isListing={listing !== undefined}
+      features={listing?.sections.flatMap(({ features }) => features)}
+    >
+      <Fragment set:html={note?.rendered?.html} />
+      {listing && <Listing slot="listing" {...listing} />}
+    </Page>
+  )
+}

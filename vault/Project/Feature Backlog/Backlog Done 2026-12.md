@@ -1,0 +1,207 @@
+#overview
+
+> The rows of the [[Feature Backlog]] that are done, December 2026, newest first: each with its
+> id, what was implemented, the measurement, and where the code and the notes are.
+
+> Sources: original to this repository; the notes and tools named in each entry.
+
+## 2026-12-22
+
+A10: the size budget in CI. `tools/budget.sh OUT_DIR SITE_REPO…` builds Quartz's docs
+(`tools/docs.config.ts`) and the given sites with the new engine, weighs them and fails if a page is
+over the budget of [[Q-SPEC-001 What a Site Relies On]] §6; the job `budget` of
+`.github/workflows/mathstruct.yaml` runs it with the CT-ML Wiki, the site with the most features.
+`tools/budget.ts` checks every page by the files it references (10 KB of script, 30 KB on
+a page the engine does not build; the files of a feature only where it is used, and there always),
+and the largest page of every kind in Chromium
+(`tools/parity.ts weigh --browser kinds`: script and fetched data, KaTeX's fonts, nothing of the
+search or the graph before they are used, no file that answers 404).
+
+The harness itself had two faults that would have hidden everything: `--browser` served a site at `/`,
+where none of the new engine's scripts load, and the modules a script imports were not counted. With
+them a median note has 3.4 KB of script, not 3.2 (CT-ML Wiki 3.9, not 3.7). No number in
+[[Client Features 2026-12-22]] came from `--browser`.
+
+Found by the check and fixed in the engine: a page whose only code blocks name no language had no
+style for them and no copy button (5 pages on Sophia, 9 on Moonkale, 7 on
+Lenticulum.jl); a page with highlighted code
+only in its text loaded the copy buttons' script. Result (2026-12-22, Chromium in a Linux container):
+all six sites and the docs are within the budget: the engine's pages have at most 4.8 KB of script,
+mathstruct.org's landing pages, which it does not build, 13.8 KB; the docs built with Quartz fail it with 263 KB. Against
+the builds of A9 no page's content differs; against Quartz no URL or file is missing and no link newly
+broken. Cost: nothing on a page. Tests: `tools/tools.test.ts` (4), `engine/test/markdown.test.ts`
+(more in two). Not checked: the job on GitHub before its first pull request.
+
+A9: the site interface. `mathstruct/site.sh` builds a site that has a `site.config.ts` with the new
+engine, any other with Quartz as before; arguments, `.tikz-cache/`, `static/` and the sites' own
+`build.sh` are unchanged ([[Q-ADR-0007 One configuration file per site]]). The engine
+reads that file itself (`engine/src/lib/site.ts`) and names every option that is unknown or wrong.
+`SITE_BASEURL` still replaces the address for a preview build. The configurations of the six sites
+are written, in `tools/sites/`, and `ICOSAHEDRITE=1 tools/baseline.sh` uses them in place of
+`tools/icosahedrite-site.sh` and `tools/site-json.ts`, which are gone; this repository's own site is
+configured in `site/`.
+
+`--serve` runs Astro's dev server, which now answers as the built site does
+(`engine/src/lib/preview.ts`): folder pages at `a` and `a/`, attachments, `static/`, `favicon.ico`,
+and the search index, made when a search first asks for it. The loader watches the vault's folders
+(`src/lib/live.ts`), not those a site ignores, and the browser reloads by itself. On Sophia (360
+notes): 12 s to start, 2 s from saving a note to seeing it, 9–12 s after a file has come or gone or
+the configuration has changed, because every note is rendered again.
+
+Result: all six configurations give exactly the options `tools/site-json.ts` read from the sites'
+Quartz files. The six sites built through the new `site.sh` are those of A8 file by file, but for one
+constant of the graph changed after A8's comparison and the date of Lenticulum.jl's bibliography,
+which its build writes anew; so A8's comparison with Quartz holds. Sophia without a `site.config.ts`
+is built by Quartz as before. Cost: nothing on a page. Tests: `engine/test/vault.test.ts` (3 more),
+`tools/tools.test.ts` (one per configuration). Not checked: macOS; `--serve` of the two sites that
+stage their notes, where, as with Quartz, a change shows only after a new start. Known: a page asked
+for while the dev server restarts after a change of the configuration may hang; reload it.
+
+A8: client features. `engine/src/client/page.ts` is the script of every page (theme, reader mode,
+shortcuts, the current headings in the contents) and loads the others on first use: `search.ts`
+(this site's Pagefind index, then those of `searchSites`; `#tag words`; the page of a result beside
+it), `graph.ts` (`static/graph.json` drawn on a canvas with `d3-force`: a note's neighbours in a
+panel, the whole site in a window) and `preview.ts` (the page of a link). Copy buttons, tabs and
+the window that enlarges a diagram have scripts on the pages that use them. Mermaid diagrams are
+drawn by the build (`src/lib/transformers/mermaid.ts`, Mermaid 13), callouts that fold are
+`<details>`, and speculation rules fetch the page a mouse rests on, in place of the client router
+the row had planned ([[Q-ADR-0006 Client features without a router]]). New site option
+`searchSites`. Cost: 3.2 KB of script on a median note (Quartz: 214 KB), the median page with its
+scripts and styles 14–25 KB on the five project sites; the search loads 18 KB when opened, the
+graph 25–30 KB. Result: [[Client Features 2026-12-22]]. Tests: `engine/test/graph.test.ts` (3), one
+more each in `markdown.test.ts` and `shell.test.ts`. Not checked: Firefox, Safari, screen readers,
+touch on the graph.
+
+C16: fast navigation, with A8: speculation rules by default. Astro's view transitions are left out
+([[Q-ADR-0006 Client features without a router]]).
+
+## 2026-12-21
+
+A7: layout and components. `engine/src/layouts/Page.astro` is the shell of every page, the parts
+are in `engine/src/components/`, and what they show (folder tree, breadcrumbs, backlinks, explorer,
+recent notes) is computed apart from them in `src/lib/tree.ts` and `src/lib/shell.ts`, once per
+build. The look is that of `quartz/styles/`, written anew in plain CSS: one stylesheet for every
+page (6 KB gzipped) and one each for code, callouts, tabs, diagrams, formulas and listings, linked
+only where `data.features` names them. The page has the explorer open down to itself and fetches the
+rest when a folder is opened; folding, the phone's menu and the theme by the system's setting need
+no script; fonts and KaTeX's stylesheet are the site's own, KaTeX's now of the version that renders
+([[Q-ADR-0005 The page shell without scripts]]). Listings have dates, bylines and counts,
+dates are in UTC, and a translation has Chinese words around it. New site options `footerLinks`,
+`comments`, `commentsEnabled`, `icon`, `wordmark`, `wordmarkStyle`, `wordmarkHref`, `peoplePages`,
+`folderOrder` (for `explorer.sortFn`) and `recentNotes` (for `right`); `tools/site-json.ts` takes
+them from a site's `quartz.layout.ts`. Cost: 1.3 KB of script on a note (Quartz: 214 KB and the
+content index), static bytes of a median note 11–21 KB (Quartz: 236–239 KB). Result:
+[[Page Shell 2026-12-21]]. Tests: `engine/test/shell.test.ts` (8), one more each in
+`engine/test/listing.test.ts` and `tools/tools.test.ts`. Not checked: Firefox, Safari, screen
+readers, a live comment thread.
+
+A6: feeds, files and indexes. `engine/src/lib/feeds.ts` computes `sitemap.xml`, `index.xml` (RSS,
+the ten newest notes) and `static/contentIndex.json` from the notes' data (written by
+`src/pages/[feed].xml.ts` and `src/pages/static/contentIndex.json.ts`); `src/lib/files.ts`, run
+when the build is done (`src/integration.ts`), copies the vault's attachments to their slugs, the
+engine's `static/` with the site's over it, and writes `favicon.ico`, `CNAME` and the search index.
+The index is Pagefind's (1.6, MIT), made from the notes' text and not from the pages, whose
+formulas and diagrams are glyphs: LaTeX is found as written, `\otimes` by `otimes`. It has the title
+and the filter `tag`; Pagefind's own interface is not published. Other sites' indexes merge in the
+browser (`mergeIndex`); the interface and `searchSites` are A8's. `static/contentIndex.json` stays
+in Quartz's format, loaded by no page of the engine, because the search of the sites still on
+Quartz fetches it from every other site; A13 drops it. New site options `rss`, `cname`, `static`
+and `defaultDateType`, which the listings of A5 now follow, passed on with `locale` by
+`tools/site-json.ts`; pages link the feed. `tools/parity.ts compare` also compares files that are
+not pages, listings and where redirects lead. Result: [[Feeds and Search 2026-12-21]]: nothing
+missing and nothing newly broken on the six sites, the content index the same note by note, a first
+search 129–164 KB. Cost: nothing before a search. Tests: `engine/test/feeds.test.ts` (7), one more
+each in `engine/test/listing.test.ts` and `tools/tools.test.ts`. Not checked: the ranking against
+Quartz's search, the live GitHub Pages.
+
+## 2026-12-18
+
+A5: list pages and redirects. `engine/src/lib/listing.ts` computes, from the notes' data alone
+(tested without Astro, `engine/test/listing.test.ts`), the folder pages (every folder with notes,
+with or without `index.md`; a folder's own note, or a note `X.md` beside `X/`, above the listing;
+notes and subfolders, folders first, then by modified date, as Quartz's `PageList`), the tag pages
+(`tags/<tag>`, nested tags giving their prefixes, a vault note `tags/<tag>.md` above the listing;
+`tags/index` with up to ten notes per tag) and the alias redirects (meta refresh and canonical
+link, as `quartz/plugins/emitters/aliases.ts`; a relative alias resolved from the note's parent as
+Quartz does; skipped with a warning only when its output file is another page's).
+`engine/src/pages/[...slug].astro` renders them through the stand-in route; `404.astro` writes
+`404.html` with Quartz's English strings. Translations are left out of every listing. Links are
+root-relative, so a folder page's links work from `X` and `X/`
+([[QP-002 Folder pages beside a same-named note break their links]] solved in the engine).
+Measured in [[List Pages 2026-12-18]]: no URL missing on the six sites, 87 links fixed, newly
+broken only mathstruct.org's `/index.xml` (A6).
+
+Written by Codex (gpt-6.2-sol) from a brief; reviewed by Claude Opus headless (not the author).
+Review triage: (1) an alias named like a folder was skipped as colliding with the folder page:
+right, Quartz writes `X.html` beside `X/index.html`; fixed, and Codex's own test that expected the
+skip corrected. (2) an alias `a/index` beside a note `a` was skipped: right, same cause, fixed.
+(3) an alias at the path of a note that is never emitted (`tags/<unused>`) was skipped: right,
+fixed (only emitted pages claim a path). (4) a relative alias on the root `index` was rejected:
+right, fixed. Each with a test written first that failed. (5) a vault note `404.md` is not built:
+a choice, Quartz's result there is a race between two emitters; left, noted in Status. (6) listing
+order ignores `defaultDateType`: right, the engine has no such site option yet; open for A9.
+(7) listing titles and the 404's strings are English only (Quartz's i18n): right; open for A7.
+
+## 2026-12-17
+
+A4: the markdown pipeline (`engine/src/lib/markdown.ts`, the steps in
+`engine/src/lib/transformers/`), ported from the transformers of Quartz's preset and run in the
+same order: comments, callouts, wikilinks and embeds, highlights, arrows, inline tags, Mermaid,
+GFM and smart quotes, the title heading, the table of contents, TikZ (from the site's
+`.tikz-cache/`), tabs, syntax highlighting (rehype-pretty-code), block ids, YouTube and video,
+heading ids and anchors, links, translations, the description, math (the site's chain of Typst,
+KaTeX, MathJax and `math:` per page; `remark-math` parses math with the rest, so `$[[a,b]]$`
+stays math), tables in their scrolling container. Embeds of notes, sections and blocks are
+expanded once every note is rendered (`transformers/transclude.ts`); dates come from frontmatter,
+one `git log` per repository, or the filesystem (`transformers/dates.ts`). The frontmatter is read
+with YAML's JSON schema and normalised as Quartz does (`engine/src/lib/vault.ts`); aliases are
+slugs links resolve to. Each page records the features it uses; KaTeX's and TikZ's stylesheets
+are linked only from pages that use them. KaTeX is pinned to Quartz's 0.16.21. One deliberate
+departure: KaTeX's macros hold within a page, not across pages (Quartz shares them per worker
+thread, in an order that depends on the build).
+`tools/site-json.ts` passes `math`, `dateSources` and the TikZ cache; `tools/parity.ts compare`
+now also compares each article's text (whitespace aside) and its elements. Result:
+[[Markdown Pipeline 2026-12-17]], no content link differs on the six sites; the text differs only
+in quotes the engine closes correctly, the elements only in seven notes' loose lists (CommonMark);
+what is missing is A5's and A6's. Tests: `engine/test/` (25), `tools/tools.test.ts` (one more).
+Not checked: a TikZ diagram rendered anew, MathJax on a site, the table of contents and dates on a
+page (A7), the dev server, the browser loads.
+
+A3: the engine skeleton, icosahedrite ([[Q-ADR-0004 The engine's name]]), in `engine/` (Astro
+7.5, its own `package.json`). A content loader (`engine/src/loader.ts`) reads the vault
+(`engine/src/lib/vault.ts`: Quartz's file set, drafts left out, a slug shared by two files
+reported) and renders every note with the whole vault's slugs known
+(`engine/src/lib/markdown.ts`: remark with GFM, wikilinks as in Quartz's
+`ObsidianFlavoredMarkdown`, links as in its `CrawlLinks` with "shortest" resolution and pretty
+labels). Slugs and link targets are Quartz's, ported to `engine/src/lib/path.ts` and checked
+against Quartz's own functions (`tools/slugs.test.ts`); links are written root-relative with the
+base path (Q-SPEC-001 §4.5). Astro answers `/a` and `/a/` from one route, so a folder's page is
+rendered at `a/_index` and renamed to `a/index.html` after the build
+(`engine/src/lib/route.ts`, `engine/src/integration.ts`). A site is given as JSON
+(`ICOSAHEDRITE_SITE`; without it, this vault). `tools/icosahedrite-site.sh` stands in for
+`mathstruct/site.sh` (`ICOSAHEDRITE=1 tools/baseline.sh`), so the six sites' own build scripts
+ran unchanged. `tools/parity.ts compare` now also compares the content links of each page
+(*relinked*) and identifies broken links by target. Result: [[Engine Skeleton 2026-12-17]], every
+note at its URL, every content link to the same page except where A4–A6 explain the difference.
+Tests: `engine/test/` (10), `tools/slugs.test.ts` (3), `tools/tools.test.ts` (12). Not checked:
+`astro dev`; link anchors; the browser loads.
+
+A1: the six vaults surveyed. `tools/survey.ts scan` counts, per site, the syntax (outside code),
+the code fence languages, callout types, frontmatter keys, translations and attachments of the
+files the engine publishes (each site's `ignorePatterns`, read from its `quartz.config.ts`);
+`survey.ts table` prints one column per site. Results in [[Baseline 2026-12-17]] and
+[[Q-SPEC-001 What a Site Relies On]] §3: 1,505 notes; wikilinks on all six (18,759), inline math
+on five (25,566), ` ```tabs ` in 327 notes, ` ```tikz ` in 72, Mermaid in 28; footnotes,
+highlights and foldable callouts unused. Tests: `tools/tools.test.ts`.
+
+A2: the parity harness. `tools/parity.ts weigh` reads a built site: every page's URL, title,
+redirect, scripts, stylesheets, other hosts and links; broken internal links, a folder page checked
+from both of its URLs, absolute links against the site's base path; gzipped bytes per page, static
+and (`--browser N`) as loaded in Chromium. `parity.ts compare` reports URLs missing or added,
+retitled pages and links newly broken or fixed between two builds (exit code 2 on missing URLs or
+new broken links); `parity.ts summary` prints a table. `tools/baseline.sh` builds sites with a
+given engine checkout and runs both tools. Baseline of the six sites: [[Baseline 2026-12-17]]; it
+found [[QP-002 Folder pages beside a same-named note break their links]] and
+[[QP-003 Links to missing notes are published silently]], and the real-site numbers of
+[[QP-001 Every page downloads every feature]]. Tests: `tools/tools.test.ts` (10). Not checked:
+`compare` has only run on test fixtures, not on two real builds (there is no second engine yet).

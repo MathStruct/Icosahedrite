@@ -1,0 +1,53 @@
+---
+import type { Crumb } from "../lib/tree"
+
+interface Props {
+  tags: Crumb[]
+}
+
+const { tags } = Astro.props
+---
+
+{
+  tags.length > 0 && (
+    <ul class="tags">
+      {tags.map(({ title, href }) => (
+        <li>
+          <a class="tag-link" href={href}>
+            {title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style is:global>
+  .tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    & .tag-link {
+      margin: 0;
+      padding: 0.15rem 0.65rem;
+      border: 1px solid var(--ms-line-strong);
+      border-radius: 999px;
+      background: none;
+      font-family: var(--codeFont);
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--darkgray);
+      white-space: nowrap;
+      transition:
+        border-color 0.2s var(--ms-ease),
+        color 0.2s var(--ms-ease);
+      &:hover {
+        border-color: var(--dark);
+        color: var(--dark);
+      }
+    }
+  }
+</style>

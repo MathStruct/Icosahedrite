@@ -1,0 +1,31 @@
+/* the preview of a link's page */
+.preview {
+  box-sizing: border-box;
+  inset: auto;
+  width: min(32rem, 90vw);
+  max-height: 20rem;
+  margin: 0;
+  padding: 0 1.2rem 1rem;
+  border: 1px solid var(--ms-line);
+  border-radius: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: var(--light);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 35%);
+  animation: preview 0.15s ease;
+  h1.article-title {
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+  & > img {
+    display: block;
+    max-width: 100%;
+    margin-top: 1rem;
+  }
+}
+@keyframes preview {
+  from {
+    opacity: 0;
+  }
+}

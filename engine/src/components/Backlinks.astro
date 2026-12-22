@@ -1,0 +1,40 @@
+---
+import { stringsFor } from "../lib/strings"
+import type { Crumb } from "../lib/tree"
+
+interface Props {
+  locale: string
+  notes: Crumb[]
+}
+
+const { notes } = Astro.props
+const strings = stringsFor(Astro.props.locale)
+---
+
+{
+  notes.length > 0 && (
+    <nav class="backlinks panel" aria-labelledby="backlinks">
+      <h2 class="panel-title" id="backlinks">
+        {strings.backlinks}
+      </h2>
+      <ul class="scroll-list">
+        {notes.map(({ title, href }) => (
+          <li>
+            <a href={href}>{title}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style is:global>
+  .backlinks a {
+    font-weight: 400;
+    color: var(--darkgray);
+    transition: color 0.2s var(--ms-ease);
+    &:hover {
+      color: var(--dark);
+    }
+  }
+</style>

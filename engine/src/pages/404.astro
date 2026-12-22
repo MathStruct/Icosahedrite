@@ -1,0 +1,14 @@
+---
+import Page from "../layouts/Page.astro"
+import { loadSite, splitBaseUrl } from "../lib/site"
+import { stringsFor } from "../lib/strings"
+
+const { baseUrl, locale } = loadSite()
+const { base } = splitBaseUrl(baseUrl)
+const strings = stringsFor(locale)
+---
+
+<Page title={strings.notFound} slug="404">
+  <p>{strings.notFoundText}</p>
+  <p><a class="internal" href={`${base}/`}>{strings.returnHome}</a></p>
+</Page>

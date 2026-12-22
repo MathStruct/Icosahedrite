@@ -1,0 +1,95 @@
+/**
+ * What the dev server's two halves share: the loader, which Vite bundles with the pages, and the
+ * request handler of `preview.ts`, which runs beside them. Each has its own copy of this module,
+ * so the state is kept on `globalThis`.
+ */
+import { watch, type FSWatcher } from "node:fs"
+import path from "node:path"
+
+interface Live {
+  /** the slugs of the notes and of their aliases */
+  pages: string[]
+  /** counts the changes in the vault, those of attachments too */
+  version: number
+  watchers: Map<string, FSWatcher>
+}
+
+export const live: Live = ((globalThis as Record<symbol, unknown>)[
+  Symbol.for("icosahedrite.live")
+] ??= { pages: [], version: 0, watchers: new Map() }) as Live
+
+/** the folders that hold `files`, and those above them down from the root, `""` */
+export function foldersOf(files: readonly string[]): Set<string> {
+  const folders = new Set([""])
+  for (const file of files) {
+    let dir = path.posix.dirname(file)
+    while (dir !== "." && !folders.has(dir)) {
+      folders.add(dir)
+      dir = path.posix.dirname(dir)
+    }
+  }
+  return folders
+}
+
+/**
+ * Calls `changed` after a change in the vault, never twice at once. Only the folders of the
+ * vault's files are watched: a vault may be a whole repository, with build output and
+ * dependencies the site ignores.
+ */
+export async function watchFolders(
+  root: string,
+  list: () => Promise<string[]>,
+  { changed, failed }: { changed: () => Promise<void>; failed: (error: unknown) => void },
+): Promise<void> {
+  const { watchers } = live
+  for (const watcher of watchers.values()) watcher.close()
+  watchers.clear()
+
+  let timer: NodeJS.Timeout | undefined
+  let running = false
+  let again = false
+
+  const run = async () => {
+    if (running) {
+      again = true
+      return
+    }
+    running = true
+    try {
+      live.version++
+      await changed()
+      await follow()
+    } catch (error) {
+      failed(error)
+    }
+    running = false
+    if (again) {
+      again = false
+      await run()
+    }
+  }
+  // an editor writes a file in several steps
+  const soon = () => {
+    clearTimeout(timer)
+    timer = setTimeout(run, 80)
+  }
+  const follow = async () => {
+    const folders = foldersOf(await list())
+    for (const [folder, watcher] of watchers) {
+      if (folders.has(folder)) continue
+      watcher.close()
+      watchers.delete(folder)
+    }
+    for (const folder of folders) {
+      if (watchers.has(folder)) continue
+      const watcher = watch(path.join(root, folder), soon)
+      // a folder that is deleted; its parent reports the change
+      watcher.on("error", () => {
+        watcher.close()
+        watchers.delete(folder)
+      })
+      watchers.set(folder, watcher)
+    }
+  }
+  await follow()
+}

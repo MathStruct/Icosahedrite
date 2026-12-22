@@ -1,0 +1,53 @@
+---
+import type { TocEntry } from "../lib/transformers/data"
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+  toc?: readonly TocEntry[]
+}
+
+const { toc = [] } = Astro.props
+const strings = stringsFor(Astro.props.locale)
+---
+
+{
+  toc.length > 0 && (
+    <nav class="toc panel" aria-label={strings.contents}>
+      <details open>
+        <summary class="panel-title">{strings.contents}</summary>
+      </details>
+      <ul class="scroll-list">
+        {toc.map(({ depth, text, slug }) => (
+          <li style={depth ? `padding-left:${depth}rem` : undefined}>
+            <a href={`#${slug}`}>{text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style is:global>
+  .toc {
+    flex: 0 0.5 auto;
+    @media (max-width: 1200px) {
+      display: none;
+    }
+    li > a {
+      font-weight: 400;
+      opacity: 0.75;
+      transition: opacity 0.2s ease;
+      &:hover {
+        opacity: 1;
+      }
+    }
+    /* src/client/page.ts marks what has been reached */
+    &:has(.in-view) li > a:not(.in-view, :hover) {
+      opacity: 0.5;
+    }
+    .in-view {
+      opacity: 1;
+    }
+  }
+</style>

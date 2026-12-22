@@ -1,0 +1,65 @@
+---
+/**
+ * A giscus thread, stored in a repository's GitHub Discussions under the page's path. Third-party,
+ * so nothing of it is fetched before the reader comes near the end of the page.
+ */
+import { absoluteUrl } from "../lib/feeds"
+import { loadSite, type SiteConfig } from "../lib/site"
+
+type Props = NonNullable<SiteConfig["comments"]>
+
+const { repo, repoId, category, categoryId } = Astro.props
+const { baseUrl, locale } = loadSite()
+---
+
+<hr />
+<div
+  class="giscus"
+  data-repo={repo}
+  data-repo-id={repoId}
+  data-category={category}
+  data-category-id={categoryId}
+  data-lang={locale.split("-")[0]}
+  data-themes={absoluteUrl("static/giscus/", baseUrl)}
+>
+</div>
+
+<script>
+  import { themeOf } from "../lib/theme"
+
+  const thread = document.querySelector<HTMLElement>(".giscus")
+  if (thread) {
+    const { themes, ...ids } = thread.dataset
+    const theme = () => `${themes}${themeOf(document.documentElement)}.css`
+
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        const script = document.createElement("script")
+        script.src = "https://giscus.app/client.js"
+        script.crossOrigin = "anonymous"
+        Object.assign(script.dataset, ids, {
+          mapping: "pathname",
+          strict: "1",
+          reactionsEnabled: "1",
+          emitMetadata: "0",
+          inputPosition: "bottom",
+          theme: theme(),
+        })
+        thread.append(script)
+      },
+      { rootMargin: "600px" },
+    ).observe(thread)
+
+    const update = () =>
+      thread
+        .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
+        ?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: theme() } } },
+          "https://giscus.app",
+        )
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update)
+    document.addEventListener("themechange", update)
+  }
+</script>

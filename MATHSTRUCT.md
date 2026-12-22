@@ -82,3 +82,36 @@ Our changes are small and listed above, so conflicts stay small. After merging, 
 couple of sites with `QUARTZ_DIR` before pushing.
 
 Quartz is MIT-licensed ([LICENSE.txt](LICENSE.txt)), and so are the additions here.
+
+## The project's records
+
+`vault/` holds this repository's own notes, as in the other MathStruct repositories: where the
+work stands (`vault/Project/Status.md`), decisions, problems, specifications and the feature
+backlog. `AGENTS.md` gives the working conventions; `vault/Start Here.md` the conventions of the
+notes.
+
+## The new engine
+
+`engine/` holds icosahedrite, this engine rebuilt on Astro (`vault/Project/Decisions/`, Q-ADR-0003
+and Q-ADR-0004). A site is built with it as soon as its `site/` has a `site.config.ts` instead of the
+two Quartz files; none has yet, and for the others everything above stays as it is. Nothing else
+in a site changes: `site/build.sh`, `.tikz-cache/` and `static/` are used as before.
+
+```ts
+// site/site.config.ts
+export default {
+  pageTitle: "Sophia",
+  baseUrl: "mathstruct.org/Sophia",
+  footerLinks: { GitHub: "https://github.com/MathStruct/Sophia" },
+}
+```
+
+The options are documented in `engine/src/lib/site.ts` (`Options`); a build stops at one it does not
+know. The files for the six sites are ready in `tools/sites/`. To try one before the site switches:
+
+```sh
+SITE_CONFIG=~/Code/MathStruct-quartz/tools/sites/Sophia.config.ts \
+  QUARTZ_DIR=~/Code/MathStruct-quartz site/build.sh --serve    # http://localhost:8080/Sophia/
+```
+
+It needs Node 22.18 or newer.

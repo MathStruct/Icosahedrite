@@ -1,0 +1,202 @@
+/**
+ * The markdown pipeline: a note's body to an HTML tree, with what the page needs to know about
+ * it (table of contents, description, tags, links, translations, the features it uses), the
+ * syntax of Q-SPEC-001 §3. The steps are ported from the transformers of Quartz's preset
+ * (`mathstruct/config.ts`) and run in the same order, so that a note renders as it does today:
+ *
+ * - before parsing: comments, callout titles, wikilinks (`ofmText`);
+ * - markdown: the title heading, TikZ, tabs, wikilinks and embeds, highlights, arrows, tags,
+ *   video embeds, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
+ *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
+ * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
+ *   links (root-relative, Q-SPEC-001 §4.5), translations, the description, math.
+ *
+ * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
+ * rendered. Every internal link is resolved against the whole vault (`transformers/links.ts`).
+ */
+import type { Element, Root as Hast } from "hast"
+import { toHtml } from "hast-util-to-html"
+import rehypeAutolinkHeadings from "rehype-autolink-headings"
+import rehypePrettyCode from "rehype-pretty-code"
+import rehypeRaw from "rehype-raw"
+import rehypeSlug from "rehype-slug"
+import remarkGfm from "remark-gfm"
+import remarkMath from "remark-math"
+import remarkParse from "remark-parse"
+import remarkRehype from "remark-rehype"
+import remarkSmartypants from "remark-smartypants"
+import { unified, type Processor } from "unified"
+import { visit } from "unist-util-visit"
+import { VFile } from "vfile"
+import { slugIndex, type SlugIndex } from "./path"
+import { useFeature, type Feature, type TocEntry } from "./transformers/data"
+import { rehypeLinks } from "./transformers/links"
+import { rehypeMath, remarkTypstFences, type MathEngine } from "./transformers/math"
+import {
+  headingAnchor,
+  rehypeDescription,
+  rehypeTableContainers,
+  remarkDropTitleHeading,
+  remarkTableOfContents,
+} from "./transformers/notes"
+import {
+  ofmText,
+  rehypeBlockReferences,
+  rehypeYouTube,
+  remarkCallouts,
+  remarkOfm,
+  remarkVideoEmbed,
+} from "./transformers/ofm"
+import { rehypeMermaid, remarkMermaid } from "./transformers/mermaid"
+import { remarkTabs } from "./transformers/tabs"
+import { remarkTikz } from "./transformers/tikz"
+import { rehypeTranslations } from "./transformers/translations"
+
+export interface RenderContext {
+  index: SlugIndex
+  /** the site's base path, `""` or `/path` */
+  base: string
+  /** every slug of the build (default: those of `index`) */
+  slugs?: ReadonlySet<string>
+  /** the math engines, tried in order (default KaTeX) */
+  math?: MathEngine[]
+  /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
+  tikzCache?: string
+}
+
+export interface NoteInput {
+  slug: string
+  /** path in the vault, with `/` */
+  file: string
+  frontmatter: Record<string, unknown> & { title: string; tags?: string[] }
+  body: string
+}
+
+export interface RenderedNote {
+  tree: Hast
+  /** the title after the pipeline (a translation's loses its language suffix) */
+  title: string
+  frontmatter: NoteInput["frontmatter"]
+  /** tags from the frontmatter and the text, as slugs */
+  tags: string[]
+  toc: TocEntry[]
+  description: string
+  text: string
+  /** root-relative targets of the note's internal links and resources, without anchors */
+  links: string[]
+  blocks: Record<string, Element>
+  features: Feature[]
+  translation?: { lang: string; original?: string }
+  translations?: Record<string, string>
+  /** problems to report (math or a diagram that did not render) */
+  messages: string[]
+}
+
+/** the dark theme's text and background colours (`mathstruct/config.ts`), for TikZ */
+const darkPalette = { foreground: "#f4f4f3", background: "#0a0a0a" }
+
+/** code blocks, highlighted or not, and highlighted code in the text, which needs only the style */
+function rehypeCodeFeature() {
+  return (tree: Hast, file: VFile) => {
+    visit(tree, "element", (node) => {
+      if (node.tagName === "pre") useFeature(file.data, "code")
+      if (node.tagName === "code" && node.properties.dataLanguage) {
+        useFeature(file.data, "highlighting")
+      }
+    })
+  }
+}
+
+export function createPipeline(ctx: RenderContext): Processor<any, any, any, any, any> {
+  const slugs = ctx.slugs ?? new Set([...ctx.index.values()].flat())
+  return (
+    unified()
+      .use(remarkParse)
+      .use(remarkDropTitleHeading)
+      .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
+      .use(remarkTabs)
+      .use(remarkOfm)
+      .use(remarkVideoEmbed)
+      .use(remarkCallouts)
+      .use(remarkMermaid)
+      .use(remarkGfm)
+      .use(remarkSmartypants)
+      .use(remarkTableOfContents)
+      .use(remarkMath)
+      .use(remarkTypstFences)
+      .use(remarkRehype, { allowDangerousHtml: true })
+      .use(rehypePrettyCode, {
+        theme: { light: "github-light", dark: "github-dark" },
+        keepBackground: false,
+      })
+      .use(rehypeRaw)
+      .use(rehypeBlockReferences)
+      .use(rehypeYouTube)
+      .use(rehypeSlug)
+      .use(rehypeAutolinkHeadings, headingAnchor)
+      .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
+      .use(rehypeTranslations(slugs, ctx.base))
+      .use(rehypeDescription)
+      .use(
+        rehypeMath({
+          engines: ctx.math ?? ["katex"],
+          katexOptions: { throwOnError: false, strict: false },
+        }),
+      )
+      .use(rehypeTableContainers)
+      // after the text for search is taken, which has a diagram as it is written
+      .use(rehypeMermaid)
+      // last: what was a <pre> for formulas and diagrams is none any more
+      .use(rehypeCodeFeature) as any
+  )
+}
+
+export async function renderNote(
+  pipeline: Processor<any, any, any, any, any>,
+  note: NoteInput,
+): Promise<RenderedNote> {
+  const frontmatter = structuredClone(note.frontmatter)
+  const file = new VFile({ path: note.file, value: ofmText(note.body) })
+  file.data.slug = note.slug
+  file.data.relativePath = note.file
+  file.data.frontmatter = frontmatter
+  const tree = (await pipeline.run(pipeline.parse(file), file)) as Hast
+  return {
+    tree,
+    title: frontmatter.title,
+    frontmatter,
+    tags: frontmatter.tags ?? [],
+    toc: file.data.toc ?? [],
+    description: file.data.description ?? "",
+    text: file.data.text ?? "",
+    links: file.data.links ?? [],
+    blocks: file.data.blocks ?? {},
+    features: [...(file.data.features ?? [])].sort(),
+    translation: file.data.translation,
+    translations: file.data.translations,
+    messages: file.messages.map((m) => m.reason),
+  }
+}
+
+export function toHtmlString(tree: Hast): string {
+  return toHtml(tree, { allowDangerousHtml: true })
+}
+
+/** one note alone, for tests: its HTML and links */
+export async function renderMarkdown(
+  slug: string,
+  body: string,
+  ctx: RenderContext,
+  frontmatter: Record<string, unknown> = {},
+): Promise<RenderedNote & { html: string }> {
+  const title = String(frontmatter.title ?? slug.split("/").at(-1))
+  const rendered = await renderNote(createPipeline(ctx), {
+    slug,
+    file: slug + ".md",
+    frontmatter: { ...frontmatter, title },
+    body,
+  })
+  return { ...rendered, html: toHtmlString(rendered.tree) }
+}
+
+export { slugIndex }

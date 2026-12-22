@@ -1,0 +1,28 @@
+---
+/** a button on every code block that copies the code */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+}
+
+const strings = stringsFor(Astro.props.locale)
+---
+
+<template id="copy-button">
+  <button type="button" class="copy" aria-label={strings.copyCode} title={strings.copyCode}></button>
+</template>
+
+<script>
+  const template = document.querySelector<HTMLTemplateElement>("#copy-button")!
+  for (const code of document.querySelectorAll("article pre > code")) {
+    const button = template.content.firstElementChild!.cloneNode() as HTMLButtonElement
+    code.before(button)
+    button.addEventListener("click", async () => {
+      // the highlighter puts a space in an empty line
+      await navigator.clipboard.writeText(code.textContent!.replace(/^ $/gm, ""))
+      button.classList.add("done")
+      setTimeout(() => button.classList.remove("done"), 2000)
+    })
+  }
+</script>

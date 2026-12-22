@@ -1,0 +1,17 @@
+#overview
+
+> Section A of the [[Feature Backlog]]: the engine rebuilt on Astro, beside Quartz in this
+> repository, checked against the Quartz builds, and the sites switched one by one. Open rows
+> only; done rows are in [[Backlog Done 2026-12]]. Status, priority, ids and *needs* are explained in [[Feature Backlog]], which also holds
+> the dependency graph.
+
+> Sources: [[Q-ADR-0003 Rebuild the engine on Astro]] (accepted 2026-12-17); [[Baseline 2026-12-17]]; [[Q-SPEC-001 What a Site Relies On]]; [[QP-001 Every page downloads every feature]]; Daniel, 2026-12-17.
+
+| id | feature | status | needs | priority | cost | why |
+|---|---|---|---|---|---|---|
+| A11 | Switch the sites, one at a time, each with a parity report: move `tools/sites/<repository>.config.ts` here to `site.config.ts` in the site, delete its two Quartz files; undone by reverting that commit ([[Q-ADR-0007 One configuration file per site]]): this vault's site (A14), Sophia, Moonkale, LenticulumLM, Lenticulum.jl, CT-ML Wiki, mathstruct.org. Until the last has switched, a switched site's search finds nothing on the others, which have no Pagefind index | planned | — | high | — | the goal |
+| A12 | mathstruct.org's `landing/` (front page, about, project pages) built by the engine, so the organisation site has one stack | proposed | A11 | medium | none | two stacks today ([[Q-ADR-0003 Rebuild the engine on Astro]]) |
+| A13 | Retire Quartz: tag the last Quartz commit, remove `quartz/` and upstream's docs, stop writing `static/contentIndex.json` (only Quartz sites' search fetches it), rewrite `MATHSTRUCT.md`, rename per [[Q-ADR-0004 The engine's name]] | planned | A11 | low | none | one engine to maintain |
+| A14 | Publish this vault as a site (`mathstruct.org/quartz/`, later under the new name), built by this repository's CI; configured already (`site/`), but `vault/` needs an `index.md`, without which the site has no front page | proposed | — | low | none | the project's records readable like the other projects' |
+| A15 | Unresolved links: the build lists every link whose target is not in the build, per note, and the page renders it as marked text instead of a link to a 404 ([[QP-003 Links to missing notes are published silently]], option 1) | planned | — | medium | none | 78 such links on four sites today ([[Baseline 2026-12-17]]) |
+| A16 | TikZ's fonts from the site, as woff2, instead of `node-tikzjax`'s stylesheet on jsDelivr: the last thing a page needs from another host | proposed | — | low | the fonts a diagram uses, on its page only | [[Q-ADR-0005 The page shell without scripts]] |

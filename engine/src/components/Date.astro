@@ -1,0 +1,13 @@
+---
+import { formatDate } from "../lib/strings"
+
+interface Props {
+  /** ISO */
+  date: string
+  locale: string
+}
+
+const { date, locale } = Astro.props
+---
+
+<time datetime={date.slice(0, 10)}>{formatDate(date, locale)}</time>

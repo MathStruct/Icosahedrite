@@ -1,0 +1,15 @@
+#overview
+
+> Specifications of what MathStruct's site engine promises, numbered `Q-SPEC-nnn`. A
+> specification states a contract precisely enough for tests and the parity harness to cite it by
+> section. It starts as a `draft`, describing the engine as it is, and becomes `accepted` when
+> Daniel accepts it; after that, changing it needs a decision ([[Decisions]]). Use the
+> specification template (`vault/templates/Specification Template.md`).
+
+> Sources: original to this repository.
+
+| # | Specification | Status |
+|---|---|---|
+| [[Q-SPEC-001 What a Site Relies On]] | The interface between a site and the engine: the build entry point, the options, URLs, the markdown syntax in use, the emitted files, the client features, the size budget | draft (2026-12-17); §3 and §6 measured on the six sites |
+
+The features still to implement are listed in [[Feature Backlog]].

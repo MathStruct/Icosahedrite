@@ -1,0 +1,248 @@
+/**
+ * A site's configuration (Q-SPEC-001 §2): the options its `site.config.ts` exports, and where its
+ * files are. `mathstruct/site.sh` names the site's directory (`ICOSAHEDRITE_SITE`) and its vault
+ * (`ICOSAHEDRITE_VAULT`); without them, this repository's own site (`site/`, `vault/`) is built.
+ */
+import { existsSync } from "node:fs"
+import path from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import type { Dates, DateSource } from "./transformers/dates"
+
+/** another site whose search index is searched after this one's */
+export interface SearchSite {
+  /** shown on its results, e.g. "CT-ML Wiki" */
+  name: string
+  /** its base URL without protocol, e.g. "mathstruct.org/Sophia" */
+  url: string
+}
+
+/** every option of a site, as the engine uses them; `site.config.ts` need only set some */
+interface Options {
+  /** where the site is served, without protocol; may have a path (`mathstruct.org/Sophia`) */
+  baseUrl: string
+  pageTitle: string
+  /** after a page's title in the browser's tab, e.g. " · Lenticulum" (default none) */
+  pageTitleSuffix: string
+  /** the language of the interface and of dates (default `en-US`) */
+  locale: string
+  /** glob patterns of the vault left out of the build, besides those of every site */
+  ignorePatterns: string[]
+  /** the math engines, tried in order per formula: `katex`, `typst`, `mathjax` (default KaTeX) */
+  math: string | string[]
+  /** where a page's dates come from, in order (default frontmatter, git, filesystem) */
+  dateSources: DateSource[]
+  /** the date a note is listed and fed by (default `modified`; a blog wants `created`) */
+  defaultDateType: keyof Dates
+  /** write an RSS feed, `index.xml` (default true) */
+  rss: boolean
+  /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
+  cname: boolean
+  /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
+   * site (`people/`) on the site that has the people's pages */
+  peoplePages: string
+  /** the footer's links, by their text */
+  footerLinks: Record<string, string>
+  /** giscus ids (from giscus.app): a thread under every page but the tag pages, stored in the
+   * repository's GitHub Discussions; a note opts out with `comments: false` */
+  comments?: { repo: string; repoId: string; category: string; categoryId: string }
+  /** false leaves the threads out, e.g. on a preview build */
+  commentsEnabled: boolean
+  /** an image next to the site's title, from the site's root (`static/icon.png`) */
+  icon?: string
+  /** the math∫truct wordmark: above the site's title, or as the title of a site named MathStruct */
+  wordmark: boolean
+  /** `clef` for math𝄞truct above the site's title */
+  wordmarkStyle: "integral" | "clef"
+  /** where the wordmark above the title links to */
+  wordmarkHref: string
+  /** folders the explorer lists before the others, by the last segment of their slug */
+  folderOrder: string[]
+  /** the other sites the search looks through, after this one (default: the MathStruct sites; `[]`
+   * for none); this site itself is left out of the list */
+  searchSites: SearchSite[]
+  /** the newest notes, at the top of the right column of every note */
+  recentNotes?: {
+    title?: string
+    /** default 3 */
+    limit?: number
+    /** only the notes below this slug (`blog/`); also where "see more" links to */
+    folder?: string
+    /** default true */
+    tags?: boolean
+  }
+}
+
+/** what a site's `site.config.ts` exports by default */
+export type SiteOptions = Partial<Options> & Pick<Options, "baseUrl" | "pageTitle">
+
+/** where a site's files are, absolute */
+export interface SitePaths {
+  vault: string
+  /** the site's cache of rendered TikZ diagrams, `.tikz-cache` of the site's directory */
+  tikzCache: string
+  /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon):
+   * `static` of the site's directory, which need not exist */
+  static: string
+}
+
+export type SiteConfig = Options & SitePaths
+
+/** the MathStruct sites, as in `mathstruct/layout.ts` */
+export const mathstructSites: SearchSite[] = [
+  { name: "MathStruct", url: "mathstruct.org" },
+  { name: "CT-ML Wiki", url: "mathstruct.org/CategoryTheory-ML-Wiki" },
+  { name: "Lenticulum.jl", url: "mathstruct.org/Lenticulum.jl" },
+  { name: "LenticulumLM", url: "mathstruct.org/LenticulumLM" },
+  { name: "Sophia", url: "mathstruct.org/Sophia" },
+  { name: "Moonkale", url: "mathstruct.org/Moonkale" },
+]
+
+export const defaultPeoplePages = "https://mathstruct.org/people/"
+
+/** left out of every site's build */
+export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache"]
+
+export const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..")
+
+const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
+  pageTitleSuffix: "",
+  locale: "en-US",
+  ignorePatterns: [],
+  math: "katex",
+  dateSources: ["frontmatter", "git", "filesystem"],
+  defaultDateType: "modified",
+  rss: true,
+  cname: false,
+  peoplePages: defaultPeoplePages,
+  footerLinks: {},
+  commentsEnabled: true,
+  wordmark: true,
+  wordmarkStyle: "integral",
+  wordmarkHref: "https://mathstruct.org/",
+  folderOrder: [],
+  searchSites: mathstructSites,
+}
+
+type Check = [expected: string, holds: (value: unknown) => boolean]
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+const text: Check = ["a string", (v) => typeof v === "string"]
+const flag: Check = ["true or false", (v) => typeof v === "boolean"]
+const texts: Check = ["a list of strings", (v) => Array.isArray(v) && v.every(text[1])]
+const oneOf = (...values: string[]): Check => [
+  `one of ${values.join(", ")}`,
+  (v) => values.includes(v as string),
+]
+const listOf = ([expected, holds]: Check): Check => [
+  `a list, each ${expected}`,
+  (v) => Array.isArray(v) && v.every(holds),
+]
+const fields = (...names: string[]): Check => [
+  `an object with ${names.join(", ")}`,
+  (v) => isObject(v) && names.every((name) => typeof v[name] === "string"),
+]
+const engine = oneOf("katex", "typst", "mathjax")
+
+/** a site's repository does not check the types of its `site.config.ts`, so the build does */
+const checks: Record<keyof Options, Check> = {
+  baseUrl: ["an address without protocol", (v) => typeof v === "string" && /^[^/:]+(\/|$)/.test(v)],
+  pageTitle: text,
+  pageTitleSuffix: text,
+  locale: text,
+  ignorePatterns: texts,
+  math: [
+    `${engine[0]}, or a list of them`,
+    (v) => engine[1](v) || (Array.isArray(v) && v.length > 0 && v.every(engine[1])),
+  ],
+  dateSources: listOf(oneOf("frontmatter", "git", "filesystem")),
+  defaultDateType: oneOf("created", "modified", "published"),
+  rss: flag,
+  cname: flag,
+  peoplePages: text,
+  footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],
+  comments: fields("repo", "repoId", "category", "categoryId"),
+  commentsEnabled: flag,
+  icon: text,
+  wordmark: flag,
+  wordmarkStyle: oneOf("integral", "clef"),
+  wordmarkHref: text,
+  folderOrder: texts,
+  searchSites: listOf(fields("name", "url")),
+  recentNotes: ["an object", isObject],
+}
+
+/** the options with the defaults for those not set; throws, naming every option that is wrong */
+export function siteOptions(options: unknown): Options {
+  if (!isObject(options)) throw new Error("the default export is not an object of site options")
+  const set = Object.entries(options).filter(([, value]) => value !== undefined)
+  const problems = set.flatMap(([key, value]) => {
+    if (!Object.hasOwn(checks, key)) return [`there is no option ${key}`]
+    const [expected, holds] = checks[key as keyof Options]
+    return holds(value) ? [] : [`${key} is not ${expected}`]
+  })
+  for (const key of ["baseUrl", "pageTitle"])
+    if (options[key] === undefined) problems.push(`${key} is missing`)
+  if (problems.length) throw new Error(problems.join("; "))
+  return { ...defaults, ...(Object.fromEntries(set) as SiteOptions) }
+}
+
+/** the files of the site built: by the environment, else this repository's own */
+export function siteFilesFromEnv(env = process.env) {
+  const dir = path.resolve(env.ICOSAHEDRITE_SITE || path.join(engineRoot, "../site"))
+  return {
+    dir,
+    vault: path.resolve(env.ICOSAHEDRITE_VAULT || path.join(engineRoot, "../vault")),
+    config: path.resolve(env.ICOSAHEDRITE_CONFIG || path.join(dir, "site.config.ts")),
+  }
+}
+
+/** reads a site's configuration; a preview build is published at `SITE_BASEURL` instead */
+export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> {
+  const { dir, vault, config } = files
+  if (!existsSync(config)) throw new Error(`${config} does not exist`)
+  // read anew each time: the dev server reads it again when it has changed
+  const module = await import(/* @vite-ignore */ `${pathToFileURL(config)}?${Date.now()}`)
+  try {
+    const options = siteOptions(module.default)
+    if (process.env.SITE_BASEURL) options.baseUrl = process.env.SITE_BASEURL
+    const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
+    return { ...options, vault, tikzCache, static: own }
+  } catch (error) {
+    throw new Error(`${config}: ${(error as Error).message}`)
+  }
+}
+
+/**
+ * The site being built. `astro.config.ts` reads it (`readSite`) and passes it on in the
+ * environment, because the pages are bundled apart from the configuration.
+ */
+export function setSite(site: SiteConfig): void {
+  process.env.ICOSAHEDRITE_RESOLVED = JSON.stringify(site)
+}
+
+export function loadSite(): SiteConfig {
+  const json = process.env.ICOSAHEDRITE_RESOLVED
+  if (!json) throw new Error("no site: astro.config.ts has not read one")
+  return JSON.parse(json) as SiteConfig
+}
+
+/** `mathstruct.org/Sophia/` -> `{ origin: "https://mathstruct.org", base: "/Sophia" }` */
+export function splitBaseUrl(baseUrl: string): { origin: string; base: string } {
+  const [host, ...rest] = baseUrl.replace(/^https?:\/\//, "").split("/")
+  const segments = rest.filter((s) => s !== "")
+  return { origin: `https://${host}`, base: segments.length ? "/" + segments.join("/") : "" }
+}
+
+/**
+ * `sites` without the one built, which is the one whose URL is the longest path prefix of `baseUrl`
+ * (a preview build at `<site>/preview` leaves out `<site>`)
+ */
+export function sitesOtherThan(sites: readonly SearchSite[], baseUrl: string): SearchSite[] {
+  const trim = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/+$/, "")
+  const own = trim(baseUrl)
+  const self = sites
+    .map(({ url }) => trim(url))
+    .filter((url) => own === url || own.startsWith(url + "/"))
+    .sort((a, b) => b.length - a.length)[0]
+  return sites.filter(({ url }) => trim(url) !== self)
+}
