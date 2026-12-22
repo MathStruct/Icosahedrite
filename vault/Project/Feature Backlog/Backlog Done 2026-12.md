@@ -7,6 +7,21 @@
 
 ## 2026-12-22
 
+A15: links whose target the build does not publish ([[QP-003 Links to missing notes are published silently]]).
+A build ends with a list of them, a line for each note, and says when a name fits several files; the dev
+server names those that are new. On the page such a link is its text with a dotted underline and "Either
+this page is private or doesn't exist." on hover; an image that is missing is listed and stays as it is.
+Published is what the build writes, plus the new option `addedPaths`, for pages that a site's own script
+adds after the engine (mathstruct.org's `landing/`). Code: `engine/src/lib/brokenLinks.ts`.
+
+Checked on eight sites against `tools/parity.ts`, which looks at the built files: the links it finds
+broken with the engine before (Moonkale 56, Sophia 16, Lenticulum.jl 5, LenticulumLM 1, none on the CT-ML
+Wiki, ModularEIT and mage-game) are the ones now marked, and no working link is. mathstruct.org needs
+`addedPaths`, or 12 working links to `landing/` become text. Most of the broken links are one of two kinds:
+a name that two files have, which resolves to neither, and notes left out by `ignorePatterns`. Pages load no
+more script than before. Not looked for: an anchor its page does not have, links in the shell around a
+note, and links written as a full address.
+
 A13: Quartz is retired. Removed: `quartz/`, upstream's `docs/`, workflows and templates, the preset
 (`mathstruct/config.ts`, `layout.ts`) and 526 npm packages; the root `package.json` is that of
 `tools/` alone. The last commit with Quartz is `1da9008`; `mathstruct/site.sh` stops at a site that

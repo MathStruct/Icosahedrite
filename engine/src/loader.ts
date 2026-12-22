@@ -1,8 +1,10 @@
 import path from "node:path"
 import type { Loader } from "astro/loaders"
+import { brokenLinks, describeBroken, markBrokenLinks, publishedFiles } from "./lib/brokenLinks"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
 import { splitBaseUrl, type SiteConfig } from "./lib/site"
+import { stringsFor } from "./lib/strings"
 import { datesOf, gitDates } from "./lib/transformers/dates"
 import { mathEngines } from "./lib/transformers/math"
 import { expandTransclusions } from "./lib/transformers/transclude"
@@ -65,12 +67,29 @@ export function vaultLoader(site: SiteConfig): Loader {
         rendered = next
         if (changed === 0 && next.size === before.size) return
 
+        const check = {
+          files: await publishedFiles(
+            vault.notes.map(({ slug, file, aliases }) => {
+              const { title, tags, translation } = rendered.get(slug)!.note
+              return { id: slug, data: { title, file, tags, aliases, translation } }
+            }),
+            site,
+            process.env.ICOSAHEDRITE_OUT,
+          ),
+          base,
+          addedPaths: site.addedPaths,
+        }
+        const { notFoundText } = stringsFor(site.locale)
+        const broken: string[] = []
+
         store.clear()
         for (const note of vault.notes) {
           const r = rendered.get(note.slug)!.note
-          let tree = r.tree
+          const missing = brokenLinks(r.tree, check)
+          if (missing.length) broken.push(describeBroken(note.file, missing, vault.index))
+          // a note is embedded elsewhere as it was rendered, so its tree is kept
+          const tree = structuredClone(r.tree)
           if (r.features.includes("transclusion")) {
-            tree = structuredClone(tree)
             expandTransclusions(
               tree,
               note.slug,
@@ -78,6 +97,7 @@ export function vaultLoader(site: SiteConfig): Loader {
               (m) => logger.warn(m),
             )
           }
+          markBrokenLinks(tree, check, notFoundText)
           const dates = datesOf(
             note.file,
             path.join(vault.dir, note.file),
@@ -111,6 +131,12 @@ export function vaultLoader(site: SiteConfig): Loader {
             digest: generateDigest(note.body),
           })
         }
+        // a build lists them at its end (`integration.ts`); the dev server, those that are new
+        if (watcher) {
+          for (const line of broken)
+            if (!live.brokenLinks.includes(line)) logger.warn(`links to nothing published: ${line}`)
+        }
+        live.brokenLinks = broken
         live.pages = vault.notes.flatMap(({ slug, aliases }) => [slug, ...aliases])
         logger.info(
           before.size === 0

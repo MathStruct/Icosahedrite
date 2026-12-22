@@ -7,23 +7,23 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: all seven MathStruct sites have switched, and Quartz is removed on the branch (A13).
-Its merge waits for two sites outside the organisation, see *Next*.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 is done on the branch.
 
 ## Branches
 
 | branch | state |
 |---|---|
-| `main` | what the sites build from (FiniteFields: from a commit of it); still has Quartz |
-| `claude/sharp-cannon-8yw2cq` | A13, Quartz removed; **not to be merged before the first point of *Next*** |
+| `main` | what the sites build from (FiniteFields: from a commit of it) |
+| `claude/sharp-cannon-8yw2cq` | A15, not merged |
 
 ## Done last
 
+- A15 ([[Backlog Done 2026-12]]): a build lists the links to nothing published, and pages show them as text.
 - A11 ([[Backlog Done 2026-12]], [[The Switch 2026-12-22]]): the six sites switched, each checked as
   deployed; `tools/sites/` and `ICOSAHEDRITE=1` removed.
 - A13 ([[Backlog Done 2026-12]]): Quartz removed.
-- ModularEIT.jl and mage-game, prepared and compared with their Quartz builds: no URL lost, no link newly
-  broken. The engine has a German interface for mage-game.
+- ModularEIT.jl and mage-game, two sites outside the organisation, switched and are checked by the files
+  they published (537 and 111 pages, none lost). mage-game's interface is in German.
 - FiniteFields switched and is checked as deployed: its 37 old URLs load, 70 links followed, none broken.
   Its engine stays pinned (its ADR-0008), so it gets a fix here only when the commit in its
   `site/build.sh` is moved.
@@ -37,19 +37,15 @@ Its merge waits for two sites outside the organisation, see *Next*.
 
 ## Next
 
-1. Two sites outside the organisation still build with Quartz from this repository's `main`, and their
-   next build fails if A13 is merged before they switch: `DanielBoigk/ModularEIT.jl` and
-   `MagierSpieleSchmiede/mage-game`. Their switches are pull requests from their branches
-   `claude/sharp-cannon-8yw2cq`. In this order: merge those two, merge A13, then rerun mage-game's deploy
-   workflow, whose German interface (`de` in `engine/src/lib/strings.ts`) comes with this branch. Its
-   `preview` branch still has the old `build.sh` and needs a push from `master` first. Sites that hold a
-   commit already, which A13 does not touch: `MathStruct/Instruments`, `MathStruct/wiki-template`,
-   `MagierSpieleSchmiede/game-template`. Found with GitHub's code search, which covers public default
-   branches: a private repository could be missing.
-2. A15 can start any time; it would have found most of the links listed as broken in [[The Switch 2026-12-22]].
-3. Daniel: whether the three sites that hold a commit should switch too. wiki-template has a component of
-   its own (`ReadingGuide`), for which the engine has no counterpart.
-4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
+1. Daniel: whether the three sites that hold the engine at a commit with Quartz should switch too:
+   `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. They go on
+   building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
+   has no counterpart. They were found with GitHub's code search, which covers public default branches:
+   a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
+2. mathstruct.org needs `addedPaths` in its `site.config.ts` (its branch `claude/sharp-cannon-8yw2cq`)
+   straight after this branch is merged: without it, 12 links to its `landing/` pages become text at its next
+   build; with it, the engine before A15 stops, as it does not know the option.
+3. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
    C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 
 ## How to rerun the comparisons
@@ -75,6 +71,8 @@ at a time for each checkout: builds and the dev server share
 
 ## Open
 
+- mage-game's `preview` branch still has the old `build.sh`; it needs a push from `master` before its next
+  use.
 - The CT-ML Wiki's repository: GitHub runs its own Pages build of `master` beside the deploy workflow,
   so the site's Pages source may not be "GitHub Actions"; whichever ends last is published. Daniel
   has to look at the setting.

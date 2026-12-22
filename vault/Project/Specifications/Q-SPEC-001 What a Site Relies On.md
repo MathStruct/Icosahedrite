@@ -38,7 +38,8 @@ it):
 - **site:** `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
   e.g. `mathstruct.org/Sophia`), `locale`, `ignorePatterns` (added to `private`, `.obsidian`,
   `.tikz-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
-  or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `peoplePages`;
+  or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `peoplePages`,
+  `addedPaths` (what the site's own script adds after the build, so that links there count as working);
 - **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark`,
   `wordmarkStyle` (`integral`, `clef`), `wordmarkHref`, `folderOrder` (of the explorer),
   `recentNotes`, `searchSites` (other sites the search looks through; default all MathStruct sites).
@@ -93,6 +94,8 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
    a redirect), and sites link to both. A page's links work from every URL it is served at; the
    rebuild writes internal links root-relative with the base path (`/Sophia/a/b`), which meets this
    by construction. Today's engine does not ([[QP-002 Folder pages beside a same-named note break their links]]).
+6. A link whose target is not published is shown as marked text (`span.broken-link`), not as a link, and
+   the build lists it (A15).
 
 ### §5 Emitted files besides pages
 

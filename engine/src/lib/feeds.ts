@@ -4,9 +4,8 @@
  * index is made from. Translations are in none of them.
  */
 import { escapeHTML } from "./escape"
-import { pageHref, simplifySlug } from "./path"
+import { pageHref } from "./path"
 import { splitBaseUrl, type SiteConfig } from "./site"
-import { slugOfUrl } from "./transformers/links"
 
 /** what this module reads of a note (an entry of the `notes` collection) */
 export interface FeedNote {

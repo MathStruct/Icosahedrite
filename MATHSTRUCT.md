@@ -64,6 +64,10 @@ site/build.sh            # -> site/public/
 site/build.sh --serve    # live preview, e.g. http://localhost:8080/Sophia/
 ```
 
+A build ends with a list of the links whose target is not published; on the page they are plain text with
+a dotted underline. If `site/build.sh` adds pages of its own after the engine, name their paths in
+`addedPaths`, so that links to them stay links.
+
 It needs Node 22.18 or newer. `site/build.sh` moves its checkout to `ICOSAHEDRITE_REF` (default
 `main`) before every build. To hold a site at a version, set `ICOSAHEDRITE_REF` in its `build.sh` to a
 commit.

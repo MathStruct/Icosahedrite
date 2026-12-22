@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import type { IndexedNote } from "./lib/feeds"
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "./lib/files"
+import { live } from "./lib/live"
 import { indexStandIn } from "./lib/route"
 import { previewHandler } from "./lib/preview"
 import { siteFilesFromEnv, type SiteConfig } from "./lib/site"
@@ -52,6 +53,11 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
           `${attachments} attachments; ${notes.length} notes in the search index, ` +
             `${Math.round(bytes / 1024)} KB`,
         )
+        if (live.brokenLinks.length)
+          logger.warn(
+            `links to nothing published, in ${live.brokenLinks.length} notes:\n` +
+              live.brokenLinks.map((line) => `   ${line}`).join("\n"),
+          )
       },
     },
   }

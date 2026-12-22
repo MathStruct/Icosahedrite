@@ -10,5 +10,4 @@
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
 | A12 | mathstruct.org's `landing/` (front page, about, project pages) built by the engine, so the organisation site has one stack | proposed | — | medium | none | two stacks today ([[Q-ADR-0003 Rebuild the engine on Astro]]) |
-| A15 | Unresolved links: the build lists every link whose target is not in the build, per note, and the page renders it as marked text instead of a link to a 404 ([[QP-003 Links to missing notes are published silently]], option 1) | planned | — | medium | none | 78 such links on four sites today ([[Baseline 2026-12-17]]) |
 | A16 | TikZ's fonts from the site, as woff2, instead of `node-tikzjax`'s stylesheet on jsDelivr: the last thing a page needs from another host | proposed | — | low | the fonts a diagram uses, on its page only | [[Q-ADR-0005 The page shell without scripts]] |
