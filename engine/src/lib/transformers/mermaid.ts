@@ -50,7 +50,6 @@ export function rehypeMermaid() {
         pre.properties = { className: ["diagram"] }
         pre.children = [{ type: "raw", value: svg } as unknown as Element]
       } catch (error) {
-        useFeature(file.data, "code")
         file.message(`Mermaid could not render a diagram: ${String(error).slice(0, 200)}`)
       }
     }

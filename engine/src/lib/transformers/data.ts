@@ -22,6 +22,7 @@ export type Feature =
   | "tabs"
   | "callouts"
   | "code"
+  | "highlighting"
   | "transclusion"
 
 declare module "vfile" {

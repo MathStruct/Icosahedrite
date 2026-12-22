@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-22, Claude; built that way with A9).** Related: [[Q-ADR-0003 Rebuild the engine on Astro]], [[Q-SPEC-001 What a Site Relies On]] §1 and §2, [[Backlog A Astro Rebuild]].
+> **Status: accepted (2026-12-22, Daniel; proposed the same day by Claude, built with A9).** Related: [[Q-ADR-0003 Rebuild the engine on Astro]], [[Q-SPEC-001 What a Site Relies On]] §1 and §2, [[Backlog A Astro Rebuild]].
 
 > Sources: the `quartz.config.ts`, `quartz.layout.ts` and `build.sh` of the six sites (2026-12-22); `mathstruct/site.sh`, `engine/src/lib/site.ts`.
 
@@ -28,7 +28,7 @@ repository (`QUARTZ_REF`), or the presence of the file.
 
 ## Decision
 
-Proposed, and built this way:
+Accepted, and built this way:
 
 - option 3. The options are those of `Options` in `engine/src/lib/site.ts`. A site's repository does
   not check types, so the build checks the options and names every wrong one, instead of ignoring it;

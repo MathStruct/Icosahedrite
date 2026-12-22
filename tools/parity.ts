@@ -4,7 +4,7 @@
  * titles, and how many bytes a page downloads.
  *
  *   npx tsx tools/parity.ts weigh DIR [--name NAME] [--base /PATH/] [--external /PATH/]...
- *                                     [--browser N] [--out FILE.json]
+ *                                     [--browser N|kinds] [--out FILE.json]
  *   npx tsx tools/parity.ts compare OLD.json NEW.json        # two results of `weigh`; exit 2 if
  *                                                            # a URL or file went missing, a
  *                                                            # link broke, or a page's content
@@ -14,11 +14,13 @@
  * `--base` is the site's path on its domain (default `/`); `--external` names the paths of other
  * sites on the same domain, so that absolute links to them are not taken for broken links.
  *
- * `weigh` reads every HTML file. Static weight: the page's HTML plus the local scripts and
- * stylesheets it references, gzipped (level 9; GitHub Pages serves gzip). Resources on other
- * hosts are listed by host, without bytes. `--browser N` also loads N pages (the front page and
- * pages spread over the site) in Chromium from a local server and records every request the
- * page makes until the network is idle, which catches what scripts fetch (e.g. the content index).
+ * `weigh` reads every HTML file. Static weight: the page's HTML plus the local scripts (with the
+ * modules they import) and stylesheets it references, gzipped (level 9; GitHub Pages serves gzip).
+ * Resources on other hosts are listed by host, without bytes. `--browser N` also loads N pages (the
+ * front page and pages spread over the site) in Chromium from a local server, at the site's path,
+ * and records every request the page makes until the network is idle, which catches what scripts
+ * fetch (e.g. the content index). `--browser kinds` loads the front page and, of the pages that
+ * reference the same scripts and stylesheets, the largest.
  * Requests to other hosts are recorded but may fail in a sandbox; their bytes are not counted.
  */
 import fs from "node:fs"
@@ -45,8 +47,8 @@ export interface Page {
   contentLinks: string[]
   /** the article's text, whitespace collapsed */
   contentText?: string
-  /** the article's elements, counted by tag and by `tag.class` (`span.katex`, `div.callout`) and
-   * by id (`#id`) */
+  /** the article's elements, counted by tag, by `tag.class` (`span.katex`, `div.callout`), by
+   * id (`#id`) and, if highlighted, as `code[data-language]` */
   contentMarks?: Record<string, number>
   /** the pages its listings (`.section-li` of folder and tag pages) link to, in order */
   listing?: string[]
@@ -193,6 +195,7 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
       mark(e.tagName)
       for (const c of ([] as unknown[]).concat(e.properties.className ?? []))
         mark(`${e.tagName}.${c}`)
+      if (e.properties.dataLanguage) mark(`${e.tagName}[data-language]`)
       if (typeof e.properties.id === "string") mark(`#${e.properties.id}`)
       if (e.tagName !== "a" || typeof e.properties.href !== "string") return
       const r = resolveLink(page.url, e.properties.href, root)
@@ -211,6 +214,12 @@ export function readPage(file: string, html: string, root: SiteRoot = domainRoot
     ;(page.listing ??= []).push(to ?? "")
   })
   return page
+}
+
+/** the modules a script loads with it: what it imports, but not `import()`, which waits for use */
+export function importsOf(code: string): string[] {
+  const statement = /(?:^|[;}\s])(?:import|export)\s*(?:[\w$*{}\s,]+from\s*)?(["'])([^"']+)\1/g
+  return [...code.matchAll(statement)].map((m) => m[2]).filter((m) => /^\.{0,2}\//.test(m))
 }
 
 function listFiles(dir: string): string[] {
@@ -241,9 +250,25 @@ export function weighStatic(dir: string, name: string, root: SiteRoot = domainRo
   const pages: Page[] = []
   const assets: Record<string, Asset> = {}
   const broken: SiteWeight["broken"] = []
+  const imports = new Map<string, string[]>()
+  const importedBy = (script: string): string[] => {
+    if (!imports.has(script)) {
+      const code = fileSet.has(script) ? fs.readFileSync(path.join(dir, script), "utf8") : ""
+      const found = importsOf(code).map((m) => resolveLink(script, m, root))
+      imports.set(
+        script,
+        found.filter((m): m is string => m !== null && fileSet.has(m)),
+      )
+    }
+    return imports.get(script)!
+  }
   for (const f of files.filter((f) => f.endsWith(".html"))) {
     const page = readPage(f, fs.readFileSync(path.join(dir, f), "utf8"), root)
     pages.push(page)
+    const scripts = new Set(page.scripts)
+    // (a Set's iteration reaches what is added on the way)
+    for (const s of scripts) for (const m of importedBy(s)) scripts.add(m)
+    page.scripts = [...scripts]
     for (const a of [...page.scripts, ...page.styles]) {
       if (assets[a] || !fileSet.has(a)) continue
       const b = fs.readFileSync(path.join(dir, a))
@@ -272,6 +297,18 @@ export function sample(pages: Page[], n: number): Page[] {
   return picked
 }
 
+/** the front page and the largest page of every kind: pages with the same scripts and stylesheets */
+export function sampleKinds(pages: Page[]): Page[] {
+  const largest = new Map<string, Page>()
+  for (const p of pages) {
+    if (p.redirect || p.url === "404") continue
+    const kind = [...p.scripts, "", ...p.styles, "", ...p.external].join("\n")
+    if (p.htmlGzip > (largest.get(kind)?.htmlGzip ?? 0)) largest.set(kind, p)
+  }
+  const front = pages.filter((p) => p.url === "")
+  return [...front, ...[...largest.values()].filter((p) => p.url !== "")]
+}
+
 /** the part of Playwright's API the harness uses (Playwright is not a dependency, see below) */
 interface Chromium {
   launch(): Promise<{
@@ -296,21 +333,28 @@ interface Chromium {
   }>
 }
 
-async function serve(dir: string): Promise<{ origin: string; close: () => void }> {
+/** serves a site at its path on the domain, below which its root-relative links lead */
+async function serve(dir: string, base: string): Promise<{ origin: string; close: () => void }> {
   const handler = (await import("serve-handler")).default
-  const server = http.createServer((req, res) =>
-    handler(req, res, { public: dir, cleanUrls: true }),
-  )
+  const server = http.createServer((req, res) => {
+    if (!req.url?.startsWith(base)) {
+      res.writeHead(404).end()
+      return
+    }
+    req.url = "/" + req.url.slice(base.length)
+    return handler(req, res, { public: dir, cleanUrls: true })
+  })
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r))
   const port = (server.address() as { port: number }).port
   return { origin: `http://127.0.0.1:${port}`, close: () => server.close() }
 }
 
-export async function weighBrowser(dir: string, pages: Page[]): Promise<BrowserLoad[]> {
+export async function weighBrowser(dir: string, pages: Page[], base = "/"): Promise<BrowserLoad[]> {
   // Playwright is installed globally where the harness runs (NODE_PATH, which only require
   // honours); it is not a dependency of the engine
   const { chromium } = createRequire(import.meta.url)("playwright") as { chromium: Chromium }
-  const { origin, close } = await serve(dir)
+  const { origin, close } = await serve(dir, base)
+  const site = origin + base
   const browser = await chromium.launch()
   const loads: BrowserLoad[] = []
   try {
@@ -344,7 +388,9 @@ export async function weighBrowser(dir: string, pages: Page[]): Promise<BrowserL
           r
             .body()
             .then((b) => {
-              const rel = decodeURIComponent(u.slice(origin.length + 1).split("?")[0])
+              const rel = decodeURIComponent(
+                u.slice(u.startsWith(site) ? site.length : origin.length).split("?")[0],
+              )
               const entry = {
                 url: rel,
                 type: r.request().resourceType(),
@@ -358,7 +404,7 @@ export async function weighBrowser(dir: string, pages: Page[]): Promise<BrowserL
             .catch(() => {}),
         )
       })
-      await tab.goto(`${origin}/${encodeURI(page.url)}`, { waitUntil: "load" })
+      await tab.goto(`${site}${encodeURI(page.url)}`, { waitUntil: "load" })
       await tab.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {})
       await Promise.all(pending)
       loads.push(load)
@@ -642,7 +688,7 @@ async function main(argv: string[]) {
   let dir = "",
     name = "",
     out = "",
-    browser = 0
+    browser = "0"
   const root: SiteRoot = { base: "/", external: [] }
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i]
@@ -650,13 +696,14 @@ async function main(argv: string[]) {
     else if (a === "--base") root.base = rest[++i]
     else if (a === "--external") root.external.push(rest[++i])
     else if (a === "--out") out = rest[++i]
-    else if (a === "--browser") browser = Number(rest[++i])
+    else if (a === "--browser") browser = rest[++i]
     else dir = a
   }
   if (!dir) throw new Error("no directory given")
   dir = path.resolve(dir)
   const site = weighStatic(dir, name || path.basename(dir), root)
-  if (browser > 0) site.browser = await weighBrowser(dir, sample(site.pages, browser))
+  const picked = browser === "kinds" ? sampleKinds(site.pages) : sample(site.pages, Number(browser))
+  if (browser !== "0") site.browser = await weighBrowser(dir, picked, root.base)
   if (out) fs.writeFileSync(out, JSON.stringify(site))
   process.stdout.write(summaryTable([site]))
 }

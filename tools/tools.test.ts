@@ -7,12 +7,15 @@ import {
   candidates,
   compare,
   firstDifference,
+  importsOf,
   readPage,
   resolveLink,
+  sampleKinds,
   urlOf,
   weighStatic,
 } from "./parity"
-import type { SiteWeight } from "./parity"
+import type { BrowserLoad, SiteWeight } from "./parity"
+import { overBudget, scriptAndDataBudget } from "./budget"
 import { siteOptions } from "../engine/src/lib/site"
 import { ignorePatternsOf, scan, splitCode, surveyNote, SiteSurvey } from "./survey"
 
@@ -148,6 +151,110 @@ describe("parity: URLs and links", () => {
     assert.deepStrictEqual(compare(site([old]), site([other])).relinked, [
       { url: "a/b", lost: ["e/", "c"], gained: ["f"] },
     ])
+  })
+})
+
+describe("the size budget", () => {
+  test("a script's imports are those it cannot run without", () => {
+    const code =
+      `import{t as e}from"./dom.js";import"./b.js";import * as d from "/S/c.js"\n` +
+      `export{x as y}from'./d.js';export{e as z};const l=()=>import("./later.js");import x from "npm"`
+    assert.deepStrictEqual(importsOf(code), ["./dom.js", "./b.js", "/S/c.js", "./d.js"])
+  })
+
+  /** a site of the new engine's kind below /S/, built from its files */
+  const weigh = (files: Record<string, string>) => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "budget-"))
+    for (const [f, text] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true })
+      fs.writeFileSync(path.join(tmp, f), text)
+    }
+    const site = weighStatic(tmp, "S", { base: "/S/", external: [] })
+    fs.rmSync(tmp, { recursive: true })
+    return site
+  }
+  const script = (f: string) => `<script type="module" src="/S/${f}"></script>`
+  const style = (f: string) => `<link rel="stylesheet" href="/S/${f}">`
+  // does not compress to less than its length in bytes / 2
+  const large = Array.from({ length: scriptAndDataBudget }, (_, i) =>
+    Math.imul(i + 1, 2654435761).toString(36),
+  ).join()
+
+  test("scripts count with their imports, against the budget", () => {
+    const site = weigh({
+      "a.html": script("a.js"),
+      "b.html": script("b.js"),
+      "c.html": script("gone.js"),
+      "a.js": 'import"./shared.js"',
+      "b.js": 'import("./shared.js")',
+      "shared.js": `"${large}"`,
+    })
+    assert.deepStrictEqual(site.pages[0].scripts, ["a.js", "shared.js"])
+    const over = overBudget(site)
+    assert.deepStrictEqual(
+      over.map((o) => o.url),
+      ["a", "c"],
+    )
+    assert.match(over[0].what, /KB of script$/)
+    assert.strictEqual(over[1].what, "gone.js is not in the build")
+  })
+
+  test("a feature's files are on the pages that use it, and only there", () => {
+    const formula = '<article><span class="katex">x</span></article>'
+    const site = weigh({
+      "good.html": style("katex.min.X.css") + formula,
+      "plain.html": style("katex.min.X.css") + "<article>x</article>",
+      "bare.html": formula,
+      "inline.html": style("code.X.css") + "<article><code data-language='ts'>x</code></article>",
+      "katex.min.X.css": "",
+      "code.X.css": "",
+    })
+    assert.deepStrictEqual(overBudget(site), [
+      { url: "bare", what: "has KaTeX, but not its files" },
+      { url: "plain", what: "has no KaTeX, but loads katex.min.X.css" },
+    ])
+    // a page of each kind: the largest of those with the same files
+    assert.deepStrictEqual(
+      sampleKinds(site.pages).map((p) => p.url),
+      ["bare", "good", "inline"],
+    )
+  })
+
+  test("what a page requests before it is used", () => {
+    const site = weigh({ "a.html": "<article>x</article>" })
+    const request = (url: string, type: string, gzip = 1, status = 200) => ({
+      url,
+      type,
+      status,
+      bytes: gzip,
+      gzip,
+    })
+    const load = (...requests: BrowserLoad["requests"]): SiteWeight => ({
+      ...site,
+      browser: [{ url: "a", requests, local: {}, externalHosts: [], failed: [] }],
+    })
+    const what = (...requests: BrowserLoad["requests"]) =>
+      overBudget(load(...requests)).map((o) => o.what)
+    const half = scriptAndDataBudget / 2
+    assert.deepStrictEqual(what(request("a", "document", 1e6), request("x.js", "script", half)), [])
+    assert.deepStrictEqual(
+      what(request("x.js", "script", half), request("x.json", "fetch", half + 1)),
+      ["in the browser: 30.0 KB of script and data"],
+    )
+    assert.deepStrictEqual(
+      what(
+        request("static/graph.json", "fetch"),
+        request("KaTeX_Main.woff2", "font"),
+        request("x.js", "script", 0, 404),
+        request("gone.png", "image", 0, 404),
+        request("https://giscus.app/client.js", "script"),
+      ),
+      [
+        "in the browser: loads static/graph.json before it is used",
+        "in the browser: has no KaTeX, but loads KaTeX_Main.woff2",
+        "in the browser: x.js answers 404",
+      ],
+    )
   })
 })
 

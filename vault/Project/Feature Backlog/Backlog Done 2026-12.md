@@ -7,9 +7,33 @@
 
 ## 2026-12-22
 
+A10: the size budget in CI. `tools/budget.sh OUT_DIR SITE_REPO…` builds Quartz's docs
+(`tools/docs.config.ts`) and the given sites with the new engine, weighs them and fails if a page is
+over the budget of [[Q-SPEC-001 What a Site Relies On]] §6; the job `budget` of
+`.github/workflows/mathstruct.yaml` runs it with the CT-ML Wiki, the site with the most features.
+`tools/budget.ts` checks every page by the files it references (30 KB of script, and the files of a
+feature only where it is used, and there always), and the largest page of every kind in Chromium
+(`tools/parity.ts weigh --browser kinds`: script and fetched data, KaTeX's fonts, nothing of the
+search or the graph before they are used, no file that answers 404).
+
+The harness itself had two faults that would have hidden everything: `--browser` served a site at `/`,
+where none of the new engine's scripts load, and the modules a script imports were not counted. With
+them a median note has 3.4 KB of script, not 3.2 (CT-ML Wiki 3.9, not 3.7). No number in
+[[Client Features 2026-12-22]] came from `--browser`.
+
+Found by the check and fixed in the engine: a page whose only code blocks name no language had no
+style for them and no copy button (5 pages on Sophia, 9 on Moonkale, 7 on
+Lenticulum.jl); a page with highlighted code
+only in its text loaded the copy buttons' script. Result (2026-12-22, Chromium in a Linux container):
+all six sites and the docs are within the budget: the engine's pages have at most 4.8 KB of script,
+mathstruct.org's landing pages, which it does not build, 13.8 KB; the docs built with Quartz fail it with 263 KB. Against
+the builds of A9 no page's content differs; against Quartz no URL or file is missing and no link newly
+broken. Cost: nothing on a page. Tests: `tools/tools.test.ts` (4), `engine/test/markdown.test.ts`
+(more in two). Not checked: the job on GitHub, which runs once there is a pull request.
+
 A9: the site interface. `mathstruct/site.sh` builds a site that has a `site.config.ts` with the new
 engine, any other with Quartz as before; arguments, `.tikz-cache/`, `static/` and the sites' own
-`build.sh` are unchanged ([[Q-ADR-0007 One configuration file per site]], proposed). The engine
+`build.sh` are unchanged ([[Q-ADR-0007 One configuration file per site]]). The engine
 reads that file itself (`engine/src/lib/site.ts`) and names every option that is unknown or wrong.
 `SITE_BASEURL` still replaces the address for a preview build. The configurations of the six sites
 are written, in `tools/sites/`, and `ICOSAHEDRITE=1 tools/baseline.sh` uses them in place of

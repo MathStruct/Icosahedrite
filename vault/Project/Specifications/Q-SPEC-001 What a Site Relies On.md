@@ -18,7 +18,7 @@ describes the Quartz engine as it is; where the rebuild may differ on purpose, i
    `site/build.sh`, which fetches this repository at `QUARTZ_REF` (default `main`), or uses
    `QUARTZ_DIR` as it is.
 2. `SITE_DIR` holds the site's configuration (`site.config.ts`: the new engine builds the site;
-   otherwise `quartz.config.ts` and `quartz.layout.ts`: Quartz does; [[Q-ADR-0007 One configuration file per site]], proposed), `.tikz-cache/` (committed, keyed by content hash;
+   otherwise `quartz.config.ts` and `quartz.layout.ts`: Quartz does; [[Q-ADR-0007 One configuration file per site]]), `.tikz-cache/` (committed, keyed by content hash;
    created if missing) and optionally `static/`, whose files replace the engine's static files
    (e.g. `icon.png`).
 3. `OUT_DIR` (default `SITE_DIR/public`) receives a complete static site for GitHub Pages.
@@ -117,11 +117,14 @@ The budget (proposed; the baseline is [[QP-001 Every page downloads every featur
 1. a page loads only the scripts and styles of the features on it;
 2. a text note with no math, diagram or comments loads at most 30 KB of gzipped JavaScript
    and data before interaction (today: 214 KB of script plus the content index, 27 KB to 1.3 MB,
-   on every page of the five Quartz sites; [[Baseline 2026-12-17]]);
+   on every page of the five Quartz sites; [[Baseline 2026-12-17]]). CI asks this of every page,
+   not only of plain notes;
 3. KaTeX and TikZ styles and fonts load only on pages with math or diagrams;
 4. search and graph load their code and data when first used, and diagrams are drawn by the build;
 5. the parity harness reports the bytes per page for both engines, and CI fails a change that
-   raises them above the budget.
+   raises them above the budget (`tools/budget.sh`, on Quartz's docs and the CT-ML Wiki built with
+   the new engine). Files of other hosts, images, fonts and the size of the HTML and the stylesheets
+   have no limit.
 
 ## Checked by
 
@@ -130,9 +133,12 @@ missing or added between two builds, broken links from every URL a page is serve
 each page's content links to, listings, where redirects lead), §5 (files missing) and §6 (bytes per page, static and
 in the browser); `tools/survey.ts` (A1): §3; `tools/baseline.sh` runs both over the sites, with
 Quartz or (`ICOSAHEDRITE=1`) the new engine. `tools/slugs.test.ts`: §4.1, §4.2 and link
-resolution, the new engine against Quartz's functions. The budget is not yet enforced in CI (A10).
+resolution, the new engine against Quartz's functions. `tools/budget.ts`
+(A10): §6, in CI.
 
 ## Open
 
-- §6: the budget's numbers are proposals until Daniel accepts them; they are now measured on the
-  sites ([[Baseline 2026-12-17]]).
+- §6: the budget's numbers are proposals until Daniel accepts them; CI enforces the 30 KB of
+  item 2. The new engine's own pages have at most 4.8 KB on the six sites (2026-12-22), so 10 KB
+  would be enough for them; mathstruct.org's landing pages, which it does not build, have up to
+  13.8 KB, scripts written into the page counted uncompressed.

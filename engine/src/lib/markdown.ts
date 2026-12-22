@@ -95,13 +95,13 @@ export interface RenderedNote {
 /** the dark theme's text and background colours (`mathstruct/config.ts`), for TikZ */
 const darkPalette = { foreground: "#f4f4f3", background: "#0a0a0a" }
 
+/** code blocks, highlighted or not, and highlighted code in the text, which needs only the style */
 function rehypeCodeFeature() {
   return (tree: Hast, file: VFile) => {
     visit(tree, "element", (node) => {
-      // rehype-pretty-code writes the attribute's name as in HTML; rehype-raw camel-cases it later
-      const p = node.properties ?? {}
-      if ("data-rehype-pretty-code-figure" in p || "dataRehypePrettyCodeFigure" in p) {
-        useFeature(file.data, "code")
+      if (node.tagName === "pre") useFeature(file.data, "code")
+      if (node.tagName === "code" && node.properties.dataLanguage) {
+        useFeature(file.data, "highlighting")
       }
     })
   }
@@ -129,7 +129,6 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
         theme: { light: "github-light", dark: "github-dark" },
         keepBackground: false,
       })
-      .use(rehypeCodeFeature)
       .use(rehypeRaw)
       .use(rehypeBlockReferences)
       .use(rehypeYouTube)
@@ -146,7 +145,9 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       )
       .use(rehypeTableContainers)
       // after the text for search is taken, which has a diagram as it is written
-      .use(rehypeMermaid) as any
+      .use(rehypeMermaid)
+      // last: what was a <pre> for formulas and diagrams is none any more
+      .use(rehypeCodeFeature) as any
   )
 }
 

@@ -11,7 +11,8 @@
 # SITE_REPO   checkouts of the site repositories; the build script is site/build.sh or
 #             docs/site/build.sh (the sites that stage their notes into ENGINE_DIR/content)
 #
-# Environment: BROWSER_PAGES (default 5) pages per site loaded in Chromium; 0 for none.
+# Environment: BROWSER_PAGES (default 5) pages per site loaded in Chromium; 0 for none, `kinds`
+# for one of each kind (parity.ts).
 # ICOSAHEDRITE=1 builds the sites that have not switched with the new engine too, configured by
 # tools/sites/<repo>.config.ts of this checkout.
 # Then: npx tsx tools/survey.ts table OUT_DIR/*.survey.json

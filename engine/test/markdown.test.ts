@@ -190,6 +190,7 @@ describe("the markdown pipeline", () => {
     const broken = await renderMarkdown("Other", "```mermaid\nflowchart LR\n  A[One --> \n```", ctx)
     assert.match(broken.html, /<pre><code class="mermaid">flowchart LR/)
     assert.equal(broken.messages.length, 1)
+    assert.deepEqual(broken.features, ["code"])
   })
 
   test("the description: the frontmatter's, else the first sentences", async () => {
@@ -205,7 +206,13 @@ describe("the markdown pipeline", () => {
 
   test("the features a page uses", async () => {
     const r = await renderMarkdown("Other", "$x$ and\n\n```sh\nls\n```\n\n> [!note]\n> n", ctx)
-    assert.deepEqual(r.features, ["callouts", "code", "katex"])
+    assert.deepEqual(r.features, ["callouts", "code", "highlighting", "katex"])
+    const features = async (note: string) => (await renderMarkdown("Other", note, ctx)).features
+    // a block without a language is not highlighted, but it is one
+    assert.deepEqual(await features("```\nls\n```"), ["code"])
+    assert.deepEqual(await features("Call `f(x){:ts}`."), ["highlighting"])
+    assert.deepEqual(await features("Call `f(x)`."), [])
+    assert.deepEqual(await features("$$\nx\n$$"), ["katex"])
   })
 
   test("a page pins its math engine; a site's chain", async () => {

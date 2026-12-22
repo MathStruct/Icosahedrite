@@ -7,8 +7,8 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: A9 done; `mathstruct/site.sh` builds a site with the new engine as
-soon as the site has a `site.config.ts`. Everything a switch needs is there but the size check (A10).
+**Last updated:** 2026-12-22: A10 done, the size budget is checked in CI. Everything the first switch
+(A11) needs is there; it waits for this branch to be merged.
 
 ## Branches
 
@@ -19,6 +19,8 @@ soon as the site has a `site.config.ts`. Everything a switch needs is there but 
 
 ## Done last
 
+- A10 ([[Backlog Done 2026-12]]): `tools/budget.sh`, and the job `budget` in CI; it has not run on
+  GitHub yet. [[Q-ADR-0007 One configuration file per site]] is accepted.
 - A9 ([[Backlog Done 2026-12]], [[Q-ADR-0007 One configuration file per site]]): one configuration
   file per site, the choice of the engine by it, and `--serve` with the new engine. The six sites'
   files wait in `tools/sites/`.
@@ -30,12 +32,14 @@ soon as the site has a `site.config.ts`. Everything a switch needs is there but 
 
 ## Next
 
-1. A10 (the size budget in CI), then A11, the first switch. The sites build from `main`, so this
-   branch has to be merged first; a merge changes nothing for a site without a `site.config.ts`.
-   The order in the A11 row begins with this vault's own site (A14), which needs an `index.md`.
+1. A11, the first switch. The sites build from `main`, so this branch has to be merged first; a merge
+   changes nothing for a site without a `site.config.ts`. The order in the A11 row begins with this
+   vault's own site (A14), which needs an `index.md`.
 2. A15 can start any time.
-3. Daniel: [[Q-ADR-0007 One configuration file per site]] (proposed, built that way); the size budget
-   of Q-SPEC-001 §6; whether section B is worth doing; when to merge this branch.
+3. Daniel: when to merge this branch; the size budget of Q-SPEC-001 §6 (30 KB of script and data is
+   what CI enforces; the engine's own pages have at most 4.8 KB, so 10 KB would notice a regression
+   sooner); whether
+   section B is worth doing.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
    C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 
@@ -50,8 +54,10 @@ new engine: `ICOSAHEDRITE=1 tools/baseline.sh <this checkout> <out2>
 `npx tsx tools/parity.ts summary <out>/*.weight.json`; per site
 `npx tsx tools/parity.ts compare <out>/<site>.weight.json <out2>/<site>.weight.json`. About two
 minutes of builds each, plus the browser runs. Both builds must be weighed by the same
-`tools/parity.ts`: a weight file from before A6 has no listings to compare, one from before A4 no article text (weigh
+`tools/parity.ts`: a weight file from before A10 counts no imported modules, one from before A6 has no listings to compare, one from before A4 no article text (weigh
 it again with `tools/parity.ts weigh <out>/<site>/public --name <site> --base /<path>/ --out …`).
+
+The size budget: `tools/budget.sh <out> <site repos…>`, about a minute with the CT-ML Wiki.
 
 The engine alone: `mathstruct/site.sh site vault [--serve]` builds this vault (into `site/public/`)
 or serves it, `SITE_CONFIG=tools/sites/<site>.config.ts QUARTZ_DIR=<this checkout> site/build.sh` in
