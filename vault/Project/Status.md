@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: the switch of the six sites (A11) is committed and compared, not merged.
+**Last updated:** 2026-12-22: the switch of the six sites (A11) is compared and open as pull requests, not merged.
 
 ## Branches
 
@@ -35,9 +35,14 @@
 
 ## Next
 
-1. A11: merge this branch into `main` first, then the sites' branches one at a time, in the order of
-   the A11 row, looking at each deployed site. The site branches may exist only in the checkouts they
-   were made in: if a repository has none, the commit is quickly made again from `tools/sites/`.
+1. A11: merge the pull requests in this order, looking at each deployed site before the next:
+   [engine 15](https://github.com/MathStruct/Icosahedrite/pull/15) (this branch),
+   [Sophia 24](https://github.com/MathStruct/Sophia/pull/24),
+   [Moonkale 46](https://github.com/MathStruct/Moonkale/pull/46),
+   [LenticulumLM 1](https://github.com/MathStruct/LenticulumLM/pull/1),
+   [Lenticulum.jl 47](https://github.com/MathStruct/Lenticulum.jl/pull/47),
+   [CT-ML Wiki 1](https://github.com/MathStruct/CategoryTheory-ML-Wiki/pull/1),
+   [mathstruct.org 35](https://github.com/MathStruct/MathStruct.github.io/pull/35).
    Then remove `tools/sites/`. This repository needs GitHub Pages switched on, source "GitHub
    Actions".
 2. A15 can start any time.
