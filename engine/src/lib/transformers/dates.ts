@@ -3,11 +3,12 @@
  * (`quartz/plugins/transformers/lastmod.ts`): from the sources a site names, in order, the first
  * that has one. Frontmatter: `created` (or `date`), `modified` (or `lastmod`, `updated`,
  * `last-modified`, else `created`), `published` (or `publishDate`, `date`). Git: the time of the
- * last commit that changed the file, read for the whole repository with one `git log`.
+ * last commit that changed the file, read for the whole repository with one `git log`; a note reached
+ * through a symbolic link (Moonkale's `markdown/sophia`) is looked up where it really is.
  * Filesystem: the file's birth and modification times.
  */
 import { execFileSync } from "node:child_process"
-import { statSync } from "node:fs"
+import { realpathSync, statSync } from "node:fs"
 import path from "node:path"
 
 export type DateSource = "frontmatter" | "git" | "filesystem"
@@ -33,7 +34,12 @@ export function gitDates(dir: string): Map<string, number> | undefined {
     const git = (...args: string[]) =>
       execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", maxBuffer: 1 << 30 })
     root = git("rev-parse", "--show-toplevel").trim()
-    log = git("-c", "core.quotepath=off", "log", "--format=%x00%ct", "--name-only", "--no-renames")
+    // `-c`: of a merge, the files it changed itself, such as a repository merged into a folder;
+    // without it a merge lists none
+    log = git(
+      ...["-c", "core.quotepath=off", "log", "-c"],
+      ...["--format=%x00%ct", "--name-only", "--no-renames"],
+    )
   } catch {
     return undefined
   }
@@ -79,7 +85,7 @@ export function datesOf(
       modified ||= first(frontmatter, ["modified", "lastmod", "updated", "last-modified"]) || c
       published ||= first(frontmatter, ["published", "publishDate", "date"])
     } else if (source === "git" && git) {
-      modified ||= git.get(fullPath)
+      modified ||= git.get(realpathSync(fullPath))
     }
   }
   return {

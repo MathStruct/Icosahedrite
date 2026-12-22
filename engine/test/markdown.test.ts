@@ -294,16 +294,36 @@ describe("dates", () => {
     commit("2026-01-01", "Édited.md", "untouched.md")
     commit("2026-01-02", "Édited.md")
     commit("2026-01-03", "Édited.md")
+    // a merge that adds a file dates it, and not the files its branch changed
+    git("2026-01-04T12:00:00Z", "checkout", "-qb", "side")
+    commit("2026-01-04", "branch.md")
+    git("2026-01-05T12:00:00Z", "checkout", "-q", "-")
+    git("2026-01-05T12:00:00Z", "merge", "-q", "--no-ff", "--no-commit", "side")
+    commit("2026-01-05", "merged.md")
     const dates = gitDates(dir)!
     const day = (f: string) => new Date(dates.get(path.join(dir, f))!).toISOString().slice(0, 10)
     assert.equal(day("Édited.md"), "2026-01-03")
     assert.equal(day("untouched.md"), "2026-01-01")
+    assert.equal(day("branch.md"), "2026-01-04")
+    assert.equal(day("merged.md"), "2026-01-05")
+    fs.rmSync(dir, { recursive: true })
+  })
+
+  test("git: a note in a linked folder has the date of the file it leads to", () => {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "dates-")))
+    for (const d of ["vault", "other"]) fs.mkdirSync(path.join(dir, d))
+    fs.writeFileSync(path.join(dir, "other", "n.md"), "")
+    fs.symlinkSync("../other", path.join(dir, "vault", "linked"))
+    const git = new Map([[path.join(dir, "other", "n.md"), Date.UTC(2026, 0, 2)]])
+    const linked = path.join(dir, "vault", "linked", "n.md")
+    const d = datesOf("linked/n.md", linked, {}, ["frontmatter", "git", "filesystem"], git)
+    assert.equal(d.modified.toISOString(), "2026-01-02T00:00:00.000Z")
     fs.rmSync(dir, { recursive: true })
   })
 
   test("from the sources in order", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dates-"))
-    const file = path.join(dir, "n.md")
+    const file = path.join(fs.realpathSync(dir), "n.md")
     fs.writeFileSync(file, "")
     const git = new Map([[file, Date.UTC(2026, 0, 2)]])
     const d = datesOf(
