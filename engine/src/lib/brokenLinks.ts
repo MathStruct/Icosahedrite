@@ -10,7 +10,7 @@ import isAbsoluteUrl from "is-absolute-url"
 import path from "node:path"
 import { visit } from "unist-util-visit"
 import { attachments, engineStatic } from "./files"
-import { buildListings } from "./listing"
+import type { buildListings } from "./listing"
 import type { SlugIndex } from "./path"
 import type { SiteConfig } from "./site"
 
@@ -18,11 +18,14 @@ type Site = Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "ad
 
 /** the files of the built site that a note can link to, pages as `<slug>.html` */
 export async function publishedFiles(
-  notes: Parameters<typeof buildListings>[0],
+  listings: Pick<
+    ReturnType<typeof buildListings>,
+    "noteSlugs" | "folderPages" | "tagPages" | "redirects"
+  >,
   site: Site,
   out?: string,
 ): Promise<Set<string>> {
-  const { noteSlugs, folderPages, tagPages, redirects } = buildListings(notes, "")
+  const { noteSlugs, folderPages, tagPages, redirects } = listings
   const pages = [
     ...noteSlugs,
     ...[...folderPages, ...tagPages, ...redirects].map(({ slug }) => slug),

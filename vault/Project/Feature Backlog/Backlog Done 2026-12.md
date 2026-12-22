@@ -7,6 +7,22 @@
 
 ## 2026-12-22
 
+C22: the two-pass build ([[Q-SPEC-002 The Two Passes and the Index]], [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]]).
+Pass 1 renders each note; one index is made from all of them (aliases, links, backlinks, published files); pass 2
+fills in what depends on other notes. The shell and the graph read the same index. Code:
+`engine/src/lib/siteIndex.ts`, `engine/src/lib/pages.ts`.
+
+The row also named theorem numbers, card ids, typed edges, contexts of backlinks, co-citation and hover fragments.
+None is in the index yet: each comes with the row that reads it (C1, D1, C6, C7, C19; Q-SPEC-002 §4).
+
+Three defects went with it: a page did not load the styles and scripts of a note it embeds (a formula in
+an embed had no KaTeX stylesheet); an embed by an alias showed only a link; a link to an alias went through the
+redirect page, which loses the anchor, and was no backlink of the note.
+
+Checked: six sites built with `main` and with this. Five have the same HTML and graph, byte for byte;
+mathstruct.org too when both build the same clone (undated notes take the file's date). So no site has met the three
+defects; they are tested on small notes. The dev server follows a new note and a changed alias.
+
 C13: a published URL stays. Each build writes `static/urls.json`, the list of its pages and attachments; the
 next one reads the list from the live site and stops if a URL would be gone without a redirect, or if
 links by name have stopped working because a second file has got the name. A moved note keeps its URL by an

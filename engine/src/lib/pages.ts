@@ -1,0 +1,65 @@
+/**
+ * Pass 2 (Q-SPEC-002): a note as pass 1 rendered it becomes its page, with what depends on other
+ * notes filled in from the index and from the notes it embeds. A new kind of reference is
+ * one more step here.
+ */
+import type { Root as Hast } from "hast"
+import { visit } from "unist-util-visit"
+import { brokenLinks, markBrokenLinks } from "./brokenLinks"
+import type { RenderedNote } from "./markdown"
+import { pageHref } from "./path"
+import type { SiteIndex } from "./siteIndex"
+import type { Feature } from "./transformers/data"
+import { slugOfUrl } from "./transformers/links"
+import { expandTransclusions } from "./transformers/transclude"
+
+export interface PageContext {
+  index: SiteIndex
+  /** the notes as pass 1 rendered them, by slug */
+  notes: ReadonlyMap<string, RenderedNote>
+  base: string
+  addedPaths: readonly string[]
+  /** the title of a link to nothing published */
+  notFoundText: string
+  warn: (message: string) => void
+}
+
+export interface RenderedPage {
+  tree: Hast
+  /** the note's own and those of the notes embedded in it */
+  features: Feature[]
+  /** the targets of the note's own links that are not published */
+  broken: string[]
+}
+
+/** links to a redirect page made to go where it leads: a redirect loses the anchor */
+function followRedirects(tree: Hast, { redirects }: SiteIndex, base: string) {
+  visit(tree, "element", ({ tagName, properties }) => {
+    const { href } = properties
+    if (tagName !== "a" || typeof href !== "string" || !href.startsWith(base + "/")) return
+    const to = redirects.get(slugOfUrl(href, base))
+    if (!to) return
+    properties.href = pageHref(to, base) + (href.match(/#.*/)?.[0] ?? "")
+    if (properties["data-slug"]) properties["data-slug"] = to
+  })
+}
+
+export function renderPage(slug: string, ctx: PageContext): RenderedPage {
+  const { index, notes, base } = ctx
+  const note = notes.get(slug)!
+  const check = { files: index.files, base, addedPaths: ctx.addedPaths }
+  // other pages embed the note as pass 1 left it
+  const tree = structuredClone(note.tree)
+  const features = new Set(note.features)
+  if (features.has("transclusion")) {
+    const lookup = (target: string) => {
+      const embedded = notes.get(index.redirects.get(target) ?? target)
+      for (const feature of embedded?.features ?? []) features.add(feature)
+      return embedded
+    }
+    expandTransclusions(tree, slug, lookup, ctx.warn)
+  }
+  followRedirects(tree, index, base)
+  markBrokenLinks(tree, check, ctx.notFoundText)
+  return { tree, features: [...features].sort(), broken: brokenLinks(note.tree, check) }
+}

@@ -1,19 +1,20 @@
 import path from "node:path"
 import type { Loader } from "astro/loaders"
-import { brokenLinks, describeBroken, markBrokenLinks, publishedFiles } from "./lib/brokenLinks"
+import { describeBroken } from "./lib/brokenLinks"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
+import { renderPage, type PageContext } from "./lib/pages"
 import { splitBaseUrl, type SiteConfig } from "./lib/site"
+import { buildSiteIndex } from "./lib/siteIndex"
 import type { Ambiguous } from "./lib/publishedUrls"
 import { stringsFor } from "./lib/strings"
 import { datesOf, gitDates } from "./lib/transformers/dates"
 import { mathEngines } from "./lib/transformers/math"
-import { expandTransclusions } from "./lib/transformers/transclude"
 import { listFiles, readVault, type Note } from "./lib/vault"
 
 /**
- * The notes of a vault, each rendered with the whole vault's slugs known. Two passes: every note
- * is rendered, then each page's embeds of other notes are expanded and its HTML written. The dev
+ * The notes of a vault, in two passes (Q-SPEC-002): every note is rendered with the whole vault's
+ * slugs known; then the index of the notes is made, and each page written with it. The dev
  * server watches the vault: a changed note is rendered again, every note when a file has come or
  * gone, because links are resolved among all of them.
  */
@@ -68,42 +69,38 @@ export function vaultLoader(site: SiteConfig): Loader {
         rendered = next
         if (changed === 0 && next.size === before.size) return
 
-        const check = {
-          files: await publishedFiles(
-            vault.notes.map(({ slug, file, aliases }) => {
-              const { title, tags, translation } = rendered.get(slug)!.note
-              return { id: slug, data: { title, file, tags, aliases, translation } }
-            }),
-            site,
-            process.env.ICOSAHEDRITE_OUT,
-          ),
+        const notes = new Map(Array.from(rendered, ([slug, { note }]) => [slug, note]))
+        const index = await buildSiteIndex(
+          vault.notes.map(({ slug, file, aliases }) => {
+            const { title, tags, links, translation } = notes.get(slug)!
+            return { slug, file, aliases, title, tags, links, translation }
+          }),
+          site,
+          base,
+          process.env.ICOSAHEDRITE_OUT,
+        )
+        const context: PageContext = {
+          index,
+          notes,
           base,
           addedPaths: site.addedPaths,
+          notFoundText: stringsFor(site.locale).notFoundText,
+          warn: (m) => logger.warn(m),
         }
-        const { notFoundText } = stringsFor(site.locale)
+        // the shell reads it as soon as a page is asked for
+        live.index = index
         const broken: string[] = []
         const ambiguous: Ambiguous[] = []
 
         store.clear()
         for (const note of vault.notes) {
-          const r = rendered.get(note.slug)!.note
-          const missing = brokenLinks(r.tree, check)
-          if (missing.length) broken.push(describeBroken(note.file, missing, vault.index))
-          for (const target of missing) {
+          const r = notes.get(note.slug)!
+          const page = renderPage(note.slug, context)
+          if (page.broken.length) broken.push(describeBroken(note.file, page.broken, vault.index))
+          for (const target of page.broken) {
             const slugs = vault.index.get(target) ?? []
             if (slugs.length > 1) ambiguous.push({ file: note.file, target, slugs })
           }
-          // a note is embedded elsewhere as it was rendered, so its tree is kept
-          const tree = structuredClone(r.tree)
-          if (r.features.includes("transclusion")) {
-            expandTransclusions(
-              tree,
-              note.slug,
-              (s) => rendered.get(s)?.note,
-              (m) => logger.warn(m),
-            )
-          }
-          markBrokenLinks(tree, check, notFoundText)
           const dates = datesOf(
             note.file,
             path.join(vault.dir, note.file),
@@ -123,8 +120,7 @@ export function vaultLoader(site: SiteConfig): Loader {
               toc: r.toc,
               description: r.description,
               text: r.text,
-              links: r.links,
-              features: r.features,
+              features: page.features,
               translation: r.translation,
               translations: r.translations,
               dates: {
@@ -133,7 +129,7 @@ export function vaultLoader(site: SiteConfig): Loader {
                 published: dates.published.toISOString(),
               },
             },
-            rendered: { html: toHtmlString(tree) },
+            rendered: { html: toHtmlString(page.tree) },
             digest: generateDigest(note.body),
           })
         }
@@ -144,7 +140,6 @@ export function vaultLoader(site: SiteConfig): Loader {
         }
         live.brokenLinks = broken
         live.ambiguousLinks = ambiguous
-        live.files = check.files
         live.pages = vault.notes.flatMap(({ slug, aliases }) => [slug, ...aliases])
         logger.info(
           before.size === 0

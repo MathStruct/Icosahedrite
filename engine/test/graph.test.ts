@@ -5,18 +5,17 @@ import { graphData } from "../src/lib/graph"
 
 const note = (id: string, links: string[], tags: string[] = [], translation?: unknown) => ({
   id,
-  data: { title: id, tags, links: links.map((link) => `/S/${link}`), translation },
+  links,
+  data: { title: id, tags, translation },
 })
-const data = graphData(
-  [
-    note("b", ["a/", "b", "file.pdf"], ["t"]),
-    note("a/index", ["b", "c", "missing"]),
-    note("c", [], ["t", "u"]),
-    note("d", ["c"]),
-    note("b-zh", ["b"], ["t"], { lang: "zh" }),
-  ],
-  "/S",
-)
+const notes = [
+  note("b", ["a/index", "b", "file.pdf"], ["t"]),
+  note("a/index", ["b", "c", "missing"]),
+  note("c", [], ["t", "u"]),
+  note("d", ["c"]),
+  note("b-zh", ["b"], ["t"], { lang: "zh" }),
+]
+const data = graphData(notes, { links: new Map(notes.map(({ id, links }) => [id, links])) })
 
 test("the graph has the notes by slug, their links to notes and their tags", () => {
   assert.deepEqual(data, {

@@ -3,12 +3,12 @@
  * computed once for the site from its notes, apart from the components that render it.
  */
 import { explorerItems, type ExplorerNode } from "./explorer"
-import { pageHref, simplifySlug } from "./path"
+import { pageHref } from "./path"
 import { authorsOf, type Author } from "./people"
 import { splitBaseUrl, type SiteConfig } from "./site"
+import type { SiteIndex } from "./siteIndex"
 import { stringsFor } from "./strings"
 import type { Dates } from "./transformers/dates"
-import { slugOfUrl } from "./transformers/links"
 import { breadcrumbs, buildTree, explorerTree, type Crumb } from "./tree"
 
 export interface ShellNote {
@@ -18,7 +18,6 @@ export interface ShellNote {
     file: string
     frontmatter: Record<string, unknown>
     tags: string[]
-    links: string[]
     dates: Record<keyof Dates, string>
     translation?: { lang: string; original?: string }
   }
@@ -40,26 +39,18 @@ export interface Shell {
   recent: { notes: RecentNote[]; more: number; href?: string } | undefined
 }
 
-export function buildShell(notes: readonly ShellNote[], site: SiteConfig): Shell {
+export function buildShell(
+  notes: readonly ShellNote[],
+  site: SiteConfig,
+  index: Pick<SiteIndex, "backlinks">,
+): Shell {
   const { base } = splitBaseUrl(site.baseUrl)
   const strings = stringsFor(site.locale)
   const listed = notes.filter(({ data }) => !data.translation)
   const { root } = buildTree(listed)
   const tree = explorerTree(root, site.folderOrder)
 
-  const { compare } = new Intl.Collator("en", { numeric: true, sensitivity: "base" })
-  const backlinks = new Map<string, Crumb[]>()
-  for (const { id, data } of listed) {
-    const from = { title: data.title, href: pageHref(id, base) }
-    // `a/b` and `a/b/` are two pages, but Quartz takes `a/index` and `a/` for the same
-    const targets = new Set(data.links.map((url) => simplifySlug(slugOfUrl(url, base))))
-    for (const target of targets) {
-      const sources = backlinks.get(target)
-      if (sources) sources.push(from)
-      else backlinks.set(target, [from])
-    }
-  }
-  for (const sources of backlinks.values()) sources.sort((a, b) => compare(a.title, b.title))
+  const titles = new Map(listed.map(({ id, data }) => [id, data.title]))
 
   return {
     tree,
@@ -68,7 +59,11 @@ export function buildShell(notes: readonly ShellNote[], site: SiteConfig): Shell
       return explorerItems(tree, base + "/", current, (href) => (current + "/").startsWith(href))
     },
     breadcrumbs: (slug) => breadcrumbs(root, slug, base, strings.home),
-    backlinks: (slug) => backlinks.get(simplifySlug(slug)) ?? [],
+    backlinks: (slug) =>
+      (index.backlinks.get(slug) ?? []).map((from) => ({
+        title: titles.get(from)!,
+        href: pageHref(from, base),
+      })),
     recent: site.recentNotes && recentNotes(listed, site, base),
   }
 }

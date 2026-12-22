@@ -7,17 +7,19 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22 is on the branch.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | this note |
+| `claude/sharp-cannon-8yw2cq` | C22, not merged |
 
 ## Done last
 
+- C22 ([[Backlog Done 2026-12]], [[Q-SPEC-002 The Two Passes and the Index]]): the two-pass build. No site's output
+  changes by it. [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]] waits for Daniel.
 - C13 ([[Backlog Done 2026-12]]): in CI a build stops if a published URL would be gone. A site is checked in full
   from its second build with it on; the first compares only the notes, by the sitemap.
 - A15 ([[Backlog Done 2026-12]]): a build lists the links to nothing published, and pages show them as text.
@@ -48,8 +50,8 @@
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
 2. C12 can start without anything else: it puts A15's list into CI's summary.
-3. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
-   C22, the two-pass build. C19 (popovers) builds on A8's link previews.
+3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, so C1 (theorems) and C6 (contextual
+   backlinks) can start; C6 is the smaller. C19 (popovers) builds on A8's link previews.
 
 ## How to rerun the comparisons
 
@@ -97,5 +99,5 @@ at a time for each checkout: builds and the dev server share
   (`docs/quartz/`).
 - Building Lenticulum.jl rewrites its `vault/Bibliography.md` (the site's own step, with either
   engine); restore it in the site checkout after a comparison.
-- Sections C–E are not specified beyond Daniel's v2 list: card format, edge types and the
-  pass-1 index want a `Q-SPEC` before D1 and C22 start; their costs are expectations.
+- Sections C–E are not specified beyond Daniel's v2 list: card format and edge types
+  want a `Q-SPEC` before D1 starts; their costs are expectations.

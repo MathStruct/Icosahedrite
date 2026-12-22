@@ -15,8 +15,6 @@ export interface FeedNote {
     file: string
     frontmatter: Record<string, unknown>
     tags: string[]
-    /** root-relative URLs of the note's internal links and media */
-    links: string[]
     /** as HTML, unless it is the frontmatter's */
     description: string
     /** as HTML */
