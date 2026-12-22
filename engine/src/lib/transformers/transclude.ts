@@ -8,6 +8,12 @@
 import type { Element, ElementContent, Root as Hast } from "hast"
 import { visit } from "unist-util-visit"
 
+/** the id of a block as its note has it: a link is written in lower case (`splitAnchor`) */
+export function blockId(blocks: Record<string, Element>, wanted: string): string | undefined {
+  if (Object.hasOwn(blocks, wanted)) return wanted
+  return Object.keys(blocks).find((id) => id.toLowerCase() === wanted.toLowerCase())
+}
+
 export interface Transcludable {
   title: string
   tree: Hast
@@ -59,12 +65,19 @@ export function expandTransclusions(
 
     let blockRef = node.properties.dataBlock as string | undefined
     if (blockRef?.startsWith("#^")) {
-      let block: Element | undefined = page.blocks[blockRef.slice(2)]
-      if (!block) return
+      const id = blockId(page.blocks, blockRef.slice(2))
+      let block: Element | undefined = id === undefined ? undefined : page.blocks[id]
+      if (!block) {
+        warn(`${slug} embeds ${target}${blockRef}, which is not there`)
+        return
+      }
       if (block.tagName === "li") {
         block = { type: "element", tagName: "ul", properties: {}, children: [block] }
       }
-      node.children = [structuredClone(block), linkToOriginal(inner.properties?.href)]
+      node.children = [
+        structuredClone(block),
+        linkToOriginal(String(inner.properties?.href).replace(/#.*$/, `#${id}`)),
+      ]
     } else if (blockRef?.startsWith("#")) {
       blockRef = blockRef.slice(1)
       let startIdx: number | undefined

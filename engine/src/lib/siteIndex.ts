@@ -5,11 +5,13 @@
  */
 import { publishedFiles } from "./brokenLinks"
 import { buildListings } from "./listing"
+import { resolve, type LinkTarget } from "./references"
 import type { SiteConfig } from "./site"
+import { fillContext } from "./transformers/linkContexts"
 import { slugOfUrl } from "./transformers/links"
 
 /** what the index is made from: a note as pass 1 leaves it */
-export interface IndexInput {
+export interface IndexInput extends Partial<LinkTarget> {
   slug: string
   file: string
   aliases: readonly string[]
@@ -36,6 +38,8 @@ export interface SiteIndex {
   readonly links: ReadonlyMap<string, readonly string[]>
   /** the notes that link to a page, by title; translations are left out */
   readonly backlinks: ReadonlyMap<string, readonly Backlink[]>
+  /** each note's title, blocks and theorems, for the links to them (`references.ts`) */
+  readonly targets: ReadonlyMap<string, LinkTarget>
   /** the files that the build publishes (`brokenLinks.ts`) */
   readonly files: ReadonlySet<string>
 }
@@ -46,6 +50,13 @@ export function linkIndex(
   redirects: ReadonlyMap<string, string>,
   base: string,
 ): Omit<SiteIndex, "files"> {
+  const targets = new Map(
+    notes.map(({ slug, title, blocks = {}, theorems = {}, features = [] }) => [
+      slug,
+      { title, blocks, theorems, features },
+    ]),
+  )
+  const labelOf = (ref: string) => resolve(ref, { targets, redirects }).theorem?.label
   const links = new Map<string, readonly string[]>()
   const sources = new Map<string, (Backlink & { title: string })[]>()
   for (const note of notes) {
@@ -56,7 +67,7 @@ export function linkIndex(
       const target = redirects.get(slug) ?? slug
       targets.add(target)
       const context = note.linkContexts?.[slug]
-      if (context && !contexts.has(target)) contexts.set(target, context)
+      if (context && !contexts.has(target)) contexts.set(target, fillContext(context, labelOf))
     }
     links.set(note.slug, [...targets])
     if (note.translation) continue
@@ -76,7 +87,7 @@ export function linkIndex(
         .map(({ from, context }) => (context ? { from, context } : { from })),
     ]),
   )
-  return { redirects, links, backlinks }
+  return { redirects, links, backlinks, targets }
 }
 
 export async function buildSiteIndex(

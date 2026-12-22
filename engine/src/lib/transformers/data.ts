@@ -3,6 +3,7 @@
  * runs (as Quartz keeps it in `vfile.data`) and returned with the page.
  */
 import type { Element, Root as Hast } from "hast"
+import type { Theorem } from "./theorems"
 
 export interface TocEntry {
   /** relative to the highest heading in the table of contents, from 0 */
@@ -21,6 +22,7 @@ export type Feature =
   | "mermaid"
   | "tabs"
   | "callouts"
+  | "theorems"
   | "code"
   | "highlighting"
   | "transclusion"
@@ -34,6 +36,8 @@ declare module "vfile" {
     frontmatter: Record<string, unknown> & { title: string; tags?: string[] }
     /** block ids (`^id`) to their elements, for block transclusion */
     blocks: Record<string, Element>
+    /** the theorems with an id, by it */
+    theorems: Record<string, Theorem>
     /** the note's tree, kept for heading and page transclusion */
     htmlAst: Hast
     toc: TocEntry[]

@@ -32,6 +32,7 @@ Pages are named by their full slug (`a/index` for a folder's page).
 | `redirects` | the page each redirect page (an alias) leads to | pass 2 |
 | `links` | what each note links to, pages and files, published or not, each once, aliases resolved | graph |
 | `backlinks` | the notes that link to a page, by title, translations left out; with each, the words around its link, as HTML (C6) | shell |
+| `targets` | each note's title, blocks by id, and theorems by id (kind, number, name) (C1) | pass 2 (links to blocks), `backlinks` |
 | `files` | the files that the build publishes | pass 2 (broken links), C13's list of URLs |
 
 ### §3 What pass 2 fills in
@@ -43,6 +44,9 @@ Pages are named by their full slug (`a/index` for a folder's page).
 3. A link to nothing published becomes marked text. A note reports its own broken links, not those of
    the notes it embeds.
 
+4. A link to a theorem without a text of its own gets the theorem's name ([[Q-ADR-0009 Theorems are callouts with an id]]
+   §3). A link to a block that its page does not have is reported.
+
 ### §4 How a feature joins
 
 1. A reference to something in another note (a theorem's number, a citation) is left in the tree by pass 1
@@ -53,7 +57,6 @@ Pages are named by their full slug (`a/index` for a folder's page).
 
 | row | the field it adds |
 |---|---|
-| C1 | theorem environments by note and label: number, kind, title |
 | C4 | bibliography entries by key |
 | C7 | related notes by score |
 | C19 | the fragments its popovers show |
@@ -62,6 +65,9 @@ Pages are named by their full slug (`a/index` for a folder's page).
 
 ## Checked by
 
+`engine/test/theorems.test.ts`: §3.4.
+
+
 `engine/test/siteIndex.test.ts`: §2 (`redirects`, `links`, `backlinks`), §3. `engine/test/brokenLinks.test.ts`: `files`. Two
 builds compared by `tools/parity.ts compare`. §1.3 and §4 are kept by review: the types are read-only,
 but nothing stops a step from changing a note's tree in place.
@@ -69,5 +75,3 @@ but nothing stops a step from changing a note's tree in place.
 ## Open
 
 - Whether an embedded section brings only the features it uses. Today it brings those of its whole note.
-- Theorem numbers in an embedded section: those of the note they come from (proposed) or of the page. To
-  be decided with C1.

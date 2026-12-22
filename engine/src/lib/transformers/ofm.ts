@@ -13,6 +13,7 @@ import { SKIP, visit } from "unist-util-visit"
 import type { VFile } from "vfile"
 import { pathToRoot, slugTag, slugifyFilePath, splitAnchor } from "../path"
 import { useFeature } from "./data"
+import { isTheorem } from "./theorems"
 
 const calloutMapping: Record<string, string> = {
   note: "note",
@@ -120,6 +121,7 @@ export function remarkOfm() {
           const fp = rawFp?.trim() ?? ""
           const anchor = rawHeader?.trim() ?? ""
           const alias = rawAlias?.slice(1).trim()
+          const block = anchor.match(/^#\^([-\w]+)$/)?.[1]
           if (value.startsWith("!")) {
             const ext = extname(fp)
             const url = slugifyFilePath(fp)
@@ -155,6 +157,8 @@ export function remarkOfm() {
           return {
             type: "link",
             url: fp + anchor,
+            // a link to a block, for `../references.ts`
+            ...(block && { data: { hProperties: { dataRef: block } } }),
             children: [{ type: "text", value: alias ?? fp }],
           }
         },
@@ -293,8 +297,9 @@ export function rehypeBlockReferences() {
   const blockTagTypes = new Set(["blockquote", "details"])
   return (tree: Hast, file: VFile) => {
     const blocks: Record<string, Element> = (file.data.blocks = {})
+    const twice = (id: string) => file.message(`the id ^${id} is used twice`)
     visit(tree, "element", (node, index, parent) => {
-      if (blockTagTypes.has(node.tagName)) {
+      if (blockTagTypes.has(node.tagName) || isTheorem(node)) {
         const nextChild = parent?.children.at(index! + 2) as Element | undefined
         if (nextChild && nextChild.tagName === "p") {
           const text = nextChild.children.at(0) as Literal | undefined
@@ -306,7 +311,7 @@ export function rehypeBlockReferences() {
               if (!(block in blocks)) {
                 node.properties = { ...node.properties, id: block }
                 blocks[block] = node
-              }
+              } else twice(block)
             }
           }
         }
@@ -329,14 +334,14 @@ export function rehypeBlockReferences() {
                   if (!(block in blocks)) {
                     element.properties = { ...element.properties, id: block }
                     blocks[block] = element
-                  }
+                  } else twice(block)
                   return
                 }
               }
             } else if (!(block in blocks)) {
               node.properties = { ...node.properties, id: block }
               blocks[block] = node
-            }
+            } else twice(block)
           }
         }
       }

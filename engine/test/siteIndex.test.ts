@@ -57,8 +57,10 @@ async function pages(bodies: Record<string, string>, redirects: [string, string]
     notes.set(slug, await renderMarkdown(slug, body, { index, base: "/S" }))
   const files = new Set([...index.values()].flat().map((slug) => `${slug}.html`))
   return (slug: string) => {
+    const inputs = [...notes].map(([slug, n]) => ({ ...n, slug, file: slug, aliases: [] }))
     const page = renderPage(slug, {
-      index: { redirects: new Map(redirects), links: new Map(), backlinks: new Map(), files },
+      index: { ...linkIndex(inputs, new Map(redirects), "/S"), files },
+      locale: "en",
       notes,
       base: "/S",
       addedPaths: [],

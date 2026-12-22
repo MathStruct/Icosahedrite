@@ -29,7 +29,13 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   pages: [],
   brokenLinks: [],
   ambiguousLinks: [],
-  index: { redirects: new Map(), links: new Map(), backlinks: new Map(), files: new Set() },
+  index: {
+    redirects: new Map(),
+    links: new Map(),
+    backlinks: new Map(),
+    targets: new Map(),
+    files: new Set(),
+  },
   version: 0,
   watchers: new Map(),
 }) as Live

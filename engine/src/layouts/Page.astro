@@ -31,6 +31,7 @@ import { tikzFontCss } from "../lib/transformers/tikz"
 import { translationLocales } from "../lib/transformers/translations"
 import { siteShell } from "../siteShell"
 import calloutsCss from "../styles/callouts.css?url"
+import theoremsCss from "../styles/theorems.css?url"
 import codeCss from "../styles/code.css?url"
 import listingCss from "../styles/listing.css?url"
 import mermaidCss from "../styles/mermaid.css?url"
@@ -75,6 +76,7 @@ const stylesheets: Record<string, string[]> = {
   mermaid: [mermaidCss],
   tabs: [tabsCss],
   callouts: [calloutsCss],
+  theorems: [theoremsCss],
 }
 const features = [...(note?.data.features ?? []), ...(Astro.props.features ?? [])]
 const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? []))

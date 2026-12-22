@@ -7,7 +7,7 @@
 import type { Element, ElementContent, Root as Hast, RootContent } from "hast"
 import katex from "katex"
 import type { VFile } from "vfile"
-import { escapeHTML } from "../escape"
+import { escapeHTML, unescapeHTML } from "../escape"
 import { chainFor, looksLikeLatex, type MathEngine } from "./math"
 
 /** a context's longest text, in characters; a formula counts as one */
@@ -31,6 +31,8 @@ interface Piece {
   math?: string
   /** the page linked to */
   link?: string
+  /** the block linked to, if the link has no text of its own (`../references.ts`) */
+  ref?: string
 }
 
 const words = new Intl.Segmenter("en", { granularity: "word" })
@@ -61,7 +63,12 @@ function piecesOf(block: Element): Piece[] {
       else if (node.tagName === "code") walk(node.children, { ...within, code: true })
       else {
         const link = node.properties["data-slug"]
-        walk(node.children, typeof link === "string" ? { ...within, link } : within)
+        const ref = node.properties.dataRefText && String(node.properties.dataRef)
+        walk(node.children, {
+          ...within,
+          ...(typeof link === "string" && { link }),
+          ...(ref && { ref }),
+        })
       }
     }
   }
@@ -69,7 +76,7 @@ function piecesOf(block: Element): Piece[] {
   return pieces
 }
 
-function textOf(node: Element): string {
+export function textOf(node: Element): string {
   return node.children
     .map((c) => (c.type === "text" ? c.value : c.type === "element" ? textOf(c) : ""))
     .join("")
@@ -189,14 +196,29 @@ function formula(source: string, typst: boolean): string {
 
 function toHtml(pieces: readonly Piece[], target: string, typst: boolean): string {
   return pieces
-    .map(({ text, math, code, link }) => {
+    .map(({ text, math, code, link, ref }) => {
       let html = math === undefined ? escapeHTML(text) : formula(math, typst)
       if (code) html = `<code>${html}</code>`
+      if (ref) html = `<i data-ref="${escapeHTML(ref)}">${html}</i>`
       return link === target ? `<b>${html}</b>` : html
     })
     .join("")
     .replaceAll("</b><b>", "")
 }
+
+/** the name of a theorem or the like, as a context has it */
+export const inlineHtml = (nodes: ElementContent[], typst: boolean): string =>
+  toHtml(piecesOf({ type: "element", tagName: "p", properties: {}, children: nodes }), "", typst)
+
+/** a context with the names of the theorems it links to, known once all notes are rendered */
+export const fillContext = (
+  context: string,
+  labelOf: (ref: string) => string | undefined,
+): string =>
+  context.replace(
+    /<i data-ref="([^"]*)">(.*?)<\/i>/g,
+    (_all, ref: string, text: string) => labelOf(unescapeHTML(ref)) ?? text,
+  )
 
 /** for each page linked to, the first context that says something, as HTML */
 export function linkContexts(tree: Hast, typst = false): Record<string, string> {
