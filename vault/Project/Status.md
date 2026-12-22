@@ -22,7 +22,8 @@
   from its second build with it on; the first compares only the notes, by the sitemap.
 - A15 ([[Backlog Done 2026-12]]): a build lists the links to nothing published, and pages show them as text.
   mathstruct.org is live with it (its 12 links to `landing/` load); the other sites get it with their next
-  build, and their broken links are theirs to fix.
+  build. The broken links of Moonkale, Sophia, Lenticulum.jl and LenticulumLM are fixed on the branch
+  `claude/sharp-cannon-8yw2cq` of each repository (built: none left, no URL lost), not merged yet.
 - A11 ([[Backlog Done 2026-12]], [[The Switch 2026-12-22]]): the six sites switched, each checked as
   deployed; `tools/sites/` and `ICOSAHEDRITE=1` removed.
 - A13 ([[Backlog Done 2026-12]]): Quartz removed.
@@ -79,8 +80,7 @@ at a time for each checkout: builds and the dev server share
   so the site's Pages source may not be "GitHub Actions"; whichever ends last is published. Daniel
   has to look at the setting.
 - mathstruct.org's `projects/sophialang` links to a note of Sophia that moved from `vault/Design/` to
-  `vault/Research/` (Minimal Binaries); Moonkale has two broken links and LenticulumLM one
-  ([[The Switch 2026-12-22]]).
+  `vault/Research/` (Minimal Binaries).
 - Comments were not seen working on any switched site: giscus cannot be reached from the container.
 - FiniteFields shows the date of the build on every note: its `build.sh` copies the notes out of the
   repository first.
