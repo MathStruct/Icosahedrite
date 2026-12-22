@@ -64,6 +64,9 @@ interface Options {
    * root, so that links there are not taken for broken: `about` is one page, `projects/` a folder
    * with all below it */
   addedPaths: string[]
+  /** published URLs that are to go, written as in `addedPaths`; a build in CI stops if another one
+   * would (`publishedUrls.ts`). An entry can be deleted once the site is deployed without it */
+  removedPaths: string[]
   /** the newest notes, at the top of the right column of every note */
   recentNotes?: {
     title?: string
@@ -127,6 +130,7 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   folderOrder: [],
   searchSites: mathstructSites,
   addedPaths: [],
+  removedPaths: [],
 }
 
 type Check = [expected: string, holds: (value: unknown) => boolean]
@@ -175,6 +179,7 @@ const checks: Record<keyof Options, Check> = {
   folderOrder: texts,
   searchSites: listOf(fields("name", "url")),
   addedPaths: texts,
+  removedPaths: texts,
   recentNotes: ["an object", isObject],
 }
 

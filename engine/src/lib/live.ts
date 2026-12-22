@@ -6,12 +6,17 @@
  */
 import { watch, type FSWatcher } from "node:fs"
 import path from "node:path"
+import type { Ambiguous } from "./publishedUrls"
 
 interface Live {
   /** the slugs of the notes and of their aliases */
   pages: string[]
   /** the notes with links to nothing published, a line each */
   brokenLinks: string[]
+  /** those of them by a name that several files have */
+  ambiguousLinks: Ambiguous[]
+  /** the files that the build publishes (`brokenLinks.ts`) */
+  files: ReadonlySet<string>
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -19,7 +24,14 @@ interface Live {
 
 export const live: Live = ((globalThis as Record<symbol, unknown>)[
   Symbol.for("icosahedrite.live")
-] ??= { pages: [], brokenLinks: [], version: 0, watchers: new Map() }) as Live
+] ??= {
+  pages: [],
+  brokenLinks: [],
+  ambiguousLinks: [],
+  files: new Set(),
+  version: 0,
+  watchers: new Map(),
+}) as Live
 
 /** the folders that hold `files`, and those above them down from the root, `""` */
 export function foldersOf(files: readonly string[]): Set<string> {

@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config"
-import { folderPages, livePreview, siteFiles } from "./src/integration"
+import { folderPages, livePreview, publishedUrls, siteFiles } from "./src/integration"
 import { readSite, setSite, sitesOtherThan, splitBaseUrl } from "./src/lib/site"
 
 /** KaTeX's stylesheet names each font as woff2, woff and ttf; every browser takes the first */
@@ -32,5 +32,5 @@ export default defineConfig({
     // scripts are files, which the pages share; small images may be in the stylesheet
     build: { assetsInlineLimit: (file) => (file.endsWith(".svg") ? undefined : false) },
   },
-  integrations: [folderPages(), siteFiles(site), livePreview(site)],
+  integrations: [folderPages(), siteFiles(site), publishedUrls(site), livePreview(site)],
 })

@@ -1,10 +1,19 @@
-import { readdir, readFile, rename, rm } from "node:fs/promises"
+import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import type { IndexedNote } from "./lib/feeds"
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "./lib/files"
 import { live } from "./lib/live"
+import {
+  describeLost,
+  gateOf,
+  lostSince,
+  previousUrls,
+  urlList,
+  urlsOf,
+  type Previous,
+} from "./lib/publishedUrls"
 import { indexStandIn } from "./lib/route"
 import { previewHandler } from "./lib/preview"
 import { siteFilesFromEnv, type SiteConfig } from "./lib/site"
@@ -58,6 +67,46 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
             `links to nothing published, in ${live.brokenLinks.length} notes:\n` +
               live.brokenLinks.map((line) => `   ${line}`).join("\n"),
           )
+      },
+    },
+  }
+}
+
+/**
+ * Writes the list of the site's URLs, and compares it with the live site's (`src/lib/publishedUrls.ts`);
+ * last, since it may fail the build.
+ */
+export function publishedUrls(site: SiteConfig): AstroIntegration {
+  return {
+    name: "icosahedrite:published-urls",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        const out = fileURLToPath(dir)
+        await writeFile(path.join(out, urlList), JSON.stringify(urlsOf(live.files)))
+        const gate = gateOf()
+        if (gate === "off") return
+        let previous: Previous | undefined
+        try {
+          previous = await previousUrls(site.baseUrl)
+        } catch (error) {
+          // a site that cannot be reached must not keep the next version from being deployed
+          logger.warn(`the URLs were not compared with ${site.baseUrl}: ${error}`)
+          return
+        }
+        if (!previous) {
+          logger.info(`nothing is published at ${site.baseUrl} yet`)
+          return
+        }
+        const lost = lostSince(previous, live.files, live.ambiguousLinks, site)
+        if (lost.tags.length) logger.info(`tag pages that are gone: ${lost.tags.join(", ")}`)
+        const problem = describeLost(lost)
+        if (!problem) {
+          logger.info(
+            `none of the ${previous.files.length} URLs published at ${site.baseUrl} is lost` +
+              (previous.complete ? "" : " (of notes: it has no list of the others yet)"),
+          )
+        } else if (gate === "fail") throw new Error(problem)
+        else logger.warn(problem)
       },
     },
   }

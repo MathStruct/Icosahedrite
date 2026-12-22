@@ -7,6 +7,25 @@
 
 ## 2026-12-22
 
+C13: a published URL stays. Each build writes `static/urls.json`, the list of its pages and attachments; the
+next one reads the list from the live site and stops if a URL would be gone without a redirect, or if
+links by name have stopped working because a second file has got the name. A moved note keeps its URL by an
+alias; a URL that is to go is named in the new option `removedPaths`. It fails in CI on the default branch
+and on pull requests to it, and warns on other branches (`ICOSAHEDRITE_URLS` decides otherwise). Code:
+`engine/src/lib/publishedUrls.ts`.
+
+It is a part of the build and not `tools/parity.ts compare` in CI, as the row had it: the sites deploy in
+four ways, and so none has to change its workflow or download its old pages. What differs from the row: a
+link to a page that never was is only listed (A15), not an error; tag pages may go, as one goes with
+its last note; a site that cannot be reached is a warning. What a site's own script adds after the engine is
+not in the list.
+
+Checked: six sites built against the live ones, by their sitemaps, since they have no list yet: none of 1,858
+notes is lost. A copy of Sophia with a deleted note and a second file of a linked name stops; with a
+moved note that has an alias, and with `removedPaths`, it builds. The first-parent history since November has
+9 commits on the six sites that delete or rename notes, 7 of them on Lenticulum.jl; not all of them concern
+published notes. The gate has not yet run in GitHub's CI on a site.
+
 A15: links whose target the build does not publish ([[QP-003 Links to missing notes are published silently]]).
 A build ends with a list of them, a line for each note, and says when a name fits several files; the dev
 server names those that are new. On the page such a link is its text with a dotted underline and "Either

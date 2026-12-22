@@ -68,6 +68,10 @@ A build ends with a list of the links whose target is not published; on the page
 a dotted underline. If `site/build.sh` adds pages of its own after the engine, name their paths in
 `addedPaths`, so that links to them stay links.
 
+In CI a build stops if a URL of the live site would be gone. If a note has moved, give it its old path as
+an alias (`aliases: [old/path]`); if a page is to go, name it in `removedPaths` (`old/` for a folder with all
+below it). The message lists what is lost.
+
 It needs Node 22.18 or newer. `site/build.sh` moves its checkout to `ICOSAHEDRITE_REF` (default
 `main`) before every build. To hold a site at a version, set `ICOSAHEDRITE_REF` in its `build.sh` to a
 commit.
