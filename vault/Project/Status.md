@@ -7,14 +7,14 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 is merged, C13 done on the branch.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | C13, not merged |
+| `claude/sharp-cannon-8yw2cq` | this note |
 
 ## Done last
 

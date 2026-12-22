@@ -24,7 +24,8 @@ Checked: six sites built against the live ones, by their sitemaps, since they ha
 notes is lost. A copy of Sophia with a deleted note and a second file of a linked name stops; with a
 moved note that has an alias, and with `removedPaths`, it builds. The first-parent history since November has
 9 commits on the six sites that delete or rename notes, 7 of them on Lenticulum.jl; not all of them concern
-published notes. The gate has not yet run in GitHub's CI on a site.
+published notes. In GitHub's CI it has run on this
+repository's site; the others follow with their next build.
 
 A15: links whose target the build does not publish ([[QP-003 Links to missing notes are published silently]]).
 A build ends with a list of them, a line for each note, and says when a name fits several files; the dev
