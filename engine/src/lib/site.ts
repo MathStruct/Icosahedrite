@@ -60,6 +60,10 @@ interface Options {
   /** the other sites the search looks through, after this one (default: the MathStruct sites; `[]`
    * for none); this site itself is left out of the list */
   searchSites: SearchSite[]
+  /** what the site's own build script adds beside the engine's output, as paths below the site's
+   * root, so that links there are not taken for broken: `about` is one page, `projects/` a folder
+   * with all below it */
+  addedPaths: string[]
   /** the newest notes, at the top of the right column of every note */
   recentNotes?: {
     title?: string
@@ -122,6 +126,7 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   wordmarkHref: "https://mathstruct.org/",
   folderOrder: [],
   searchSites: mathstructSites,
+  addedPaths: [],
 }
 
 type Check = [expected: string, holds: (value: unknown) => boolean]
@@ -169,6 +174,7 @@ const checks: Record<keyof Options, Check> = {
   wordmarkHref: text,
   folderOrder: texts,
   searchSites: listOf(fields("name", "url")),
+  addedPaths: texts,
   recentNotes: ["an object", isObject],
 }
 

@@ -1,6 +1,6 @@
 #open-problem
 
-> **Status: open (2026-12-17).** Related: [[Baseline 2026-12-17]], [[Q-ADR-0002 Static, small and not bound to Obsidian]].
+> **Status: solved (2026-12-22): option 1 (A15), see [[Backlog Done 2026-12]].** The links themselves are the sites' to fix. Related: [[Baseline 2026-12-17]], [[Q-ADR-0002 Static, small and not bound to Obsidian]].
 
 > Sources: measured 2026-12-17 with `tools/parity.ts` on the six sites built from `main` (4e13764); `https://mathstruct.org/Moonkale/Overview` answered 404 the same day.
 

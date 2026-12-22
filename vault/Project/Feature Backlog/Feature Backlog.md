@@ -40,7 +40,6 @@ below, mark it done there or remove it.
 
 ```mermaid
 graph LR
-  A15[A15 unresolved<br/>links]
   A12[A12 landing pages<br/>into the engine]
 ```
 
@@ -54,7 +53,7 @@ graph LR
   C22 --> C19[C19 popovers]
   C3[C3 macro<br/>preamble] --> C5[C5 symbol<br/>glossary]
   C22 --> C5
-  A15[A15] --> C12[C12 link<br/>health]
+  C12[C12 link<br/>health]
   C13[C13 URL<br/>gate]
   C20[C20 branch<br/>previews]
   C12 --> C20
@@ -73,11 +72,11 @@ graph LR
 
 ## Proposed order
 
-A1–A11, A13 and A14 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
+A1–A11 and A13–A15 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
 [[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]],
 [[Page Shell 2026-12-21]],
 [[Client Features 2026-12-22]]). A11, the switch, is done ([[The Switch 2026-12-22]]). Quartz is
-retired (A13), and section B went with it. A15 can start.
+retired (A13), and section B went with it. C12 can start.
 
 Sections C–E follow Daniel's phases (2026-12-17); parity comes first, and content loading stays
 apart from rendering (as in A7) so that cards and the index plug in as further content

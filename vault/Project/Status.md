@@ -7,17 +7,18 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 is done on the branch.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | this note |
+| `claude/sharp-cannon-8yw2cq` | A15, not merged |
 
 ## Done last
 
+- A15 ([[Backlog Done 2026-12]]): a build lists the links to nothing published, and pages show them as text.
 - A11 ([[Backlog Done 2026-12]], [[The Switch 2026-12-22]]): the six sites switched, each checked as
   deployed; `tools/sites/` and `ICOSAHEDRITE=1` removed.
 - A13 ([[Backlog Done 2026-12]]): Quartz removed.
@@ -41,7 +42,9 @@
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
-2. A15 can start any time; it would have found most of the links listed as broken in [[The Switch 2026-12-22]].
+2. mathstruct.org needs `addedPaths` in its `site.config.ts` (its branch `claude/sharp-cannon-8yw2cq`)
+   straight after this branch is merged: without it, 12 links to its `landing/` pages become text at its next
+   build; with it, the engine before A15 stops, as it does not know the option.
 3. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
    C22, the two-pass build. C19 (popovers) builds on A8's link previews.
 

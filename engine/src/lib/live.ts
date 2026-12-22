@@ -1,6 +1,7 @@
 /**
  * What the dev server's two halves share: the loader, which Vite bundles with the pages, and the
- * request handler of `preview.ts`, which runs beside them. Each has its own copy of this module,
+ * request handler of `preview.ts`, which runs beside them; in a build, the loader and what runs
+ * after the pages (`../integration.ts`). Each has its own copy of this module,
  * so the state is kept on `globalThis`.
  */
 import { watch, type FSWatcher } from "node:fs"
@@ -9,6 +10,8 @@ import path from "node:path"
 interface Live {
   /** the slugs of the notes and of their aliases */
   pages: string[]
+  /** the notes with links to nothing published, a line each */
+  brokenLinks: string[]
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -16,7 +19,7 @@ interface Live {
 
 export const live: Live = ((globalThis as Record<symbol, unknown>)[
   Symbol.for("icosahedrite.live")
-] ??= { pages: [], version: 0, watchers: new Map() }) as Live
+] ??= { pages: [], brokenLinks: [], version: 0, watchers: new Map() }) as Live
 
 /** the folders that hold `files`, and those above them down from the root, `""` */
 export function foldersOf(files: readonly string[]): Set<string> {

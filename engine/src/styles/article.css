@@ -34,10 +34,10 @@ article {
       text-decoration-color: var(--dark);
     }
   }
-  a.internal.broken {
-    color: var(--tertiary);
-    opacity: 0.5;
-    text-decoration-style: dashed;
+  /* a link whose target is not published */
+  .broken-link {
+    text-decoration: underline 1px dotted var(--tertiary);
+    text-underline-offset: 0.22em;
   }
   .external-icon {
     height: 1ex;
