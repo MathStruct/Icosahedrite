@@ -16,6 +16,10 @@ every site picks it up on its next build.
 
 FiniteFields holds the engine at a commit; the others build with `main`.
 
+Two sites outside the organisation build with it too, from `main`:
+[ModularEIT](https://github.com/DanielBoigk/ModularEIT.jl) and
+[Mage Game](https://github.com/MagierSpieleSchmiede/mage-game) (in German).
+
 ## What a note can use
 
 |                 | what it does                                                                                                                                                                                                                                                 |

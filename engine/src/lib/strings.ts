@@ -1,6 +1,6 @@
 /**
- * The words the engine itself puts on a page, in the languages the sites use: English, and Chinese
- * on the translations (`Note.zh.md`). Another language is another object of this type.
+ * The words the engine itself puts on a page, in the languages the sites use: English, German, and
+ * Chinese on the translations (`Note.zh.md`). Another language is another object of this type.
  */
 const en = {
   explorer: "Explorer",
@@ -41,7 +41,45 @@ const en = {
 
 export type Strings = typeof en
 
-/** as `quartz/i18n/locales/zh-CN.ts` */
+/** as Quartz's `de-DE`, where it had the same words */
+const de: Strings = {
+  explorer: "Explorer",
+  menu: "Menü",
+  close: "Schließen",
+  search: "Suche",
+  searchPlaceholder: "Suche nach etwas",
+  noResults: "Keine Ergebnisse.",
+  otherSites: "Auf anderen Seiten",
+  theme: "Hell oder dunkel",
+  readerMode: "Lesemodus",
+  graph: "Graphansicht",
+  wholeGraph: "Graph der ganzen Website",
+  copyCode: "Code kopieren",
+  enlarge: "Diagramm vergrößern",
+  smaller: "Kleiner",
+  larger: "Größer",
+  contents: "Inhaltsverzeichnis",
+  backlinks: "Backlinks",
+  recentNotes: "Zuletzt bearbeitete Seiten",
+  seeMore: (n) => `${n} weitere ansehen →`,
+  by: "von",
+  readingTime: (minutes) => `${minutes} Min. Lesezeit`,
+  home: "Startseite",
+  breadcrumbs: "Brotkrumen",
+  createdWith: "Erstellt mit",
+  folder: (name) => `Ordner: ${name}`,
+  tag: (name) => `Tag: ${name}`,
+  tagIndex: "Tag-Übersicht",
+  itemsInFolder: (n) => (n === 1 ? "1 Datei" : `${n} Dateien`) + " in diesem Ordner.",
+  itemsWithTag: (n) => (n === 1 ? "1 Datei" : `${n} Dateien`) + " mit diesem Tag.",
+  showingFirst: (n) => `Die ersten ${n} werden angezeigt.`,
+  totalTags: (n) => (n === 1 ? "1 Tag" : `${n} Tags`) + " insgesamt.",
+  notFound: "Nicht gefunden",
+  notFoundText: "Diese Seite ist entweder nicht öffentlich oder existiert nicht.",
+  returnHome: "Zur Startseite",
+}
+
+/** as Quartz's `zh-CN` */
 const zh: Strings = {
   explorer: "探索",
   menu: "菜单",
@@ -79,7 +117,7 @@ const zh: Strings = {
   returnHome: "返回首页",
 }
 
-const languages: Record<string, Strings> = { en, zh }
+const languages: Record<string, Strings> = { en, de, zh }
 
 /** in the language of the locale (`zh-CN`), or in English */
 export const stringsFor = (locale: string): Strings => languages[locale.split("-")[0]] ?? en

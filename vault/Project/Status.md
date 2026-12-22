@@ -22,6 +22,8 @@ Its merge waits for two sites outside the organisation, see *Next*.
 - A11 ([[Backlog Done 2026-12]], [[The Switch 2026-12-22]]): the six sites switched, each checked as
   deployed; `tools/sites/` and `ICOSAHEDRITE=1` removed.
 - A13 ([[Backlog Done 2026-12]]): Quartz removed.
+- ModularEIT.jl and mage-game, prepared and compared with their Quartz builds: no URL lost, no link newly
+  broken. The engine has a German interface for mage-game.
 - FiniteFields switched and is checked as deployed: its 37 old URLs load, 70 links followed, none broken.
   Its engine stays pinned (its ADR-0008), so it gets a fix here only when the commit in its
   `site/build.sh` is moved.
@@ -35,13 +37,15 @@ Its merge waits for two sites outside the organisation, see *Next*.
 
 ## Next
 
-1. Two sites outside the organisation build with Quartz from this repository's `main`, and their next
-   build fails once A13 is merged: `DanielBoigk/ModularEIT.jl` and `MagierSpieleSchmiede/mage-game`.
-   First set `QUARTZ_REF` in their `site/build.sh` to `1da90080c158892e6e71d917b9ade8509632c44c`, or
-   switch them. Then merge A13. Sites that hold a commit already, which it does not touch:
-   `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. Found
-   with GitHub's code search, which covers public default branches: a private repository could be
-   missing.
+1. Two sites outside the organisation still build with Quartz from this repository's `main`, and their
+   next build fails if A13 is merged before they switch: `DanielBoigk/ModularEIT.jl` and
+   `MagierSpieleSchmiede/mage-game`. Their switches are pull requests from their branches
+   `claude/sharp-cannon-8yw2cq`. In this order: merge those two, merge A13, then rerun mage-game's deploy
+   workflow, whose German interface (`de` in `engine/src/lib/strings.ts`) comes with this branch. Its
+   `preview` branch still has the old `build.sh` and needs a push from `master` first. Sites that hold a
+   commit already, which A13 does not touch: `MathStruct/Instruments`, `MathStruct/wiki-template`,
+   `MagierSpieleSchmiede/game-template`. Found with GitHub's code search, which covers public default
+   branches: a private repository could be missing.
 2. A15 can start any time; it would have found most of the links listed as broken in [[The Switch 2026-12-22]].
 3. Daniel: whether the three sites that hold a commit should switch too. wiki-template has a component of
    its own (`ReadingGuide`), for which the engine has no counterpart.
