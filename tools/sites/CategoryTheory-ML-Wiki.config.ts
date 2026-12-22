@@ -1,5 +1,5 @@
 // What is particular to the wiki; everything the MathStruct sites share is in the engine
-// (https://github.com/MathStruct/quartz, whose engine/src/lib/site.ts documents the options).
+// (https://github.com/MathStruct/Icosahedrite, whose engine/src/lib/site.ts documents the options).
 export default {
   pageTitle: "Category Theory Wiki",
   baseUrl: "mathstruct.org/CategoryTheory-ML-Wiki",

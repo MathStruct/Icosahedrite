@@ -7,18 +7,21 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: A10 done, the size budget is checked in CI. Everything the first switch
-(A11) needs is on `main` with the pull request of this branch.
+**Last updated:** 2026-12-22: the switch of the six sites (A11) is compared and open as pull requests, not merged.
 
 ## Branches
 
 | branch | state |
 |---|---|
-| `main` | what every site builds from; before this branch 4e13764, Quartz 4.5.2 with MathStruct's plugins |
-| `claude/sharp-cannon-8yw2cq` | the vault, `AGENTS.md`, `tools/` (survey, parity harness, baseline runner), `engine/` (the new engine: vault, slugs, markdown pipeline, list pages and redirects, feeds and search index, layout and components, client features, the site interface); `quartz/` unchanged; merged into `main` by pull request on 2026-12-22 |
+| `main` | what every site builds from: Quartz and, since 60c9b00, the new engine. **Without the fix of the git dates below, so no site may switch before the branch is merged** |
+| `claude/sharp-cannon-8yw2cq` | here: the fix of the git dates, this vault's site and its deployment (A14). In the six site repositories, a branch of the same name made from `master`: the switch commit |
 
 ## Done last
 
+- A11, prepared ([[The Switch 2026-12-22]]): the switch commits of the six sites, compared with
+  Quartz. The comparison found that the new engine dated notes by their first commit instead of
+  their last; fixed, with a test.
+- A14 ([[Backlog Done 2026-12]]): this vault's site and its deployment.
 - A10 ([[Backlog Done 2026-12]]): `tools/budget.sh`, and the job `budget` in CI: 10 KB
   of script and data a page. [[Q-ADR-0007 One configuration file per site]] is accepted.
 - A9 ([[Backlog Done 2026-12]], [[Q-ADR-0007 One configuration file per site]]): one configuration
@@ -32,8 +35,16 @@
 
 ## Next
 
-1. A11, the first switch. A site is built with Quartz until it has a `site.config.ts`. The order in
-   the A11 row begins with this vault's own site (A14), which needs an `index.md`.
+1. A11: merge the pull requests in this order, looking at each deployed site before the next:
+   [engine 15](https://github.com/MathStruct/Icosahedrite/pull/15) (this branch),
+   [Sophia 24](https://github.com/MathStruct/Sophia/pull/24),
+   [Moonkale 46](https://github.com/MathStruct/Moonkale/pull/46),
+   [LenticulumLM 1](https://github.com/MathStruct/LenticulumLM/pull/1),
+   [Lenticulum.jl 47](https://github.com/MathStruct/Lenticulum.jl/pull/47),
+   [CT-ML Wiki 1](https://github.com/MathStruct/CategoryTheory-ML-Wiki/pull/1),
+   [mathstruct.org 35](https://github.com/MathStruct/MathStruct.github.io/pull/35).
+   Then remove `tools/sites/`. This repository needs GitHub Pages switched on, source "GitHub
+   Actions".
 2. A15 can start any time.
 3. Daniel: whether section B is worth doing.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
@@ -43,7 +54,8 @@
 
 Fetch this branch before starting: another session may have pushed to it.
 
-Clone the six site repositories. Quartz: make a worktree of `main` (`git worktree add --detach
+Clone the six site repositories **with their full history**: a shallow clone dates every note
+alike, which hid the wrong dates until 2026-12-22. Quartz (a site's `master` before its switch): make a worktree of `main` (`git worktree add --detach
 ../engine-main origin/main`), then `tools/baseline.sh ../engine-main <out> <site repos…>`. The
 new engine: `ICOSAHEDRITE=1 tools/baseline.sh <this checkout> <out2>
 <site repos…>`. Tables with `npx tsx tools/survey.ts table <out>/*.survey.json` and
@@ -57,7 +69,7 @@ The size budget: `tools/budget.sh <out> <site repos…>`, about a minute with th
 
 The engine alone: `mathstruct/site.sh site vault [--serve]` builds this vault (into `site/public/`)
 or serves it, `SITE_CONFIG=tools/sites/<site>.config.ts QUARTZ_DIR=<this checkout> site/build.sh` in
-a site's repository that site. One at a time for each checkout: builds and the dev server share
+a site's repository that site (`ICOSAHEDRITE_DIR`, without `SITE_CONFIG`, once it has switched). One at a time for each checkout: builds and the dev server share
 `engine/.astro/`.
 
 ## Open
@@ -65,11 +77,12 @@ a site's repository that site. One at a time for each checkout: builds and the d
 - A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two
   emitters race for that file).
 - The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
-- The vault itself is not published (A14).
+- `tools/parity.ts` does not compare the dates shown on pages.
 - The repository is now `MathStruct/Icosahedrite` on GitHub, renamed ahead of the plan
   ([[Q-ADR-0004 The engine's name]]: at the first switch). GitHub redirects the old address, which the
-  sites' `build.sh` and this repository's links still have, as long as no new `MathStruct/quartz` is
-  made. The workflow `Check` goes by the owner now, not by the repository's name. The rest of the renaming stays with A11.
+  `build.sh` of a site that has not switched still has, as long as no new `MathStruct/quartz` is
+  made. The workflow `Check` goes by the owner now, not by the repository's name. The engine's checkout
+  in a site is still called `.quartz/` (`docs/quartz/`).
 - The parity harness counts quote marks and list looseness as differences, where the engine is the
   correct one ([[Markdown Pipeline 2026-12-17]]); they will show in every comparison until the
   switch.

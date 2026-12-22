@@ -1,11 +1,12 @@
 import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, test } from "node:test"
 import { createPipeline, renderMarkdown, renderNote, toHtmlString } from "../src/lib/markdown"
 import { slugIndex } from "../src/lib/path"
-import { datesOf } from "../src/lib/transformers/dates"
+import { datesOf, gitDates } from "../src/lib/transformers/dates"
 import { mathEngines } from "../src/lib/transformers/math"
 import { expandTransclusions } from "../src/lib/transformers/transclude"
 
@@ -278,6 +279,28 @@ describe("the markdown pipeline", () => {
 })
 
 describe("dates", () => {
+  test("git: the last commit that changed a file, not the first", () => {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "dates-")))
+    const git = (date: string, ...args: string[]) =>
+      execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+        env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date },
+      })
+    const commit = (day: string, ...files: string[]) => {
+      for (const f of files) fs.writeFileSync(path.join(dir, f), day)
+      git(`${day}T12:00:00Z`, "add", "-A")
+      git(`${day}T12:00:00Z`, "-c", "commit.gpgsign=false", "commit", "-qm", day)
+    }
+    git("2026-01-01T12:00:00Z", "init", "-q")
+    commit("2026-01-01", "Édited.md", "untouched.md")
+    commit("2026-01-02", "Édited.md")
+    commit("2026-01-03", "Édited.md")
+    const dates = gitDates(dir)!
+    const day = (f: string) => new Date(dates.get(path.join(dir, f))!).toISOString().slice(0, 10)
+    assert.equal(day("Édited.md"), "2026-01-03")
+    assert.equal(day("untouched.md"), "2026-01-01")
+    fs.rmSync(dir, { recursive: true })
+  })
+
   test("from the sources in order", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dates-"))
     const file = path.join(dir, "n.md")

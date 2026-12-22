@@ -2,7 +2,7 @@ import { siteConfig } from "./mathstruct/config"
 
 /**
  * Quartz configuration for the Lenticulum theory vault. The plugins, theme and fixes shared by all
- * MathStruct sites are in the preset (https://github.com/MathStruct/quartz,
+ * MathStruct sites are in the preset (https://github.com/MathStruct/Icosahedrite,
  * mathstruct/config.ts); this file only says what is particular to this vault.
  *
  * docs/site/build.sh stages the vault and builds it with this file; see docs/site/README.md.

@@ -40,7 +40,11 @@ export function gitDates(dir: string): Map<string, number> | undefined {
   let time = 0
   for (const line of log.split("\n")) {
     if (line.startsWith("\0")) time = Number(line.slice(1)) * 1000
-    else if (line && !dates.has(line)) dates.set(path.join(root, line), time)
+    else if (line) {
+      // the log is newest first, so a file's first mention is its last change
+      const file = path.join(root, line)
+      if (!dates.has(file)) dates.set(file, time)
+    }
   }
   return dates
 }

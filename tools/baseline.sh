@@ -4,7 +4,8 @@
 #
 #   tools/baseline.sh ENGINE_DIR OUT_DIR SITE_REPO...
 #
-# ENGINE_DIR  a checkout of this repository to build with (QUARTZ_DIR); for a baseline, a
+# ENGINE_DIR  a checkout of this repository to build with (ICOSAHEDRITE_DIR; QUARTZ_DIR in a site
+#             that has not switched, which is set too); for a baseline with Quartz, a
 #             worktree of main, so the checkout being worked on stays clean
 # OUT_DIR     receives, per site: <name>/public/ (the built site), <name>.survey.json,
 #             <name>.weight.json and <name>.log
@@ -35,6 +36,8 @@ if [[ "${ICOSAHEDRITE:-0}" == 1 ]]; then
   chmod +x "$shim/mathstruct/site.sh"
   ENGINE="$shim"
 fi
+
+export ICOSAHEDRITE_DIR="$ENGINE" QUARTZ_DIR="$ENGINE"
 
 # the config file a site is built with, and the site's path on the domain from its baseUrl
 # ("mathstruct.org/Sophia" -> /Sophia/)
@@ -67,11 +70,11 @@ for repo in "$@"; do
     site="$repo/site"
     content="$(sed -n 's/^CONTENT="\$HERE\/\(.*\)"$/\1/p' "$site/build.sh")"
     content="$(cd "$site/$content" && pwd)"
-    QUARTZ_DIR="$ENGINE" "$site/build.sh" "$public" >"$log" 2>&1 || { echo "   build failed, see $log"; continue; }
+    "$site/build.sh" "$public" >"$log" 2>&1 || { echo "   build failed, see $log"; continue; }
   elif [[ -x "$repo/docs/site/build.sh" ]]; then
     site="$repo/docs/site"
     content="$ENGINE/content" # staged there by the site's build script
-    QUARTZ_DIR="$ENGINE" VAULT_OUT="$public" VAULT_COMMENTS=1 "$site/build.sh" >"$log" 2>&1 || { echo "   build failed, see $log"; continue; }
+    VAULT_OUT="$public" VAULT_COMMENTS=1 "$site/build.sh" >"$log" 2>&1 || { echo "   build failed, see $log"; continue; }
   else
     echo "   no site/build.sh or docs/site/build.sh in $repo"
     continue

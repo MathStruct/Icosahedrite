@@ -7,6 +7,11 @@
 
 ## 2026-12-22
 
+A14: this vault as a site, <https://mathstruct.org/Icosahedrite/>: `vault/index.md`, and
+`.github/workflows/deploy.yaml`, which builds and deploys it on every push to `main`. The address is
+the repository's name, since GitHub Pages serves a project there. Not checked: the deployment, which
+runs first when this is on `main` and needs GitHub Pages switched on with the source "GitHub Actions".
+
 A10: the size budget in CI. `tools/budget.sh OUT_DIR SITE_REPO…` builds Quartz's docs
 (`tools/docs.config.ts`) and the given sites with the new engine, weighs them and fails if a page is
 over the budget of [[Q-SPEC-001 What a Site Relies On]] §6; the job `budget` of
