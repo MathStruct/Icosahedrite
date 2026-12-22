@@ -77,7 +77,7 @@ graph LR
 A1–A10 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026-12-17]],
 [[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]],
 [[Page Shell 2026-12-21]],
-[[Client Features 2026-12-22]]). Next the switch (A11): its commits are made and compared ([[The Switch 2026-12-22]]), Sophia and Moonkale merged. A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
+[[Client Features 2026-12-22]]). Next the switch (A11): its commits are made and compared ([[The Switch 2026-12-22]]), all but mathstruct.org merged. A15 can start now. Section B only if the switch is far off: B2 is the cheapest and helps the sites fix
 their links now.
 
 Sections C–E follow Daniel's phases (2026-12-17); parity comes first, and content loading stays

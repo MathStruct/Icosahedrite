@@ -7,21 +7,20 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Sophia and Moonkale have switched (A11) and are checked as deployed; four sites are open as pull requests.
+**Last updated:** 2026-12-22: five of the six sites have switched (A11) and are checked as deployed; mathstruct.org is open as a pull request.
 
 ## Branches
 
 | branch | state |
 |---|---|
-| `main` | what every site builds from: Quartz and the new engine, with the fix of the git dates (48cb394) |
-| `claude/sharp-cannon-8yw2cq` | here, restarted from `main`: the dates of Moonkale's `sophia/` notes. In the site repositories, a branch of the same name: the switch commit |
+| `main` | what every site builds from: Quartz and the new engine, with the fixes of the git dates (bb0e7bb) |
+| `claude/sharp-cannon-8yw2cq` | here, restarted from `main`: a space missing in the footer. In mathstruct.org's repository, a branch of the same name: the switch commit |
 
 ## Done last
 
-- A11, half done: engine 15, Sophia 24 and Moonkale 46 are merged. As deployed, all 360 and 603 URLs
-  of the old sitemaps load, and search and graph work ([[The Switch 2026-12-22]]). Moonkale's notes
-  under `sophia/` show the date of the build, as they did with Quartz; fixed on this branch, not on
-  `main` yet, and Moonkale has to be deployed again after it is merged.
+- A11, all but mathstruct.org: Sophia 24, Moonkale 46, LenticulumLM 1, Lenticulum.jl 47 and CT-ML
+  Wiki 1 are merged. As deployed, every URL of the old sitemaps loads, and search and graph work
+  ([[The Switch 2026-12-22]]). The dates of Moonkale's notes under `sophia/` are fixed and deployed.
 - A11, prepared ([[The Switch 2026-12-22]]): the switch commits of the six sites, compared with
   Quartz. The comparison found that the new engine dated notes by their first commit instead of
   their last; fixed, with a test.
@@ -39,14 +38,10 @@
 
 ## Next
 
-1. A11: merge this branch (the dates of linked folders and of merged files), then rerun Moonkale's
-   deploy workflow. Then merge the remaining pull requests in this order, looking at each deployed
-   site before the next:
-   [LenticulumLM 1](https://github.com/MathStruct/LenticulumLM/pull/1),
-   [Lenticulum.jl 47](https://github.com/MathStruct/Lenticulum.jl/pull/47),
-   [CT-ML Wiki 1](https://github.com/MathStruct/CategoryTheory-ML-Wiki/pull/1),
-   [mathstruct.org 35](https://github.com/MathStruct/MathStruct.github.io/pull/35).
-   Then remove `tools/sites/`.
+1. A11: merge this branch (the footer), then
+   [mathstruct.org 35](https://github.com/MathStruct/MathStruct.github.io/pull/35), and look at the
+   deployed site. Rerun the deploy workflows of the other five for the footer, or leave it to their
+   next push. Then remove `tools/sites/`.
 2. A15 can start any time.
 3. Daniel: whether section B is worth doing.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
