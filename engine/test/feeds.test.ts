@@ -22,7 +22,6 @@ const note = (id: string, day: number, data: Partial<FeedNote["data"]> = {}): Fe
     file: `${id}.md`,
     frontmatter: {},
     tags: [],
-    links: [],
     description: "",
     text: "",
     dates: { created: iso(31 - day), modified: iso(day), published: iso(1) },

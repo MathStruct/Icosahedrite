@@ -47,22 +47,15 @@ Sections C–E (A rows they need on the left; rows without dependencies left out
 
 ```mermaid
 graph LR
-  C22[C22 two-pass<br/>build] --> C1[C1 theorems]
-  C22 --> C4[C4 bibliography]
-  C22 --> C6[C6 contextual<br/>backlinks]
-  C22 --> C19[C19 popovers]
   C3[C3 macro<br/>preamble] --> C5[C5 symbol<br/>glossary]
-  C22 --> C5
   C12[C12 link<br/>health]
   C20[C20 branch<br/>previews]
   C12 --> C20
-  C22 --> D1[D1 cards and<br/>typed edges]
   D1 --> C10[C10 Pagefind<br/>facets]
   D1 --> D2[D2 card<br/>embeds]
   D1 --> D3[D3 typed<br/>backlinks]
   D1 --> D5[D5 card rail]
   D4[D4 split<br/>frame] --> D5
-  C22 --> E1[E1 symbol<br/>index]
   E1 --> E3[E3 anchored<br/>includes]
   E1 --> E4[E4 symbols<br/>in graph]
   D1 --> E4
@@ -74,7 +67,7 @@ A1–A11 and A13–A15 are done ([[Baseline 2026-12-17]], [[Engine Skeleton 2026
 [[Markdown Pipeline 2026-12-17]], [[List Pages 2026-12-18]], [[Feeds and Search 2026-12-21]],
 [[Page Shell 2026-12-21]],
 [[Client Features 2026-12-22]]). A11, the switch, is done ([[The Switch 2026-12-22]]). Quartz is
-retired (A13), and section B went with it. C12 can start.
+retired (A13), and section B went with it. C12 can start, and so can the rows that needed C22, the two-pass build.
 
 Sections C–E follow Daniel's phases (2026-12-17); parity comes first, and content loading stays
 apart from rendering (as in A7) so that cards and the index plug in as further content
@@ -83,7 +76,7 @@ collections and a pass, not as template rewrites.
 | phase | rows | done when |
 |---|---|---|
 | 1 parity | C10, C11 (C13 is done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
-| 2 index and math | C22, C1–C6, C12, C17–C19, C21 | theorems across pages, macros and glossary, contextual backlinks, popovers, dual-format math and diagrams with copy, subset fonts |
+| 2 index and math | (C22 is done) C1–C6, C12, C17–C19, C21 | theorems across pages, macros and glossary, contextual backlinks, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | C7–C9, C14, C15, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |

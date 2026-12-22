@@ -1,12 +1,13 @@
 /**
  * What the dev server's two halves share: the loader, which Vite bundles with the pages, and the
- * request handler of `preview.ts`, which runs beside them; in a build, the loader and what runs
- * after the pages (`../integration.ts`). Each has its own copy of this module,
+ * request handler of `preview.ts`, which runs beside them; in a build, the loader, the pages and
+ * what runs after them (`../integration.ts`). Each has its own copy of this module,
  * so the state is kept on `globalThis`.
  */
 import { watch, type FSWatcher } from "node:fs"
 import path from "node:path"
 import type { Ambiguous } from "./publishedUrls"
+import type { SiteIndex } from "./siteIndex"
 
 interface Live {
   /** the slugs of the notes and of their aliases */
@@ -15,8 +16,8 @@ interface Live {
   brokenLinks: string[]
   /** those of them by a name that several files have */
   ambiguousLinks: Ambiguous[]
-  /** the files that the build publishes (`brokenLinks.ts`) */
-  files: ReadonlySet<string>
+  /** what pass 1 knows of the notes (`siteIndex.ts`) */
+  index: SiteIndex
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -28,7 +29,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   pages: [],
   brokenLinks: [],
   ambiguousLinks: [],
-  files: new Set(),
+  index: { redirects: new Map(), links: new Map(), backlinks: new Map(), files: new Set() },
   version: 0,
   watchers: new Map(),
 }) as Live

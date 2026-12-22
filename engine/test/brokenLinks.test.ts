@@ -10,6 +10,7 @@ import {
   markBrokenLinks,
   publishedFiles,
 } from "../src/lib/brokenLinks"
+import { buildListings } from "../src/lib/listing"
 import { renderMarkdown, toHtmlString } from "../src/lib/markdown"
 import { slugIndex } from "../src/lib/path"
 
@@ -22,7 +23,7 @@ test("published are notes, folders, tags, aliases, attachments and static files"
   fs.writeFileSync(path.join(vault, "public/old.png"), "")
   try {
     const files = await publishedFiles(
-      [note("index"), note("a/Note", { tags: ["x/y"], aliases: ["Old"] })],
+      buildListings([note("index"), note("a/Note", { tags: ["x/y"], aliases: ["Old"] })], ""),
       { vault, ignorePatterns: [], static: path.join(vault, "none"), rss: false, addedPaths: [] },
       path.join(vault, "public"),
     )

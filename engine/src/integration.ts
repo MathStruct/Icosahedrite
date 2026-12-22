@@ -82,7 +82,7 @@ export function publishedUrls(site: SiteConfig): AstroIntegration {
     hooks: {
       "astro:build:done": async ({ dir, logger }) => {
         const out = fileURLToPath(dir)
-        await writeFile(path.join(out, urlList), JSON.stringify(urlsOf(live.files)))
+        await writeFile(path.join(out, urlList), JSON.stringify(urlsOf(live.index.files)))
         const gate = gateOf()
         if (gate === "off") return
         let previous: Previous | undefined
@@ -97,7 +97,7 @@ export function publishedUrls(site: SiteConfig): AstroIntegration {
           logger.info(`nothing is published at ${site.baseUrl} yet`)
           return
         }
-        const lost = lostSince(previous, live.files, live.ambiguousLinks, site)
+        const lost = lostSince(previous, live.index.files, live.ambiguousLinks, site)
         if (lost.tags.length) logger.info(`tag pages that are gone: ${lost.tags.join(", ")}`)
         const problem = describeLost(lost)
         if (!problem) {

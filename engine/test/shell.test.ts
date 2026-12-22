@@ -12,6 +12,7 @@ const site = {
   static: "",
   tikzCache: "",
 }
+const none = { backlinks: new Map() }
 const day = (n: number) => `2026-01-0${n}T00:00:00.000Z`
 const note = (id: string, data: Partial<ShellNote["data"]> = {}): ShellNote => ({
   id,
@@ -20,7 +21,6 @@ const note = (id: string, data: Partial<ShellNote["data"]> = {}): ShellNote => (
     file: `${id}.md`,
     frontmatter: {},
     tags: [],
-    links: [],
     dates: { created: day(1), modified: day(1), published: day(1) },
     ...data,
   },
@@ -31,8 +31,14 @@ test("the explorer lists folders first, by title, numbers by value, without tag 
   const notes = ["Note 10", "Note 9", "b/x", "a/y", "src/z", "tags/t", "index"].map((id) =>
     note(id),
   )
-  assert.deepEqual(titles(buildShell(notes, site).tree), ["a", "b", "src", "Note 9", "Note 10"])
-  assert.deepEqual(titles(buildShell(notes, { ...site, folderOrder: ["src"] }).tree), [
+  assert.deepEqual(titles(buildShell(notes, site, none).tree), [
+    "a",
+    "b",
+    "src",
+    "Note 9",
+    "Note 10",
+  ])
+  assert.deepEqual(titles(buildShell(notes, { ...site, folderOrder: ["src"] }, none).tree), [
     "src",
     "a",
     "b",
@@ -45,6 +51,7 @@ test("the explorer is open down to the page, and only there", () => {
   const { explorer } = buildShell(
     [note("a/b/One"), note("a/Two"), note("ab/Three"), note("only/index", { title: "Only" })],
     site,
+    none,
   )
   const html = explorer("a/b/One")
   assert.match(html, /<details open><summary><a href="\/Site\/a\/">a<\/a>/)
@@ -71,6 +78,7 @@ test("breadcrumbs name folders by their index note, else by the folder", () => {
       }),
     ],
     site,
+    none,
   )
   assert.deepEqual(breadcrumbs("my-folder/sub-folder/A-Note"), [
     { title: "Home", href: "/Site/" },
@@ -81,38 +89,21 @@ test("breadcrumbs name folders by their index note, else by the folder", () => {
   assert.deepEqual(breadcrumbs("tags/none"), [])
 })
 
-test("backlinks are the notes linking to a page, once each, without translations", () => {
-  const { backlinks } = buildShell(
-    [
-      note("Target"),
-      note("folder/index"),
-      note("B", { links: ["/Site/Target", "/Site/folder/"] }),
-      note("A", { links: ["/Site/Target"] }),
-      note("A-zh", { links: ["/Site/Target"], translation: { lang: "zh", original: "A" } }),
-    ],
-    site,
-  )
-  assert.deepEqual(
-    backlinks("Target").map(({ href }) => href),
-    ["/Site/A", "/Site/B"],
-  )
-  assert.deepEqual(
-    backlinks("folder/index").map(({ href }) => href),
-    ["/Site/B"],
-  )
-  assert.deepEqual(backlinks("A"), [])
+test("a page's backlinks are the index's, with titles and URLs", () => {
+  const { backlinks } = buildShell([note("a/index", { title: "A" }), note("B")], site, {
+    backlinks: new Map([["B", ["a/index"]]]),
+  })
+  assert.deepEqual(backlinks("B"), [{ title: "A", href: "/Site/a/" }])
+  assert.deepEqual(backlinks("a/index"), [])
 })
 
 test("recent notes are the newest of a folder, if the site wants them", () => {
   const dated = (id: string, n: number) =>
     note(id, { dates: { created: day(n), modified: day(1), published: day(1) } })
   const notes = [dated("blog/index", 9), dated("blog/Old", 1), dated("blog/New", 3), dated("X", 5)]
-  assert.equal(buildShell(notes, site).recent, undefined)
-  const { recent } = buildShell(notes, {
-    ...site,
-    defaultDateType: "created",
-    recentNotes: { limit: 1, folder: "blog/" },
-  })
+  assert.equal(buildShell(notes, site, none).recent, undefined)
+  const dates = { defaultDateType: "created", recentNotes: { limit: 1, folder: "blog/" } } as const
+  const { recent } = buildShell(notes, { ...site, ...dates }, none)
   assert.deepEqual(
     recent?.notes.map(({ title }) => title),
     ["New"],
