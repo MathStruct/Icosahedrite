@@ -7,6 +7,13 @@
 
 ## 2026-12-22
 
+A11: the six sites switched, each by the merge of one pull request (Sophia 24, Moonkale 46,
+LenticulumLM 1, Lenticulum.jl 47, CT-ML Wiki 1, mathstruct.org 35) and checked as deployed: no URL
+of an old sitemap is lost ([[The Switch 2026-12-22]]). `tools/sites/` is gone, the same files being in
+the sites, and so is `ICOSAHEDRITE=1`: `tools/baseline.sh` builds a site with the engine it is
+configured for. FiniteFields, a seventh site that no list here named, is a pull request of its own;
+the search of every site now includes it.
+
 A14: this vault as a site, <https://mathstruct.org/Icosahedrite/>: `vault/index.md`, and
 `.github/workflows/deploy.yaml`, which builds and deploys it on every push to `main`. The address is
 the repository's name, since GitHub Pages serves a project there. Not checked: the deployment, which

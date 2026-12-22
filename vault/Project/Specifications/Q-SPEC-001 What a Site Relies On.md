@@ -132,7 +132,7 @@ The budget (accepted 2026-12-22; the baseline is [[QP-001 Every page downloads e
 missing or added between two builds, broken links from every URL a page is served at, the pages
 each page's content links to, listings, where redirects lead), §5 (files missing) and §6 (bytes per page, static and
 in the browser); `tools/survey.ts` (A1): §3; `tools/baseline.sh` runs both over the sites, with
-Quartz or (`ICOSAHEDRITE=1`) the new engine. `tools/slugs.test.ts`: §4.1, §4.2 and link
+the engine each is configured for. `tools/slugs.test.ts`: §4.1, §4.2 and link
 resolution, the new engine against Quartz's functions. `tools/budget.ts`
 (A10): §6, in CI.
 

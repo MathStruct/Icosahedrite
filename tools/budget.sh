@@ -6,7 +6,7 @@
 #   tools/budget.sh OUT_DIR [SITE_REPO...]
 #
 # OUT_DIR and SITE_REPO are those of tools/baseline.sh. Needs Playwright with Chromium, installed
-# globally (NODE_PATH). A site need not have switched: tools/sites/<repo>.config.ts is used then.
+# globally (NODE_PATH).
 set -euo pipefail
 
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,7 +29,7 @@ SITE_CONFIG="$TOOLS/docs.config.ts" "$ENGINE/mathstruct/site.sh" "$OUT/docs/site
   --out "$OUT/docs.weight.json" >/dev/null &
 docs=$!
 if [[ $# -gt 0 ]]; then
-  ICOSAHEDRITE=1 BROWSER_PAGES=kinds "$TOOLS/baseline.sh" "$ENGINE" "$OUT" "$@"
+  BROWSER_PAGES=kinds "$TOOLS/baseline.sh" "$ENGINE" "$OUT" "$@"
   for repo in "$@"; do
     name="$(basename "$(cd "$repo" && pwd)")"
     [[ -f "$OUT/$name.weight.json" ]] || { tail -30 "$OUT/$name.log"; exit 1; }

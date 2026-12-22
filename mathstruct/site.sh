@@ -13,7 +13,7 @@
 # --serve serves on http://localhost:8080 and shows a note again when it changes.
 #
 # Environment: SITE_BASEURL replaces the site's baseUrl (a preview build). SITE_CONFIG names a
-# site.config.ts elsewhere, to try the new engine on a site that has not switched.
+# site.config.ts elsewhere.
 #
 # Sites do not call this directly but through their own site/build.sh, which first fetches
 # this repository (see MATHSTRUCT.md).
