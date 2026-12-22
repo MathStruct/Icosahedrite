@@ -35,8 +35,22 @@ file three times; now the 1,851 notes compared (all sites but LenticulumLM) show
 What still differs in the lists: notes of the same date in another order, and folders without a
 note, which Quartz dates by the time of the build and the new engine by their newest note.
 
+## As deployed
+
+Checked on 2026-12-22 after each deployment, with throwaway scripts (not in the repository): every
+URL of the old sitemap loads (Sophia 360, Moonkale 603), and the search and the graph work in
+Chromium. Of the links on the front page and some notes (Sophia 15, Moonkale 25), none is broken on
+Sophia and two on Moonkale: `[[Overview]]`, which two notes are named, and `[[Prompt26]]`, which is
+not published.
+
+Moonkale's notes under `sophia/` all showed the date of the build. The comparison above could not
+find it, since Quartz showed the same: neither engine followed `markdown/sophia`, a symbolic link, to
+the path git knows. Nor does `git log` list the files a merge adds, as the one that brought Sophia
+into Moonkale did (358 notes). Both are fixed in the new engine, with tests. Reading merges moves no
+date on the five other sites, and dates two notes of Lenticulum.jl that had none.
+
 ## Not checked
 
-- The sites as deployed; the sites' own workflows (GitHub Actions, Documenter for the two
+- The four sites not yet switched, as deployed; their own workflows (GitHub Actions, Documenter for the two
   Lenticulum sites), and preview builds of Lenticulum.jl.
 - Comments (giscus) and TikZ's fonts: their hosts could not be reached from the container.

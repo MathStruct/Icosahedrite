@@ -7,17 +7,21 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: the switch of the six sites (A11) is compared and open as pull requests, not merged.
+**Last updated:** 2026-12-22: Sophia and Moonkale have switched (A11) and are checked as deployed; four sites are open as pull requests.
 
 ## Branches
 
 | branch | state |
 |---|---|
-| `main` | what every site builds from: Quartz and, since 60c9b00, the new engine. **Without the fix of the git dates below, so no site may switch before the branch is merged** |
-| `claude/sharp-cannon-8yw2cq` | here: the fix of the git dates, this vault's site and its deployment (A14). In the six site repositories, a branch of the same name made from `master`: the switch commit |
+| `main` | what every site builds from: Quartz and the new engine, with the fix of the git dates (48cb394) |
+| `claude/sharp-cannon-8yw2cq` | here, restarted from `main`: the dates of Moonkale's `sophia/` notes. In the site repositories, a branch of the same name: the switch commit |
 
 ## Done last
 
+- A11, half done: engine 15, Sophia 24 and Moonkale 46 are merged. As deployed, all 360 and 603 URLs
+  of the old sitemaps load, and search and graph work ([[The Switch 2026-12-22]]). Moonkale's notes
+  under `sophia/` show the date of the build, as they did with Quartz; fixed on this branch, not on
+  `main` yet, and Moonkale has to be deployed again after it is merged.
 - A11, prepared ([[The Switch 2026-12-22]]): the switch commits of the six sites, compared with
   Quartz. The comparison found that the new engine dated notes by their first commit instead of
   their last; fixed, with a test.
@@ -35,16 +39,14 @@
 
 ## Next
 
-1. A11: merge the pull requests in this order, looking at each deployed site before the next:
-   [engine 15](https://github.com/MathStruct/Icosahedrite/pull/15) (this branch),
-   [Sophia 24](https://github.com/MathStruct/Sophia/pull/24),
-   [Moonkale 46](https://github.com/MathStruct/Moonkale/pull/46),
+1. A11: merge this branch (the dates of linked folders and of merged files), then rerun Moonkale's
+   deploy workflow. Then merge the remaining pull requests in this order, looking at each deployed
+   site before the next:
    [LenticulumLM 1](https://github.com/MathStruct/LenticulumLM/pull/1),
    [Lenticulum.jl 47](https://github.com/MathStruct/Lenticulum.jl/pull/47),
    [CT-ML Wiki 1](https://github.com/MathStruct/CategoryTheory-ML-Wiki/pull/1),
    [mathstruct.org 35](https://github.com/MathStruct/MathStruct.github.io/pull/35).
-   Then remove `tools/sites/`. This repository needs GitHub Pages switched on, source "GitHub
-   Actions".
+   Then remove `tools/sites/`.
 2. A15 can start any time.
 3. Daniel: whether section B is worth doing.
 4. Sections C–E (Daniel's specification v2, added 2026-12-17) follow parity: phase 2 starts with
@@ -74,6 +76,9 @@ a site's repository that site (`ICOSAHEDRITE_DIR`, without `SITE_CONFIG`, once i
 
 ## Open
 
+- Moonkale's CI (not the site) fails in `live-preview-properties`: twice on 2026-12-22 on the same
+  commit, probably since Playwright, which its CI does not pin, brings Firefox 162 instead of 159.
+  Not confirmed, not fixed; it belongs to Moonkale.
 - A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two
   emitters race for that file).
 - The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
