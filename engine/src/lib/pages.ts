@@ -8,9 +8,11 @@ import { visit } from "unist-util-visit"
 import { brokenLinks, markBrokenLinks } from "./brokenLinks"
 import type { RenderedNote } from "./markdown"
 import { pageHref } from "./path"
+import { fillReferences, fillText, missingBlocks } from "./references"
 import type { SiteIndex } from "./siteIndex"
 import type { Feature } from "./transformers/data"
 import { slugOfUrl } from "./transformers/links"
+import { localeOf } from "./transformers/theorems"
 import { expandTransclusions } from "./transformers/transclude"
 
 export interface PageContext {
@@ -19,6 +21,8 @@ export interface PageContext {
   notes: ReadonlyMap<string, RenderedNote>
   base: string
   addedPaths: readonly string[]
+  /** the site's language */
+  locale: string
   /** the title of a link to nothing published */
   notFoundText: string
   warn: (message: string) => void
@@ -30,6 +34,11 @@ export interface RenderedPage {
   features: Feature[]
   /** the targets of the note's own links that are not published */
   broken: string[]
+  /** its links to blocks that their page does not have, `Note#^id` */
+  missing: string[]
+  /** the note's text and description, with the theorems' names */
+  text: string
+  description: string
 }
 
 /** links to a redirect page made to go where it leads: a redirect loses the anchor */
@@ -59,7 +68,17 @@ export function renderPage(slug: string, ctx: PageContext): RenderedPage {
     }
     expandTransclusions(tree, slug, lookup, ctx.warn)
   }
+  const locale = localeOf(note.frontmatter, note.translation, ctx.locale)
+  for (const feature of fillReferences(tree, index, locale)) features.add(feature)
   followRedirects(tree, index, base)
   markBrokenLinks(tree, check, ctx.notFoundText)
-  return { tree, features: [...features].sort(), broken: brokenLinks(note.tree, check) }
+  const filled = (text: string) => fillText(text, note.tree, index)
+  return {
+    tree,
+    features: [...features].sort(),
+    broken: brokenLinks(note.tree, check),
+    missing: missingBlocks(note.tree, index),
+    text: filled(note.text),
+    description: filled(note.description),
+  }
 }

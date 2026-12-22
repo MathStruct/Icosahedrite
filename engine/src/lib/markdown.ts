@@ -6,10 +6,10 @@
  *
  * - before parsing: comments, callout titles, wikilinks (`ofmText`);
  * - markdown: the title heading, TikZ, tabs, wikilinks and embeds, highlights, arrows, tags,
- *   video embeds, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
+ *   video embeds, theorems, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
- *   links (root-relative, Q-SPEC-001 §4.5), translations, the words around links, the
+ *   links (root-relative, Q-SPEC-001 §4.5), translations, the count of theorems, the words around links, the
  *   description, math.
  *
  * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
@@ -30,6 +30,7 @@ import { unified, type Processor } from "unified"
 import { visit } from "unist-util-visit"
 import { VFile } from "vfile"
 import { slugIndex, type SlugIndex } from "./path"
+import { rehypeReferences } from "./references"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
 import { rehypeLinkContexts } from "./transformers/linkContexts"
 import { rehypeLinks } from "./transformers/links"
@@ -51,6 +52,12 @@ import {
 } from "./transformers/ofm"
 import { rehypeMermaid, remarkMermaid } from "./transformers/mermaid"
 import { remarkTabs } from "./transformers/tabs"
+import {
+  rehypeTheoremNames,
+  rehypeTheorems,
+  remarkTheorems,
+  type Theorem,
+} from "./transformers/theorems"
 import { remarkTikz } from "./transformers/tikz"
 import { rehypeTranslations } from "./transformers/translations"
 
@@ -60,6 +67,8 @@ export interface RenderContext {
   base: string
   /** every slug of the build (default: those of `index`) */
   slugs?: ReadonlySet<string>
+  /** the site's language, for "Theorem" and the like (default English) */
+  locale?: string
   /** the math engines, tried in order (default KaTeX) */
   math?: MathEngine[]
   /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
@@ -89,10 +98,12 @@ export interface RenderedNote {
   /** the words around the note's links, as HTML, by the slug linked to */
   linkContexts: Record<string, string>
   blocks: Record<string, Element>
+  /** the theorems with an id, by it */
+  theorems: Record<string, Theorem>
   features: Feature[]
   translation?: { lang: string; original?: string }
   translations?: Record<string, string>
-  /** problems to report (math or a diagram that did not render) */
+  /** problems to report (math or a diagram that did not render, an id used twice) */
   messages: string[]
 }
 
@@ -122,6 +133,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(remarkTabs)
       .use(remarkOfm)
       .use(remarkVideoEmbed)
+      .use(remarkTheorems)
       .use(remarkCallouts)
       .use(remarkMermaid)
       .use(remarkGfm)
@@ -141,6 +153,8 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(rehypeAutolinkHeadings, headingAnchor)
       .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
       .use(rehypeTranslations(slugs, ctx.base))
+      .use(rehypeReferences)
+      .use(rehypeTheorems({ engines, locale: ctx.locale ?? "en" }))
       .use(rehypeLinkContexts(engines))
       .use(rehypeDescription)
       .use(
@@ -149,6 +163,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
           katexOptions: { throwOnError: false, strict: false },
         }),
       )
+      .use(rehypeTheoremNames)
       .use(rehypeTableContainers)
       // after the text for search is taken, which has a diagram as it is written
       .use(rehypeMermaid)
@@ -178,6 +193,7 @@ export async function renderNote(
     links: file.data.links ?? [],
     linkContexts: file.data.linkContexts ?? {},
     blocks: file.data.blocks ?? {},
+    theorems: file.data.theorems ?? {},
     features: [...(file.data.features ?? [])].sort(),
     translation: file.data.translation,
     translations: file.data.translations,

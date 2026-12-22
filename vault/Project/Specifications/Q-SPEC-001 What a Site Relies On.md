@@ -61,6 +61,7 @@ Notes are markdown with optional YAML frontmatter. The full counts per site are 
 | ` ```tikz ` fences (TikZJax format) | four (72 notes) | SVG at build time, cached, dark-mode variant |
 | ` ```mermaid ` fences | Moonkale (26 notes), Lenticulum.jl | rendered in the browser; by the new engine at build time |
 | callouts `> [!type]` (note, important, warning, success, tip, info, quote) | four (113 notes) | |
+| theorems `> [!theorem] Name` and the like, with an id, and links to them ([[Q-ADR-0009 Theorems are callouts with an id]]) | none | since 2026-12-22 |
 | code with syntax highlighting (sh, haskell, julia, rust, toml, sql, cypher, datalog, …) | all six | |
 | markdown links to notes `[a](b)`, images `![](…)` | five | |
 | block ids `^id` | LenticulumLM, Lenticulum.jl (292 uses) | link targets |

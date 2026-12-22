@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-22, Claude).** Related: [[Backlog C Site Improvements]] (C1), [[Q-SPEC-002 The Two Passes and the Index]] (its open question on numbers in embeds), [[Q-ADR-0002 Static, small and not bound to Obsidian]].
+> **Status: accepted (2026-12-22, Daniel; proposed by Claude).** Related: [[Backlog C Site Improvements]] (C1), [[Q-SPEC-002 The Two Passes and the Index]] (its open question on numbers in embeds), [[Q-ADR-0002 Static, small and not bound to Obsidian]].
 
 > Sources: Daniel, 2026-12-17 (*Icosahedrite: Feature & Architecture Specification (v2)*, theorem environments); the six sites' notes as of 2026-12-22, counted with `git grep`; the engine and Moonkale's `packages/code-view/src/native_markdown_callouts.rs`.
 
@@ -38,8 +38,6 @@ specification writes them `:::theorem` and links them `[[note#thm:yoneda]]`. Wha
 
 ## Decision
 
-Proposed; Daniel decides.
-
 ### §1 Writing one
 
 ```markdown
@@ -73,7 +71,7 @@ Proposed; Daniel decides.
 ### §4 Not in C1
 
 1. Proofs: folding is C2's.
-2. The Lean badge (`formalized:`): no note would use it yet, and it needs a choice of the page it links to. It moves to a row of its own.
+2. The Lean badge (`formalized:`): no note would use it yet, and it needs a choice of the page it links to. It is C23.
 3. Turning the bold paragraphs of today into callouts: a commit in each of the two sites afterwards, read by Daniel. Until then they look as they do now.
 
 ## Consequences

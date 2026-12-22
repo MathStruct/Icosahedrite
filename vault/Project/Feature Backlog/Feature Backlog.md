@@ -76,11 +76,11 @@ collections and a pass, not as template rewrites.
 | phase | rows | done when |
 |---|---|---|
 | 1 parity | C10, C11 (C13 is done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
-| 2 index and math | (C22 and C6 are done) C1–C5, C12, C17–C19, C21 | theorems across pages, macros and glossary, popovers, dual-format math and diagrams with copy, subset fonts |
+| 2 index and math | (C1, C6 and C22 are done) C2–C5, C12, C17–C19, C21 | macros and glossary, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | C7–C9, C14, C15, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |
 
-Daniel's highest by impact per byte: C1, C6 (done), C10, C19, C21. C2, C3 and C21 need nothing open and
+Daniel's highest by impact per byte: C1 and C6 (done), C10, C19, C21. C2, C3 and C21 need nothing open and
 could start beside phase 1. C16 is done with A8 (prefetching, no client router), and C19 builds on
 A8's link previews.

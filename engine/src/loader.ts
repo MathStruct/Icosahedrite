@@ -44,6 +44,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             index: vault.index,
             base,
             slugs: new Set(vault.slugs),
+            locale: site.locale,
             math: mathEngines(site.math),
             tikzCache: site.tikzCache,
           })
@@ -72,8 +73,8 @@ export function vaultLoader(site: SiteConfig): Loader {
         const notes = new Map(Array.from(rendered, ([slug, { note }]) => [slug, note]))
         const index = await buildSiteIndex(
           vault.notes.map(({ slug, file, aliases }) => {
-            const { title, tags, links, linkContexts, translation } = notes.get(slug)!
-            return { slug, file, aliases, title, tags, links, linkContexts, translation }
+            const { tree: _, ...note } = notes.get(slug)!
+            return { ...note, slug, file, aliases }
           }),
           site,
           base,
@@ -84,6 +85,7 @@ export function vaultLoader(site: SiteConfig): Loader {
           notes,
           base,
           addedPaths: site.addedPaths,
+          locale: site.locale,
           notFoundText: stringsFor(site.locale).notFoundText,
           warn: (m) => logger.warn(m),
         }
@@ -97,6 +99,7 @@ export function vaultLoader(site: SiteConfig): Loader {
           const r = notes.get(note.slug)!
           const page = renderPage(note.slug, context)
           if (page.broken.length) broken.push(describeBroken(note.file, page.broken, vault.index))
+          for (const target of page.missing) logger.warn(`${note.file}: there is no ${target}`)
           for (const target of page.broken) {
             const slugs = vault.index.get(target) ?? []
             if (slugs.length > 1) ambiguous.push({ file: note.file, target, slugs })
@@ -118,8 +121,8 @@ export function vaultLoader(site: SiteConfig): Loader {
               aliases: note.aliases,
               tags: r.tags,
               toc: r.toc,
-              description: r.description,
-              text: r.text,
+              description: page.description,
+              text: page.text,
               features: page.features,
               translation: r.translation,
               translations: r.translations,
@@ -146,7 +149,10 @@ export function vaultLoader(site: SiteConfig): Loader {
             ? `${vault.notes.length} notes from ${vault.dir}`
             : `${changed} of ${vault.notes.length} notes rendered again`,
         )
-        if (failed) logger.warn(`${failed} notes with math or diagrams that did not render`)
+        if (failed)
+          logger.warn(
+            `${failed} notes with warnings: math or diagrams that did not render, or ids used twice`,
+          )
       }
 
       await update()

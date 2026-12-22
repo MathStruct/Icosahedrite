@@ -7,6 +7,23 @@
 
 ## 2026-12-22
 
+C1: theorems ([[Q-ADR-0009 Theorems are callouts with an id]]). `> [!theorem] Yoneda` with an id is shown as "Theorem 3 (Yoneda)." before its text; so are
+lemmas, propositions, corollaries, conjectures (one count through the note), definitions, examples and remarks (by
+name). A link `[[Note#^thm-yoneda]]` reads "Theorem 3 (Yoneda) in *Note*", also in the words around a backlink, in
+the search and in descriptions. The words are English, German or Chinese, by the language of the note. Code:
+`engine/src/lib/transformers/theorems.ts` (pass 1), `engine/src/lib/references.ts` (pass 2), `targets` of the index
+([[Q-SPEC-002 The Two Passes and the Index]] §2).
+
+The build now warns of a block id used twice, and of a link or an embed whose block is not there. A link to an id with
+capital letters works; before, the browser did not find it, and an embed of it showed only a link.
+
+Checked: six sites built with `main` and with this have the same content, file for file; no note uses the new kinds
+yet, and none has a missing block. Six notes of Lenticulum.jl and the CT-ML Wiki, turned into the new form in a copy: Lenticulum.jl's
+numbers come out as counted there by hand. The dev server follows a number that changes. No script is added, and a
+page with a theorem loads one small stylesheet.
+
+The Lean badge is now C23. The notes themselves are not changed.
+
 C6: contextual backlinks. Under each backlink stand the words around the link: its sentence, or up to 200 characters
 of it, or the row of a table. Of a note's links to the page, the first counts that says something: three words or
 more beside links, so "Related: A, B" gives none, and a note with nothing better is listed by its title only.
