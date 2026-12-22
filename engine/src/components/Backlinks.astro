@@ -1,10 +1,10 @@
 ---
 import { stringsFor } from "../lib/strings"
-import type { Crumb } from "../lib/tree"
+import type { BacklinkItem } from "../lib/shell"
 
 interface Props {
   locale: string
-  notes: Crumb[]
+  notes: BacklinkItem[]
 }
 
 const { notes } = Astro.props
@@ -18,9 +18,10 @@ const strings = stringsFor(Astro.props.locale)
         {strings.backlinks}
       </h2>
       <ul class="scroll-list">
-        {notes.map(({ title, href }) => (
+        {notes.map(({ title, href, context }) => (
           <li>
             <a href={href}>{title}</a>
+            {context && <p set:html={context} />}
           </li>
         ))}
       </ul>
@@ -36,5 +37,24 @@ const strings = stringsFor(Astro.props.locale)
     &:hover {
       color: var(--dark);
     }
+  }
+  /* the words around the link (`lib/transformers/linkContexts.ts`) */
+  .backlinks p {
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--tertiary);
+    overflow-wrap: anywhere;
+  }
+  .backlinks b {
+    font-weight: 600;
+    color: var(--darkgray);
+  }
+  /* what browsers do not take from the attribute; without a transform a letter is not italic */
+  .backlinks [mathvariant^="bold"] {
+    font-weight: 700;
+  }
+  .backlinks :is([mathvariant="bold"], [mathvariant^="sans"]) {
+    text-transform: none;
   }
 </style>

@@ -36,9 +36,18 @@ test("backlinks are the notes linking to a page, by title, without translations"
     new Map([["Old", "T"]]),
     "/S",
   )
-  assert.deepEqual(backlinks.get("T"), ["y", "x"])
-  assert.deepEqual(backlinks.get("f/index"), ["x"])
+  assert.deepEqual(backlinks.get("T"), [{ from: "y" }, { from: "x" }])
+  assert.deepEqual(backlinks.get("f/index"), [{ from: "x" }])
   assert.equal(backlinks.get("x"), undefined)
+})
+
+test("a backlink has the words around the link, through a redirect too", () => {
+  const { backlinks } = linkIndex(
+    [note("x", ["/S/Old"], { linkContexts: { Old: "as in <b>T</b>" } }), note("T")],
+    new Map([["Old", "T"]]),
+    "/S",
+  )
+  assert.deepEqual(backlinks.get("T"), [{ from: "x", context: "as in <b>T</b>" }])
 })
 
 async function pages(bodies: Record<string, string>, redirects: [string, string][]) {

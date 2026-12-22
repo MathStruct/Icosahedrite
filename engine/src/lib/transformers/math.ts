@@ -49,7 +49,10 @@ export function mathEngines(value: unknown): MathEngine[] {
   return engines
 }
 
-function chainFor(frontmatter: Record<string, unknown> | undefined, configured: MathEngine[]) {
+export function chainFor(
+  frontmatter: Record<string, unknown> | undefined,
+  configured: MathEngine[],
+) {
   const declared = frontmatter?.math ?? frontmatter?.mathEngine
   if (typeof declared !== "string") return configured
   const key = declared.trim().toLowerCase()
@@ -59,7 +62,7 @@ function chainFor(frontmatter: Record<string, unknown> | undefined, configured: 
 }
 
 /** Typst never spells an operator as a backslash command; LaTeX almost always does */
-function looksLikeLatex(src: string): boolean {
+export function looksLikeLatex(src: string): boolean {
   return /\\[a-zA-Z]/.test(src)
 }
 

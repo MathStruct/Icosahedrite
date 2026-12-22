@@ -59,6 +59,19 @@
         max-height: 24rem;
       }
     }
+    /* the backlinks, with the words around each, get what the contents leave, and never nothing */
+    & > .backlinks {
+      @media (min-width: 1200.02px) {
+        flex: 1 1 0;
+        min-height: min(12rem, 40%);
+      }
+      @media (max-width: 800px) {
+        flex-basis: 100%;
+      }
+    }
+    @media (max-width: 800px) {
+      flex-wrap: wrap;
+    }
   }
 }
 

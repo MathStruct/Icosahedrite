@@ -31,7 +31,7 @@ Pages are named by their full slug (`a/index` for a folder's page).
 |---|---|---|
 | `redirects` | the page each redirect page (an alias) leads to | pass 2 |
 | `links` | what each note links to, pages and files, published or not, each once, aliases resolved | graph |
-| `backlinks` | the notes that link to a page, by title, translations left out | shell |
+| `backlinks` | the notes that link to a page, by title, translations left out; with each, the words around its link, as HTML (C6) | shell |
 | `files` | the files that the build publishes | pass 2 (broken links), C13's list of URLs |
 
 ### §3 What pass 2 fills in
@@ -55,7 +55,6 @@ Pages are named by their full slug (`a/index` for a folder's page).
 |---|---|
 | C1 | theorem environments by note and label: number, kind, title |
 | C4 | bibliography entries by key |
-| C6 | for each backlink, the block around the link |
 | C7 | related notes by score |
 | C19 | the fragments its popovers show |
 | D1 | cards by id, typed edges |

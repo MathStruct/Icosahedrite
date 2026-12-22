@@ -23,6 +23,12 @@ export interface ShellNote {
   }
 }
 
+/** a note that links to the page */
+export interface BacklinkItem extends Crumb {
+  /** the words around its link, as HTML */
+  context?: string
+}
+
 interface RecentNote extends Crumb {
   date: string
   authors: Author[]
@@ -35,7 +41,7 @@ export interface Shell {
   explorer(slug: string): string
   breadcrumbs(slug: string): Crumb[]
   /** the notes that link to `slug`, by title */
-  backlinks(slug: string): Crumb[]
+  backlinks(slug: string): BacklinkItem[]
   recent: { notes: RecentNote[]; more: number; href?: string } | undefined
 }
 
@@ -60,9 +66,10 @@ export function buildShell(
     },
     breadcrumbs: (slug) => breadcrumbs(root, slug, base, strings.home),
     backlinks: (slug) =>
-      (index.backlinks.get(slug) ?? []).map((from) => ({
+      (index.backlinks.get(slug) ?? []).map(({ from, context }) => ({
         title: titles.get(from)!,
         href: pageHref(from, base),
+        context,
       })),
     recent: site.recentNotes && recentNotes(listed, site, base),
   }

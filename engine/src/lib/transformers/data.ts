@@ -42,6 +42,8 @@ declare module "vfile" {
     text: string
     /** root-relative targets of the note's internal links and resources, without anchors */
     links: string[]
+    /** the words around the first telling link to each page, as HTML, by the page's slug */
+    linkContexts: Record<string, string>
     features: Set<Feature>
     /** set on a translation */
     translation: { lang: string; original?: string }

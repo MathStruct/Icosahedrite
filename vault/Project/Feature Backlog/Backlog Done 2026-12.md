@@ -7,6 +7,28 @@
 
 ## 2026-12-22
 
+C6: contextual backlinks. Under each backlink stand the words around the link: its sentence, or up to 200 characters
+of it, or the row of a table. Of a note's links to the page, the first counts that says something: three words or
+more beside links, so "Related: A, B" gives none, and a note with nothing better is listed by its title only.
+Formulas are MathML, which needs no stylesheet or font of KaTeX's on the page; Typst's are shown as their source. Code:
+`engine/src/lib/transformers/linkContexts.ts` (pass 1), `backlinks` of the index
+([[Q-SPEC-002 The Two Passes and the Index]] §2), `engine/src/components/Backlinks.astro`.
+
+The backlinks take the space that the table of contents leaves in the right column, and on a phone a row of their own.
+
+Measured on six sites, `main` against this, in the HTML of the pages (no script, no request more):
+
+| site | backlinks with a context | bytes per context | median page, gzip | largest, gzip |
+|---|---|---|---|---|
+| CT-ML Wiki | 4,631 of 5,584 | 421 | + 0.6 KB | + 5.2 KB (`Category`, was 15.8 KB) |
+| Lenticulum.jl | 2,584 of 3,367 | 175 | + 0.2 KB | + 2.8 KB |
+| Moonkale | 3,334 of 3,998 | 148 | + 0.1 KB | + 2.1 KB |
+| Sophia | 1,945 of 2,347 | 152 | + 0.1 KB | + 2.2 KB |
+| LenticulumLM | 60 of 94 | 150 | + 0.05 KB | + 0.5 KB |
+| mathstruct.org | 10 of 10 | 91 | 0 | + 0.2 KB |
+
+Checked: nothing but the backlinks and the stylesheet's name differs on these sites, no URL is lost.
+
 C22: the two-pass build ([[Q-SPEC-002 The Two Passes and the Index]], [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]]).
 Pass 1 renders each note; one index is made from all of them (aliases, links, backlinks, published files); pass 2
 fills in what depends on other notes. The shell and the graph read the same index. Code:
