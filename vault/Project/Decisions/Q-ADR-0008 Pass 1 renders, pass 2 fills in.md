@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-22, Claude; built with C22).** Related: [[Q-SPEC-002 The Two Passes and the Index]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Backlog C Site Improvements]].
+> **Status: accepted (2026-12-22, Daniel; proposed by Claude the same day, built with C22).** Related: [[Q-SPEC-002 The Two Passes and the Index]], [[Q-ADR-0003 Rebuild the engine on Astro]], [[Backlog C Site Improvements]].
 
 > Sources: Daniel, 2026-12-17 (*Icosahedrite: Feature & Architecture Specification (v2)*); `engine/src/loader.ts`.
 
@@ -19,7 +19,7 @@ every page from that index only. The engine already rendered every note and expa
 
 ## Decision
 
-Proposed and built: option 2. The slow work (math, diagrams, highlighting) is done once for each changed note,
+Option 2. The slow work (math, diagrams, highlighting) is done once for each changed note,
 and the dev server only fills in the pages again. Embeds need the rendered notes in any case.
 
 ## Consequences

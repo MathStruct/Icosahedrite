@@ -7,25 +7,25 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22 is on the branch.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, is done.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | C22, not merged |
+| `claude/sharp-cannon-8yw2cq` | merged with C22 |
 
 ## Done last
 
 - C22 ([[Backlog Done 2026-12]], [[Q-SPEC-002 The Two Passes and the Index]]): the two-pass build. No site's output
-  changes by it. [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]] waits for Daniel.
+  changes by it. [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]] is accepted.
 - C13 ([[Backlog Done 2026-12]]): in CI a build stops if a published URL would be gone. A site is checked in full
   from its second build with it on; the first compares only the notes, by the sitemap.
 - A15 ([[Backlog Done 2026-12]]): a build lists the links to nothing published, and pages show them as text.
   mathstruct.org is live with it (its 12 links to `landing/` load); the other sites get it with their next
-  build. The broken links of Moonkale, Sophia, Lenticulum.jl and LenticulumLM are fixed on the branch
-  `claude/sharp-cannon-8yw2cq` of each repository (built: none left, no URL lost), not merged yet.
+  build. The broken links of Moonkale, Sophia, Lenticulum.jl and LenticulumLM are fixed and
+  merged (built: none left, no URL lost).
 - A11 ([[Backlog Done 2026-12]], [[The Switch 2026-12-22]]): the six sites switched, each checked as
   deployed; `tools/sites/` and `ICOSAHEDRITE=1` removed.
 - A13 ([[Backlog Done 2026-12]]): Quartz removed.
