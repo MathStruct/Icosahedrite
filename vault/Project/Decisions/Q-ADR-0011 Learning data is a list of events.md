@@ -1,6 +1,6 @@
 #design
 
-> **Status: accepted (2026-12-23, Daniel; proposed by Claude).** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F4, F8, F9).
+> **Status: accepted (2026-12-23, Daniel; proposed by Claude); §3 changed the same day: IndexedDB instead of SQLite in the app.** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F4, F8, F9).
 
 > Sources: Daniel, 2026-12-23 ("just a table of objects that can be tracked, maybe use straight sqlite or similar"; "an option to say that one does not know the solution but not to reveal the solution"); the packages named under *Context*.
 
@@ -36,7 +36,7 @@ what was not recorded cannot be recovered.
 
 ## Decision
 
-Events; the second amount; SQLite, with a file of events for exchange.
+Events; the second amount; IndexedDB in the web app and SQLite in Moonkale, with a file of events for exchange.
 
 ### §1 Events
 
@@ -62,9 +62,12 @@ Events; the second amount; SQLite, with a file of events for exchange.
 
 ### §3 Storage and exchange
 
-1. The app keeps content, history and computed values in SQLite, in the learner's browser.
+1. The app keeps content and history in the browser's IndexedDB. Computed values are computed at each start.
 2. The whole history can be exported and imported as a file of events from the first version. That is the backup, the exchange with Moonkale, and the way to other programs.
-3. If the trial shows SQLite unreliable in a phone's browser, IndexedDB holds the same tables; §1 and §2 stand.
+3. This was SQLite until the core was built (Daniel, 2026-12-23: "I rather stay with the simpler variant"). The reasons: the app reads the whole history and computes in memory, so SQL gave it nothing; SQLite made
+   the first visit about 490 KB instead of 6 KB, needed a worker, and allowed one tab at a time. What is lost: statistics are written in TypeScript instead of SQL, and the code cannot be shared with Moonkale,
+   which was not planned.
+4. A browser that deletes a site's data deletes either kind. Against that help the home screen, a request for lasting storage and the export.
 
 ### §4 What is built on it
 
@@ -77,6 +80,5 @@ Events; the second amount; SQLite, with a file of events for exchange.
 - Dates may differ between the app and Moonkale if their schedulers differ in version or parameters. Both compute from the same events, so nothing is lost.
 - The history grows by one row for each answer; its size is not measured (expectation: a few MB after years).
 - A corrected item keeps its history, and the hash tells which answers were to the old text. What the app does with them is open.
-- SQLite makes the app's first visit heavier than any page of the websites. That is accepted for the app only.
 
-Not checked: SQLite in any browser, and `opfs-sahpool` on GitHub Pages above all; that an unrevealed miss is better kept from the scheduler (an argument, not a measurement).
+Not checked: IndexedDB on any phone, in Safari and in Firefox; that an unrevealed miss is better kept from the scheduler (an argument, not a measurement).

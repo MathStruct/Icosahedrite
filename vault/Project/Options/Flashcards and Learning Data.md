@@ -164,7 +164,7 @@ app has been used for some weeks.
 |---|---|---|---|
 | 1 | Is the history a list of events, all else computed? | yes | Q-ADR-0011 |
 | 2 | Which levels of §3 are in scope? | record 2, build 1, 3, 4; not 5 | the same |
-| 3 | SQLite in the app, a file of events for exchange? | yes, after the trial | the same |
+| 3 | SQLite in the app, a file of events for exchange? | yes, after the trial | the same; since 2026-12-23 IndexedDB in the app (Q-ADR-0011 §3) |
 | 4 | A host of its own, and its name? | yes; `learning.mathstruct.org` | Q-ADR-0012 |
 | 5 | Web app first, native later or by Moonkale? | yes, decide later | the same |
 | 6 | "Don't know, keep it hidden": on for exercises and proofs, off for the rest? | yes | Q-ADR-0013 |
