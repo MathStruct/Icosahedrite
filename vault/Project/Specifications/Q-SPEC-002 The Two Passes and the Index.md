@@ -32,7 +32,7 @@ Pages are named by their full slug (`a/index` for a folder's page).
 | `redirects` | the page each redirect page (an alias) leads to | pass 2 |
 | `links` | what each note links to, pages and files, published or not, each once, aliases resolved | graph |
 | `backlinks` | the notes that link to a page, by title, translations left out; with each, the words around its link, as HTML (C6) | shell |
-| `targets` | each note's title, blocks by id, and theorems by id (kind, number, name) (C1) | pass 2 (links to blocks), `backlinks` |
+| `targets` | each note's title, blocks by id, and theorems, proofs and the like by id (kind, number, name) (C1, C2) | pass 2 (links to blocks), `backlinks` |
 | `files` | the files that the build publishes | pass 2 (broken links), C13's list of URLs |
 
 ### §3 What pass 2 fills in

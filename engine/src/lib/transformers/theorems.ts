@@ -8,6 +8,9 @@
  *
  * becomes a `div.theorem` that begins "Theorem 3 (Yoneda)."; a link to it without a text of its
  * own (`[[Note#^thm-yoneda]]`) is named after it in pass 2 (`../references.ts`).
+ *
+ * Exercises are written the same way. Proofs, hints and solutions (C2, Q-ADR-0010) are a
+ * `details.fold`, linked to and named alike; they may stand in the quote of what they belong to.
  */
 import type { Element, ElementContent, Root as Hast } from "hast"
 import type { Root } from "mdast"
@@ -18,18 +21,24 @@ import { inlineHtml } from "./linkContexts"
 import { chainFor, type MathEngine } from "./math"
 import { translationLocales } from "./translations"
 
-/** the kinds, and whether they are counted; the others go by their name */
+/** the kinds, and the count each is part of; those without one go by their name, and a fold's
+ * title stands after its word as written: "Proof of (1)" */
 const kinds = {
-  theorem: true,
-  lemma: true,
-  proposition: true,
-  corollary: true,
-  conjecture: true,
-  definition: false,
-  example: false,
-  remark: false,
-}
+  theorem: "theorem",
+  lemma: "theorem",
+  proposition: "theorem",
+  corollary: "theorem",
+  conjecture: "theorem",
+  exercise: "exercise",
+  definition: undefined,
+  example: undefined,
+  remark: undefined,
+  proof: "fold",
+  hint: "fold",
+  solution: "fold",
+} as const
 export type TheoremKind = keyof typeof kinds
+const folds = (kind: TheoremKind) => kinds[kind] === "fold"
 
 /** what the kinds are called, and what stands between a theorem and the note it is in; apart from
  * `../strings.ts`, which the pages' scripts load */
@@ -43,6 +52,10 @@ const words: Record<string, Record<TheoremKind | "in", string>> = {
     definition: "Definition",
     example: "Example",
     remark: "Remark",
+    exercise: "Exercise",
+    proof: "Proof",
+    hint: "Hint",
+    solution: "Solution",
     in: " in ",
   },
   de: {
@@ -54,6 +67,10 @@ const words: Record<string, Record<TheoremKind | "in", string>> = {
     definition: "Definition",
     example: "Beispiel",
     remark: "Bemerkung",
+    exercise: "Aufgabe",
+    proof: "Beweis",
+    hint: "Hinweis",
+    solution: "Lösung",
     in: " in ",
   },
   zh: {
@@ -65,6 +82,10 @@ const words: Record<string, Record<TheoremKind | "in", string>> = {
     definition: "定义",
     example: "例",
     remark: "注",
+    exercise: "习题",
+    proof: "证明",
+    hint: "提示",
+    solution: "解答",
     in: "，见 ",
   },
 }
@@ -74,13 +95,13 @@ export interface Theorem {
   kind: TheoremKind
   /** counted, or the source's as written; none where the note has only one */
   number?: string
-  /** what is in brackets after the number */
+  /** what is in brackets after the number, or after a fold's word */
   name: ElementContent[]
   /** "Theorem 3 (Yoneda)" as HTML that needs no stylesheet, in the note's language */
   label: string
 }
 
-const directive = /^\[!(\w+)\][+-]?[ \t]*/
+const directive = /^\[!(\w+)\]([+-]?)[ \t]*/
 const writtenNumber = /^(\d+(?:\.\d+)*[a-z]?)(?:\s+|$)/
 const idAtEnd = /(?:^|\s+)\^([-\w]+)\s*$/
 
@@ -92,12 +113,14 @@ export function remarkTheorems() {
       if (title?.type !== "paragraph") return
       const first = title.children[0]
       if (first?.type !== "text") return
-      const kind = first.value.match(directive)?.[1].toLowerCase()
-      if (!kind || !Object.hasOwn(kinds, kind)) return
+      const [, word, sign] = first.value.match(directive) ?? []
+      const kind = word?.toLowerCase() as TheoremKind
+      if (!word || !Object.hasOwn(kinds, kind)) return
       useFeature(file.data, "theorems")
 
       first.value = first.value.replace(directive, "")
-      const number = first.value.match(writtenNumber)?.[1]
+      const fold = folds(kind)
+      const number = fold ? undefined : first.value.match(writtenNumber)?.[1]
       if (number) first.value = first.value.replace(writtenNumber, "")
       const last = title.children.at(-1)!
       let id: string | undefined
@@ -107,8 +130,15 @@ export function remarkTheorems() {
       }
       title.data = { hProperties: { dataTheoremName: true } }
       node.data = {
-        hName: "div",
-        hProperties: { className: ["theorem"], dataKind: kind, dataNumber: number, id },
+        hName: fold ? "details" : "div",
+        hProperties: {
+          className: [fold ? "fold" : "theorem"],
+          dataKind: kind,
+          dataNumber: number,
+          id,
+          // a proof is there to be read, a hint or a solution is asked for
+          open: (fold && (sign === "+" || (kind === "proof" && sign !== "-"))) || undefined,
+        },
       }
     })
   }
@@ -118,6 +148,11 @@ export const isTheorem = (node: Element) =>
   node.tagName === "div" &&
   Array.isArray(node.properties.className) &&
   node.properties.className[0] === "theorem"
+
+const isFold = (node: Element) =>
+  node.tagName === "details" &&
+  Array.isArray(node.properties.className) &&
+  node.properties.className[0] === "fold"
 
 /** the brackets around a whole name, which may have formulas in it, taken off */
 function withoutBrackets(name: ElementContent[]): ElementContent[] {
@@ -147,13 +182,14 @@ function unlinked(nodes: readonly ElementContent[]): ElementContent[] {
   })
 }
 
-/** "Theorem 3 (Yoneda)" */
+/** "Theorem 3 (Yoneda)", "Proof of (1)" */
 export function theoremLabel(
   { kind, number, name }: Pick<Theorem, "kind" | "number" | "name">,
   locale: string,
 ): ElementContent[] {
   const word = theoremWords(locale)[kind] + (number ? ` ${number}` : "")
   if (!name.length) return [{ type: "text", value: word }]
+  if (folds(kind)) return [{ type: "text", value: `${word} ` }, ...name]
   return [{ type: "text", value: `${word} (` }, ...name, { type: "text", value: ")" }]
 }
 
@@ -174,17 +210,24 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
   return () => (tree: Hast, file: VFile) => {
     const found: Element[] = []
     visit(tree, "element", (node) => {
-      if (isTheorem(node)) found.push(node)
+      if (isTheorem(node) || isFold(node)) found.push(node)
     })
     if (!found.length) return
     const { frontmatter, translation, blocks = {} } = file.data
     const own = localeOf(frontmatter, translation, locale)
     const typst = chainFor(frontmatter, engines).includes("typst")
-    const isCounted = ({ properties: p }: Element) =>
-      !p.dataNumber && kinds[p.dataKind as TheoremKind]
-    const single = found.filter(isCounted).length === 1
+    /** the count a theorem is part of, if it is counted */
+    const countOf = ({ properties: p }: Element) => {
+      const count = kinds[p.dataKind as TheoremKind]
+      return p.dataNumber || count === "fold" ? undefined : count
+    }
+    const total = { theorem: 0, exercise: 0 }
+    for (const node of found) {
+      const count = countOf(node)
+      if (count) total[count]++
+    }
     const theorems: Record<string, Theorem> = (file.data.theorems = {})
-    let count = 0
+    const counted = { theorem: 0, exercise: 0 }
 
     for (const node of found) {
       const elements = node.children.filter((c): c is Element => c.type === "element")
@@ -192,34 +235,56 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
       const body = elements.filter((c) => c !== title)
       const kind = node.properties.dataKind as TheoremKind
       const written = node.properties.dataNumber
+      const count = countOf(node)
       const number = written
         ? String(written)
-        : isCounted(node) && !single
-          ? String(++count)
+        : count && total[count] > 1
+          ? String(++counted[count])
           : undefined
-      const name = withoutBrackets(trimmed(title?.children ?? []))
+      const fold = folds(kind)
+      const titled = trimmed(title?.children ?? [])
+      const name = fold ? titled : withoutBrackets(titled)
 
       const label: Element = {
         type: "element",
         tagName: "strong",
         properties: {},
-        children: [...theoremLabel({ kind, number, name }, own), { type: "text", value: "." }],
+        children: theoremLabel({ kind, number, name }, own),
       }
+      if (!fold) label.children.push({ type: "text", value: "." })
       const lead: ElementContent[] = [label, { type: "text", value: " " }]
       node.children = node.children.filter((c) => c !== title)
-      if (body[0]?.tagName === "p") body[0].children.unshift(...lead)
+      // what holds the text, and the id: a browser opens a fold for a link into it, not to it
+      let content = node
+      if (fold) {
+        content = { type: "element", tagName: "div", properties: {}, children: node.children }
+        node.children = [
+          { type: "element", tagName: "summary", properties: {}, children: [label] },
+          content,
+        ]
+      } else if (body[0]?.tagName === "p") body[0].children.unshift(...lead)
       else
         node.children.unshift({ type: "element", tagName: "p", properties: {}, children: [label] })
-      node.properties = { className: ["theorem"], id: node.properties.id }
+      const { id: ownId, open } = node.properties
+      node.properties = fold ? { className: ["fold"], open } : { className: ["theorem"] }
 
       // an id in the last line is the theorem's, as one after it is
-      const last = body.at(-1)
-      const id = node.properties.id ?? (last?.tagName === "p" ? last.properties.id : undefined)
+      let last = body.at(-1)
+      // on a line of its own it was given to the block above, and left an empty paragraph
+      const alone =
+        body.length > 1 &&
+        last?.tagName === "p" &&
+        last.children.every((c) => c.type === "text" && !c.value.trim())
+      if (alone) {
+        content.children = content.children.filter((c) => c !== last)
+        last = body.at(-2)
+      }
+      const id = ownId ?? (alone || last?.tagName === "p" ? last?.properties.id : undefined)
       if (typeof id !== "string") continue
       if (last?.properties.id === id) delete last.properties.id
       if (blocks[id] && blocks[id] !== node && blocks[id] !== last)
         file.message(`the id ^${id} is used twice`)
-      node.properties.id = id
+      content.properties.id = id
       blocks[id] = node
       const html = inlineHtml(theoremLabel({ kind, number, name }, own), typst)
       theorems[id] = { kind, number, name: label.children, label: html }
@@ -238,7 +303,9 @@ function trimmed(nodes: ElementContent[]): ElementContent[] {
 /** once math is rendered: `name`, until now the label in the tree, is cut to the name itself */
 export function rehypeTheoremNames() {
   return (_tree: Hast, file: VFile) => {
-    for (const theorem of Object.values(file.data.theorems ?? {}))
-      theorem.name = unlinked(structuredClone(theorem.name.slice(1, -2)))
+    for (const theorem of Object.values(file.data.theorems ?? {})) {
+      const name = theorem.name.slice(1, folds(theorem.kind) ? undefined : -2)
+      theorem.name = unlinked(structuredClone(name))
+    }
   }
 }

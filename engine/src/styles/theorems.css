@@ -18,3 +18,24 @@
     border: 0;
   }
 }
+
+/* proofs, hints and solutions: `details`, their text in a `div` */
+.fold {
+  margin: 1rem 0;
+
+  & > summary {
+    cursor: pointer;
+  }
+  & > div {
+    padding-left: 1.25rem;
+    /* a link to the text shows the line above it too */
+    scroll-margin-top: 4rem;
+
+    & > :first-child {
+      margin-top: 0.5rem;
+    }
+    & > :last-child {
+      margin-bottom: 0;
+    }
+  }
+}

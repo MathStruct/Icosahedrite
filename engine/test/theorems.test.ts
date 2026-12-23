@@ -150,3 +150,64 @@ test("ids used twice and links to ids that are not there are reported", async ()
   assert.deepEqual(page("B").missing, ["A#^gone", "B#^c"])
   assert.match(page("B").html, /<a href="#b"[^>]*>\^b<\/a>/)
 })
+
+test("proofs, hints and solutions fold; only a proof is open unless told otherwise", async () => {
+  const { page } = await site({
+    N: "> [!proof]\n> By $x$.\n\n> [!proof]- of (1)\n> a\n\n> [!hint]\n> b\n\n> [!solution]+ 3.3\n> c",
+  })
+  const { html, features } = page("N")
+  assert.match(
+    html,
+    /^<details class="fold" open><summary><strong>Proof<\/strong><\/summary><div>\s*<p>By .*<\/p>\s*<\/div><\/details>/s,
+  )
+  assert.deepEqual(
+    [...html.matchAll(/<details class="fold"( open)?><summary><strong>(.*?)<\/strong>/g)].map(
+      ([, open, label]) => label + (open ?? ""),
+    ),
+    ["Proof open", "Proof of (1)", "Hint", "Solution 3.3 open"],
+  )
+  assert.doesNotMatch(html, /callout|data-/)
+  assert.deepEqual(features, ["katex", "theorems"])
+})
+
+test("exercises have a count of their own, and hold their hints and solutions", async () => {
+  const { page } = await site({
+    N: "> [!theorem] T\n> t\n\n> [!exercise] Cups\n> Count $x$.\n>\n> > [!hint]\n> > Use $y$.\n>\n> > [!solution]\n> > Five.\n> >\n> > ^sol\n\n^ex\n\n> [!exercise]\n> z",
+    B: "[[N#^ex]], [[N#^sol]], ![[N#^sol]]",
+  })
+  const { html } = page("N")
+  assert.deepEqual(labels(html), [
+    "Theorem (T).",
+    "Exercise 1 (Cups).",
+    "Hint",
+    "Solution",
+    "Exercise 2.",
+  ])
+  assert.match(html, /<div class="theorem" id="ex">.*Use .*Five\..*<\/details>\s*<\/div>/s)
+  const b = page("B").html
+  assert.deepEqual(linksIn(b).slice(0, 2), [
+    "/S/N#ex Exercise 1 (Cups) in <em>N</em>",
+    "/S/N#sol Solution in <em>N</em>",
+  ])
+  assert.match(b, /<details class="fold"><summary>.*Five/s)
+})
+
+test("a fold's id is on its text, which a browser opens it for", async () => {
+  const { page } = await site({
+    A: "> [!solution] of $x$\n> a\n\n^s\n\n> [!proof]\n> b ^p",
+    B: "de:[[A#^s]] and [[A#^p]]",
+  })
+  assert.match(page("A").html, /<\/summary><div id="s">.*<\/summary><div id="p">\s*<p>b ?<\/p>/s)
+  const [solution, proof] = linksIn(page("B").html)
+  assert.match(solution, /^\/S\/A#s Lösung of <span class="katex">.* in <em>A<\/em>$/)
+  assert.equal(proof, "/S/A#p Beweis in <em>A</em>")
+})
+
+test("an id on a line of its own in the quote is the theorem's; an image is no empty line", async () => {
+  const { page, notes } = await site({
+    A: "> [!lemma]\n> x\n>\n> - a\n>\n> ^l\n\n> [!proof]\n> y\n>\n> ![](z.svg)",
+  })
+  assert.match(page("A").html, /^<div class="theorem" id="l">[^^]*<\/ul>\s*<\/div>/)
+  assert.match(page("A").html, /<img [^>]*z\.svg/)
+  assert.deepEqual(notes.get("A")!.messages, [])
+})

@@ -64,7 +64,7 @@ const tableWikilinkRegex = /(!?\[\[[^\]]*?\]\]|\[\^[^\]]*?\])/g
 const highlightRegex = /==([^=]+)==/g
 const commentRegex = /%%[\s\S]*?%%/g
 const calloutRegex = /^\[\!([\w-]+)\|?(.+?)?\]([+-]?)/
-const calloutLineRegex = /^> *\[\!\w+\|?.*?\][+-]?.*$/gm
+const calloutLineRegex = /^((?:> *)+)\[\!\w+\|?.*?\][+-]?.*$/gm
 const tagRegex = /(?<=^| )#((?:[-_\p{L}\p{Emoji}\p{M}\d])+(?:\/[-_\p{L}\p{Emoji}\p{M}\d]+)*)/gu
 const blockReferenceRegex = /\^([-_A-Za-z0-9]+)$/g
 const ytLinkRegex = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/
@@ -86,7 +86,7 @@ const extname = (fp: string) => (fp.match(/\.[^./]+$/)?.[0] ?? "").toLowerCase()
  */
 export function ofmText(src: string): string {
   src = src.replace(commentRegex, "")
-  src = src.replace(calloutLineRegex, (value) => value + "\n> ")
+  src = src.replace(calloutLineRegex, (value, quote: string) => `${value}\n${quote}`)
   src = src.replace(tableRegex, (table) =>
     table.replace(tableWikilinkRegex, (_value, raw: string | undefined) =>
       (raw ?? "").replace("#", "\\#").replace(/((^|[^\\])(\\\\)*)\|/g, "$1\\|"),
