@@ -181,7 +181,7 @@ The history is a list of events. As a file: UTF-8, one JSON object a line, the f
 6. The order is that of the moment in `at`, then of `id`. The order of lines means nothing.
 7. A program keeps and exports the types and fields it does not know, and computes without them. New ones may be added in version 1; a changed meaning is version 2.
 8. Nothing else about the learner is in it. The offset tells the time zone, no more of the place; without it, "the same day" could not be decided on another device.
-9. The tables in SQLite, for the app and Moonkale:
+9. How a program keeps the history is its own affair; what they share is the file. The app uses IndexedDB, the events under their `id`. For Moonkale, in SQLite:
 
    ```sql
    create table event (
@@ -226,7 +226,7 @@ Tried for this draft, 2026-12-23:
 - **Gaps.** KaTeX sets `data-gap` around a term, a relation and a part of a fraction, with the same spacing.
 - **An event** takes 285 bytes: 100 answers a day are 10 MB a year, uncompressed.
 
-With F4, the same day: the tables in Chromium. 10,000 events are 2.7 MB as a file; they are read in 30 ms and give their dates in 14 ms.
+With F4, the same day: the app's store in Chromium. 10,000 events are 2.7 MB as a file; from IndexedDB they are read in 102 ms and give their dates in 19 ms.
 
 Not tried: Typst for gaps in formulas; the tables in Moonkale; anything on a phone.
 
