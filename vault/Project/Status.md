@@ -54,8 +54,7 @@
 0. The proofs of the CT-ML Wiki (39) and Lenticulum.jl (12) are in the form of C2, merged in both
    repositories. Proofs under a heading or not marked as
    one are left. The wiki's 461 solutions stand under their exercises, merged.
-   Redirects keep the `#…` of a link since 2026-12-23 ([[Backlog Done 2026-12]]), so outside links to one solution arrive at it;
-   on this branch, not yet on `main`.
+   Redirects keep the `#…` of a link since 2026-12-23 ([[Backlog Done 2026-12]]), so outside links to one solution arrive at it.
 1. Daniel: whether the three sites that hold the engine at a commit with Quartz should switch too:
    `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. They go on
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
@@ -64,7 +63,10 @@
 2. C12 can start without anything else: it puts A15's list into CI's summary.
 3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. C19 (popovers) builds on A8's link previews.
 
-4. Flashcards ([[Backlog F Flashcards]]) are proposed; four questions there are for Daniel before F1 starts.
+4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
+   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); no note uses it yet. Before F2 and F4: the specification of items, decks and events, and a trial of SQLite
+   in phones' browsers. The app's repository is `MathStruct/Learning` (empty), its host
+   `learning.mathstruct.org`.
 
 ## How to rerun the comparisons
 

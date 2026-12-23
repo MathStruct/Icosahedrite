@@ -70,7 +70,8 @@ Notes are markdown with optional YAML frontmatter. The full counts per site are 
 | embeds `![[…]]` | Moonkale, CT-ML Wiki (6 uses) | Obsidian embeds |
 | comments `%%…%%` | mathstruct.org (5 uses) | removed from the output |
 | task lists | Moonkale (16 uses) | GFM |
-| footnotes, highlights `==…==`, foldable callouts | none | (supported today, unused) |
+| flashcards `> [!flashcard]`, with a title or with gaps `==…==`, `\cloze{…}` ([[Q-ADR-0013 Flashcards are callouts and decks are lists]]) | none | since 2026-12-23 |
+| footnotes, highlights `==…==`, foldable callouts | none | (supported today, unused); a highlight begins and ends without a space and may hold formulas, links and `=` since 2026-12-23 |
 
 Frontmatter keys the engine reads: `title`, `description`, `tags`, `aliases` (redirect pages),
 `created`/`modified`/`date`, `authors` (or `author`), `math` (or `mathEngine`), `lang`,

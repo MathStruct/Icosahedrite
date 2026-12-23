@@ -11,6 +11,9 @@
  *
  * Exercises are written the same way. Proofs, hints and solutions (C2, Q-ADR-0010) are a
  * `details.fold`, linked to and named alike; they may stand in the quote of what they belong to.
+ *
+ * A flashcard (F1, Q-ADR-0013) with a title is a fold that shows the title, its front; one without
+ * is a text with gaps, `==…==` or `\cloze{…}` in a formula, shown in full.
  */
 import type { Element, ElementContent, Root as Hast } from "hast"
 import type { Root } from "mdast"
@@ -36,6 +39,7 @@ const kinds = {
   proof: "fold",
   hint: "fold",
   solution: "fold",
+  flashcard: "fold",
 } as const
 export type TheoremKind = keyof typeof kinds
 const folds = (kind: TheoremKind) => kinds[kind] === "fold"
@@ -56,6 +60,7 @@ const words: Record<string, Record<TheoremKind | "in", string>> = {
     proof: "Proof",
     hint: "Hint",
     solution: "Solution",
+    flashcard: "Flashcard",
     in: " in ",
   },
   de: {
@@ -71,6 +76,7 @@ const words: Record<string, Record<TheoremKind | "in", string>> = {
     proof: "Beweis",
     hint: "Hinweis",
     solution: "Lösung",
+    flashcard: "Karteikarte",
     in: " in ",
   },
   zh: {
@@ -86,6 +92,7 @@ const words: Record<string, Record<TheoremKind | "in", string>> = {
     proof: "证明",
     hint: "提示",
     solution: "解答",
+    flashcard: "抽认卡",
     in: "，见 ",
   },
 }
@@ -119,8 +126,7 @@ export function remarkTheorems() {
       useFeature(file.data, "theorems")
 
       first.value = first.value.replace(directive, "")
-      const fold = folds(kind)
-      const number = fold ? undefined : first.value.match(writtenNumber)?.[1]
+      const number = folds(kind) ? undefined : first.value.match(writtenNumber)?.[1]
       if (number) first.value = first.value.replace(writtenNumber, "")
       const last = title.children.at(-1)!
       let id: string | undefined
@@ -129,6 +135,8 @@ export function remarkTheorems() {
         last.value = last.value.replace(idAtEnd, "").trimEnd()
       }
       title.data = { hProperties: { dataTheoremName: true } }
+      const titled = title.children.some((c) => c.type !== "text" || c.value.trim())
+      const fold = folds(kind) && (kind !== "flashcard" || titled)
       node.data = {
         hName: fold ? "details" : "div",
         hProperties: {
@@ -136,7 +144,7 @@ export function remarkTheorems() {
           dataKind: kind,
           dataNumber: number,
           id,
-          // a proof is there to be read, a hint or a solution is asked for
+          // a proof is there to be read, the others are asked for
           open: (fold && (sign === "+" || (kind === "proof" && sign !== "-"))) || undefined,
         },
       }
@@ -153,6 +161,17 @@ const isFold = (node: Element) =>
   node.tagName === "details" &&
   Array.isArray(node.properties.className) &&
   node.properties.className[0] === "fold"
+
+/** before math is rendered */
+function hasGap(card: Element): boolean {
+  let found = false
+  visit(card, (node) => {
+    if (node.type === "text") found ||= /\\cloze\s*\{/.test(node.value)
+    if (node.type === "element")
+      found ||= [node.properties.className].flat().includes("text-highlight")
+  })
+  return found
+}
 
 /** the brackets around a whole name, which may have formulas in it, taken off */
 function withoutBrackets(name: ElementContent[]): ElementContent[] {
@@ -182,14 +201,15 @@ function unlinked(nodes: readonly ElementContent[]): ElementContent[] {
   })
 }
 
-/** "Theorem 3 (Yoneda)", "Proof of (1)" */
+/** "Theorem 3 (Yoneda)", "Proof of (1)"; what stands before the name is one text */
 export function theoremLabel(
   { kind, number, name }: Pick<Theorem, "kind" | "number" | "name">,
   locale: string,
 ): ElementContent[] {
   const word = theoremWords(locale)[kind] + (number ? ` ${number}` : "")
   if (!name.length) return [{ type: "text", value: word }]
-  if (folds(kind)) return [{ type: "text", value: `${word} ` }, ...name]
+  // a flashcard's front speaks for itself
+  if (folds(kind)) return [{ type: "text", value: kind === "flashcard" ? "" : `${word} ` }, ...name]
   return [{ type: "text", value: `${word} (` }, ...name, { type: "text", value: ")" }]
 }
 
@@ -241,7 +261,8 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
         : count && total[count] > 1
           ? String(++counted[count])
           : undefined
-      const fold = folds(kind)
+      const fold = isFold(node)
+      const gaps = kind === "flashcard" && !fold
       const titled = trimmed(title?.children ?? [])
       const name = fold ? titled : withoutBrackets(titled)
 
@@ -251,9 +272,11 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
         properties: {},
         children: theoremLabel({ kind, number, name }, own),
       }
-      if (!fold) label.children.push({ type: "text", value: "." })
+      if (!folds(kind)) label.children.push({ type: "text", value: "." })
       const lead: ElementContent[] = [label, { type: "text", value: " " }]
       node.children = node.children.filter((c) => c !== title)
+      if (kind === "flashcard" && !(fold ? body.length : hasGap(node)))
+        file.message(`a flashcard has ${fold ? "no back" : "neither a title nor a gap"}`)
       // what holds the text, and the id: a browser opens a fold for a link into it, not to it
       let content = node
       if (fold) {
@@ -262,6 +285,8 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
           { type: "element", tagName: "summary", properties: {}, children: [label] },
           content,
         ]
+      } else if (gaps) {
+        // no label: it reads as part of the note
       } else if (body[0]?.tagName === "p") body[0].children.unshift(...lead)
       else
         node.children.unshift({ type: "element", tagName: "p", properties: {}, children: [label] })
@@ -278,6 +303,15 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
       if (alone) {
         content.children = content.children.filter((c) => c !== last)
         last = body.at(-2)
+      }
+      // a hint is of use before the back is seen
+      const hints = body.filter((c) => c.properties.dataKind === "hint")
+      if (kind === "flashcard" && fold && hints.length) {
+        content.children = content.children.filter((c) => !hints.includes(c as Element))
+        const card: Element = { ...node }
+        node.tagName = "div"
+        node.properties = { className: ["flashcard"] }
+        node.children = [card, ...hints]
       }
       const id = ownId ?? (alone || last?.tagName === "p" ? last?.properties.id : undefined)
       if (typeof id !== "string") continue

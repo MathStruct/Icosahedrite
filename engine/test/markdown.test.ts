@@ -112,6 +112,25 @@ describe("the markdown pipeline", () => {
     )
   })
 
+  test("a highlight holds formulas, links and =, and begins and ends without a space", async () => {
+    const marks = async (md: string) =>
+      [...(await render(md)).matchAll(/<span class="text-highlight">(.*?)<\/span>/gs)].map(
+        (m) => m[1],
+      )
+    assert.match(
+      await render("==$a = b$=="),
+      /^<p><span class="text-highlight"><span class="katex">/,
+    )
+    assert.match(
+      await render("x ==a < $b$ c=d== y"),
+      /^<p>x <span class="text-highlight">a &#x3C; <span class="katex">.*<\/span> c=d<\/span> y<\/p>$/,
+    )
+    assert.match((await marks("==[[Note|x]]== y"))[0], /^<a [^>]*>x<\/a>$/)
+    assert.deepEqual(await marks("a == b, c == d; `==x==` ==== x ==> y ==> z, a ==b"), [])
+    assert.deepEqual(await marks("**==a==** then ==b\nc==."), ["a", "b\nc"])
+    assert.match(await render("**==a==** b"), /<strong><span class="text-highlight">a<\/span>/)
+  })
+
   test("callouts, with a title, folding and content", async () => {
     const html = await render("> [!warning]- Careful\n> body\n>\n> more")
     assert.match(

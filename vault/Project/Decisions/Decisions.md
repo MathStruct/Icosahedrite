@@ -21,3 +21,6 @@ their status line.
 | [[Q-ADR-0008 Pass 1 renders, pass 2 fills in]] | Pass 1 renders each note, pass 2 only fills in what depends on others, instead of rendering every page in pass 2 | accepted 2026-12-22 |
 | [[Q-ADR-0009 Theorems are callouts with an id]] | A theorem is a callout with a block id, counted through its note; links to it read "Theorem 3 (Yoneda) in *Note*" | accepted 2026-12-22 |
 | [[Q-ADR-0010 Proofs, hints and solutions fold]] | Proofs, hints and solutions are callouts shown as `<details>`, only proofs open; an exercise is one more kind of theorem | accepted 2026-12-23 |
+| [[Q-ADR-0011 Learning data is a list of events]] | The learning app records every answer as an event and computes the rest; SQLite on the device; "don't know, keep it hidden" is no grade | accepted 2026-12-23 |
+| [[Q-ADR-0012 The learning app stands apart from the websites]] | A static, offline web app on a host and in a repository of its own; the websites store nothing for it; native later | accepted 2026-12-23 |
+| [[Q-ADR-0013 Flashcards are callouts and decks are lists]] | Flashcards are callouts, exercises and theorems are items when a note asks, a deck is a file that lists items | accepted 2026-12-23 |

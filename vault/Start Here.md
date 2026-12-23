@@ -12,6 +12,7 @@
 |---|---|
 | `Project/Status.md` | [[Status]]: where the work stands, for the next session to start from |
 | `Project/Decisions/` | decisions (`Q-ADR-nnnn`), indexed in [[Decisions]] |
+| `Project/Options/` | options and recommendations before a decision, e.g. [[Flashcards and Learning Data]]; what is decided goes to an ADR |
 | `Project/Problems/` | problems (`QP-nnn`), indexed in [[Problem Log]] |
 | `Project/Specifications/` | contracts the sites rely on (`Q-SPEC-nnn`), indexed in [[Specifications]] |
 | `Project/Feature Backlog/` | the [[Feature Backlog]]: an index and one note per section |

@@ -39,3 +39,8 @@
     }
   }
 }
+
+/* a flashcard's hint, beside its back */
+.flashcard > .fold + .fold {
+  margin: -0.5rem 0 1rem 1.25rem;
+}

@@ -7,6 +7,16 @@
 
 ## 2026-12-23
 
+F1: flashcards in the notes ([[Q-ADR-0013 Flashcards are callouts and decks are lists]] §1). `> [!flashcard] Front` is a `<details>`, closed, with the front as its
+summary; its hint stands below it. Without a title it is a text with gaps, shown in full: `==…==`, or `\cloze{…}` in a formula of KaTeX or MathJax. A card with nothing to
+ask, or no back, is reported by the build. `==…==` may now hold formulas, links and `=`, and what is marked begins and ends without a space. No script;
+the stylesheet of the theorems grows from 227 to 245 bytes compressed. Code: `engine/src/lib/transformers/theorems.ts`, `ofm.ts` (`highlight`), `math.ts`.
+
+Checked: the CT-ML Wiki, Lenticulum.jl, Sophia, LenticulumLM, mathstruct.org and Moonkale built with `main` and with this: every file is the same but for that stylesheet's name.
+A page with cards in Chromium, light, dark and at a phone's width; a link opens its card. The same site must not be built twice at once: Moonkale's script links
+`sophia` into its checkout and removes it at the end, so one of two builds lacked files.
+Not checked: other browsers; FiniteFields, ModularEIT.jl and mage-game; Moonkale, Obsidian and GitHub showing a note with cards.
+
 A redirect keeps the `#…` of the link that led to it (no row; found when the CT-ML Wiki's solutions moved to their exercises). An alias page leads on
 with one line of script, and with the refresh it had only where scripts are off: a refresh drops the `#…`, and the two would race. Code:
 `engine/src/pages/[...slug].astro`; `tools/tools.test.ts` checks that `parity.ts` still reads where such a page leads.

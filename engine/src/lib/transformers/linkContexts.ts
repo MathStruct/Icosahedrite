@@ -8,7 +8,7 @@ import type { Element, ElementContent, Root as Hast, RootContent } from "hast"
 import katex from "katex"
 import type { VFile } from "vfile"
 import { escapeHTML, unescapeHTML } from "../escape"
-import { chainFor, looksLikeLatex, type MathEngine } from "./math"
+import { chainFor, clozeMacro, looksLikeLatex, type MathEngine } from "./math"
 
 /** a context's longest text, in characters; a formula counts as one */
 const maxLength = 200
@@ -184,7 +184,11 @@ function formula(source: string, typst: boolean): string {
   const other = typst && !looksLikeLatex(source) && /[a-zA-Z]{2}|[_^]\(|"/.test(source)
   if (!other) {
     try {
-      const html = katex.renderToString(source, { output: "mathml", strict: false })
+      const html = katex.renderToString(source, {
+        output: "mathml",
+        strict: false,
+        macros: { ...clozeMacro },
+      })
       const math = html.match(/<semantics>(.*)<annotation/s)
       if (math) return `<math>${lettersThemselves(math[1])}</math>`
     } catch {

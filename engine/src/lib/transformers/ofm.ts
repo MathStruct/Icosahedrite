@@ -5,7 +5,15 @@
  * ids, video and YouTube embeds. Links are left as written; `links.ts` resolves them.
  */
 import type { Element, Literal, Root as Hast } from "hast"
-import type { BlockContent, DefinitionContent, Html, Paragraph, Root } from "mdast"
+import type {
+  BlockContent,
+  DefinitionContent,
+  Html,
+  Paragraph,
+  Parent,
+  PhrasingContent,
+  Root,
+} from "mdast"
 import { findAndReplace, type ReplaceFunction } from "mdast-util-find-and-replace"
 import { toHast } from "mdast-util-to-hast"
 import { toHtml } from "hast-util-to-html"
@@ -61,7 +69,7 @@ const arrowRegex = /(-{1,2}>|={1,2}>|<-{1,2}|<={1,2})/g
 export const wikilinkRegex = /!?\[\[([^\[\]\|\#\\]+)?(#+[^\[\]\|\#\\]+)?(\\?\|[^\[\]\#]*)?\]\]/g
 const tableRegex = /^\|([^\n])+\|\n(\|)( ?:?-{3,}:? ?\|)+\n(\|([^\n])+\|\n?)+/gm
 const tableWikilinkRegex = /(!?\[\[[^\]]*?\]\]|\[\^[^\]]*?\])/g
-const highlightRegex = /==([^=]+)==/g
+const highlightRegex = /(?<!=)==(?!=)/g
 const commentRegex = /%%[\s\S]*?%%/g
 const calloutRegex = /^\[\!([\w-]+)\|?(.+?)?\]([+-]?)/
 const calloutLineRegex = /^((?:> *)+)\[\!\w+\|?.*?\][+-]?.*$/gm
@@ -110,7 +118,7 @@ export function ofmText(src: string): string {
   })
 }
 
-/** wikilinks and embeds, highlights, arrows and inline tags in the text */
+/** wikilinks and embeds, arrows, inline tags and highlights in the text */
 export function remarkOfm() {
   return (tree: Root, file: VFile) => {
     const base = pathToRoot(file.data.slug!)
@@ -165,13 +173,6 @@ export function remarkOfm() {
         },
       ],
       [
-        highlightRegex,
-        (_value: string, inner: string) => ({
-          type: "html",
-          value: `<span class="text-highlight">${inner}</span>`,
-        }),
-      ],
-      [
         arrowRegex,
         (value: string) => {
           const arrow = arrowMapping[value]
@@ -196,6 +197,54 @@ export function remarkOfm() {
       ],
     ]
     findAndReplace(tree, replacements)
+    visit(tree, (node) => {
+      if ("children" in node) highlight(node)
+    })
+  }
+}
+
+/**
+ * `==…==`, which may hold formulas, links and `=`. As with `**`, what is marked begins and ends
+ * without a space, so that `a == b` is none.
+ */
+function highlight(parent: Parent) {
+  const children = parent.children as PhrasingContent[]
+  let open: { child: number; at: number } | undefined
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i]
+    if (child.type !== "text") continue
+    for (const { index } of child.value.matchAll(highlightRegex)) {
+      const [before, after] = [child.value[index - 1], child.value[index + 2]]
+      // at the text's end stands what follows it, a formula say, if anything does
+      const closes = before === undefined ? i > 0 : /\S/.test(before)
+      const opens = after === undefined ? i < children.length - 1 : /\S/.test(after)
+      if (!open || !closes) {
+        if (opens) open = { child: i, at: index }
+        continue
+      }
+      const first = children[open.child] as typeof child
+      const text = (value: string): PhrasingContent[] => (value ? [{ type: "text", value }] : [])
+      const inner =
+        open.child === i
+          ? text(child.value.slice(open.at + 2, index))
+          : [
+              ...text(first.value.slice(open.at + 2)),
+              ...children.slice(open.child + 1, i),
+              ...text(child.value.slice(0, index)),
+            ]
+      const marked: PhrasingContent = {
+        type: "emphasis",
+        data: { hName: "span", hProperties: { className: ["text-highlight"] } },
+        children: inner,
+      }
+      const lead = text(first.value.slice(0, open.at))
+      const rest = text(child.value.slice(index + 2))
+      children.splice(open.child, i - open.child + 1, ...lead, marked, ...rest)
+      // go on with the text after it
+      i = open.child + lead.length
+      open = undefined
+      break
+    }
   }
 }
 
