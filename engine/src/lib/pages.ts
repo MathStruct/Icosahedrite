@@ -53,14 +53,15 @@ function followRedirects(tree: Hast, { redirects }: SiteIndex, base: string) {
   })
 }
 
-export function renderPage(slug: string, ctx: PageContext): RenderedPage {
+/**
+ * What a tree of the note `slug`, its page or a part of it, needs of other notes, in place; returns
+ * the features that come with it
+ */
+export function fillTree(tree: Hast, slug: string, ctx: PageContext): Set<Feature> {
   const { index, notes, base } = ctx
   const note = notes.get(slug)!
-  const check = { files: index.files, base, addedPaths: ctx.addedPaths }
-  // other pages embed the note as pass 1 left it
-  const tree = structuredClone(note.tree)
-  const features = new Set(note.features)
-  if (features.has("transclusion")) {
+  const features = new Set<Feature>()
+  if (note.features.includes("transclusion")) {
     const lookup = (target: string) => {
       const embedded = notes.get(index.redirects.get(target) ?? target)
       for (const feature of embedded?.features ?? []) features.add(feature)
@@ -71,12 +72,21 @@ export function renderPage(slug: string, ctx: PageContext): RenderedPage {
   const locale = localeOf(note.frontmatter, note.translation, ctx.locale)
   for (const feature of fillReferences(tree, index, locale)) features.add(feature)
   followRedirects(tree, index, base)
-  markBrokenLinks(tree, check, ctx.notFoundText)
+  markBrokenLinks(tree, { files: index.files, base, addedPaths: ctx.addedPaths }, ctx.notFoundText)
+  return features
+}
+
+export function renderPage(slug: string, ctx: PageContext): RenderedPage {
+  const { index, notes, base } = ctx
+  const note = notes.get(slug)!
+  // other pages embed the note as pass 1 left it
+  const tree = structuredClone(note.tree)
+  const features = new Set([...note.features, ...fillTree(tree, slug, ctx)])
   const filled = (text: string) => fillText(text, note.tree, index)
   return {
     tree,
     features: [...features].sort(),
-    broken: brokenLinks(note.tree, check),
+    broken: brokenLinks(note.tree, { files: index.files, base, addedPaths: ctx.addedPaths }),
     missing: missingBlocks(note.tree, index),
     text: filled(note.text),
     description: filled(note.description),

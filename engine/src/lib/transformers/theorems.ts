@@ -16,10 +16,12 @@
  * is a text with gaps, `==…==` or `\cloze{…}` in a formula, shown in full.
  */
 import type { Element, ElementContent, Root as Hast } from "hast"
+import { toString } from "hast-util-to-string"
 import type { Root } from "mdast"
 import { visit } from "unist-util-visit"
 import type { VFile } from "vfile"
 import { useFeature } from "./data"
+import { hasGap, type Statement } from "./items"
 import { inlineHtml } from "./linkContexts"
 import { chainFor, type MathEngine } from "./math"
 import { translationLocales } from "./translations"
@@ -162,17 +164,6 @@ const isFold = (node: Element) =>
   Array.isArray(node.properties.className) &&
   node.properties.className[0] === "fold"
 
-/** before math is rendered */
-function hasGap(card: Element): boolean {
-  let found = false
-  visit(card, (node) => {
-    if (node.type === "text") found ||= /\\cloze\s*\{/.test(node.value)
-    if (node.type === "element")
-      found ||= [node.properties.className].flat().includes("text-highlight")
-  })
-  return found
-}
-
 /** the brackets around a whole name, which may have formulas in it, taken off */
 function withoutBrackets(name: ElementContent[]): ElementContent[] {
   const text = name.map((n) => (n.type === "text" ? n.value : "x")).join("")
@@ -248,6 +239,7 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
     }
     const theorems: Record<string, Theorem> = (file.data.theorems = {})
     const counted = { theorem: 0, exercise: 0 }
+    const statements: Statement[] = (file.data.statements = [])
 
     for (const node of found) {
       const elements = node.children.filter((c): c is Element => c.type === "element")
@@ -273,6 +265,11 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
         children: theoremLabel({ kind, number, name }, own),
       }
       if (!folds(kind)) label.children.push({ type: "text", value: "." })
+      const statement: Statement = {
+        ...{ kind, node, label, content: node, named: name.length > 0 },
+        title: toString({ type: "root", children: theoremLabel({ kind, number, name }, own) }),
+      }
+      statements.push(statement)
       const lead: ElementContent[] = [label, { type: "text", value: " " }]
       node.children = node.children.filter((c) => c !== title)
       if (kind === "flashcard" && !(fold ? body.length : hasGap(node)))
@@ -314,7 +311,9 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
         node.children = [card, ...hints]
       }
       const id = ownId ?? (alone || last?.tagName === "p" ? last?.properties.id : undefined)
+      statement.content = content
       if (typeof id !== "string") continue
+      statement.id = id
       if (last?.properties.id === id) delete last.properties.id
       if (blocks[id] && blocks[id] !== node && blocks[id] !== last)
         file.message(`the id ^${id} is used twice`)

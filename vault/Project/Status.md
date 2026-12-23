@@ -64,8 +64,9 @@
 3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. C19 (popovers) builds on A8's link previews.
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
-   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); no note uses it yet. [[Q-SPEC-003 Items, Decks and Events]] is a draft with
-   five questions for Daniel; F2 follows it. Before F4: a trial of SQLite in phones' browsers. The app's repository is `MathStruct/Learning` (empty), its host
+   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); no note uses it yet. [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
+   publishes its items and decks. No note asks for it yet: the CT-ML Wiki's 30 notes of exercises need `items: [exercise]` in their frontmatter, its
+   theorems need ids first. Next: F4, the app's core, with a trial of SQLite in phones' browsers. The app's repository is `MathStruct/Learning` (empty), its host
    `learning.mathstruct.org`.
 
 ## How to rerun the comparisons

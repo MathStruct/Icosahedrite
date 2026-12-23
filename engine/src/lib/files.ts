@@ -26,7 +26,14 @@ export async function attachments(
 ): Promise<{ slug: string; file: string }[]> {
   const files = await globby("**", {
     cwd: site.vault,
-    ignore: ["**/*.md", ...ignoredEverywhere, ...site.ignorePatterns, ...ignore],
+    // decks are published as `static/decks.json`
+    ignore: [
+      "**/*.md",
+      "decks/*.{yaml,yml}",
+      ...ignoredEverywhere,
+      ...site.ignorePatterns,
+      ...ignore,
+    ],
     gitignore: true,
   })
   return files

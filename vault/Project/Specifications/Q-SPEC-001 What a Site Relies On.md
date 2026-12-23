@@ -109,7 +109,8 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 `sitemap.xml`; `index.xml` (RSS, unless `rss: false`); `CNAME` (if `cname`); `favicon.ico`;
 `static/` (the engine's and the site's); the vault's attachments (images, PDFs) at their paths;
 `pagefind/` (the search index, which the other sites' search reads too); `static/graph.json` and
-`static/explorer.json`; `static/urls.json`, which the next build reads (C13). Quartz's `static/contentIndex.json` is no longer written (A13).
+`static/explorer.json`; `static/urls.json`, which the next build reads (C13);
+`static/items.json`, `static/items/` and `static/decks.json` on a site with flashcards or other items ([[Q-SPEC-003 Items, Decks and Events]]). A vault's `decks/*.yaml` are not published. Quartz's `static/contentIndex.json` is no longer written (A13).
 
 ### §6 Client features and the size budget
 

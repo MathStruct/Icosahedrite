@@ -30,8 +30,10 @@ export interface MathOptions {
   warnOnMixed?: boolean
 }
 
-/** a flashcard's gap within a formula (Q-ADR-0013); on the page it is only what it holds */
-export const clozeMacro = { "\\cloze": "#1" }
+/** a flashcard's gap within a formula (Q-ADR-0013): marked for `../items.ts`, and looks like no more
+ * than what it holds */
+const clozeMacro = { "\\cloze": "\\htmlData{gap=1}{#1}" }
+const trust = ({ command }: { command: string }) => command === "\\htmlData"
 
 type Transformer = (tree: Root, file: VFile) => void | Promise<void>
 
@@ -220,13 +222,16 @@ export function rehypeMath(opts: MathOptions) {
           rehypeKatex({
             output: "html",
             macros: { ...clozeMacro },
+            trust,
             ...(opts.katexOptions ?? {}),
           }) as Transformer
         )(tree, file),
       typst: () => rehypeTypst({}) as Transformer,
       mathjax: () =>
         // the types leave out MathJax's own option
-        rehypeMathjax({ tex: { macros: { cloze: ["#1", 1] } } as object }) as Transformer,
+        rehypeMathjax({
+          tex: { macros: { cloze: ["\\class{gap}{#1}", 1] } } as object,
+        }) as Transformer,
     }[engine]())
 
   return () => async (tree: Root, file: VFile) => {

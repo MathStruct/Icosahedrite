@@ -1,6 +1,7 @@
 import path from "node:path"
 import type { Loader } from "astro/loaders"
 import { describeBroken } from "./lib/brokenLinks"
+import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
 import { renderPage, type PageContext } from "./lib/pages"
@@ -22,12 +23,13 @@ export function vaultLoader(site: SiteConfig): Loader {
   return {
     name: "icosahedrite:vault",
     load: async ({ store, logger, generateDigest, watcher }) => {
-      const { base } = splitBaseUrl(site.baseUrl)
+      const { base, origin } = splitBaseUrl(site.baseUrl)
       const git = site.dateSources.includes("git") ? gitDates(site.vault) : undefined
       if (site.dateSources.includes("git") && !git)
         logger.warn(`${site.vault} is not in a git repository`)
 
       let slugs = ""
+      let deckFiles = ""
       let pipeline: ReturnType<typeof createPipeline>
       let rendered = new Map<string, { source: string; note: RenderedNote }>()
 
@@ -68,7 +70,10 @@ export function vaultLoader(site: SiteConfig): Loader {
         }
         slugs = allSlugs
         rendered = next
-        if (changed === 0 && next.size === before.size) return
+        const decks = await readDecks(site.vault, await listFiles(site.vault, site.ignorePatterns))
+        const sameDecks = deckFiles === JSON.stringify([...decks])
+        deckFiles = JSON.stringify([...decks])
+        if (changed === 0 && next.size === before.size && sameDecks) return
 
         const notes = new Map(Array.from(rendered, ([slug, { note }]) => [slug, note]))
         const index = await buildSiteIndex(
@@ -93,6 +98,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         live.index = index
         const broken: string[] = []
         const ambiguous: Ambiguous[] = []
+        const itemPages: ItemPage[] = []
 
         store.clear()
         for (const note of vault.notes) {
@@ -104,6 +110,11 @@ export function vaultLoader(site: SiteConfig): Loader {
             const slugs = vault.index.get(target) ?? []
             if (slugs.length > 1) ambiguous.push({ file: note.file, target, slugs })
           }
+          // what is not there is reported for the page
+          const items = itemPage(note.slug, { ...context, warn: () => {} }, { origin })
+          if (items) itemPages.push(items)
+          if (r.items?.problems.length)
+            logger.warn(`${note.file}: cannot be items: ${r.items.problems.join(", ")}`)
           const dates = datesOf(
             note.file,
             path.join(vault.dir, note.file),
@@ -136,6 +147,21 @@ export function vaultLoader(site: SiteConfig): Loader {
             digest: generateDigest(note.body),
           })
         }
+        itemPages.sort((a, b) => (a.page < b.page ? -1 : 1))
+        const withItems = new Set(itemPages.map(({ page }) => page))
+        const place = { siteUrl: site.siteUrl, index: vault.index, redirects: index.redirects }
+        live.learning = {
+          pages: itemPages,
+          decks: resolveDecks(decks, itemPages, place, (m) => logger.warn(m)),
+          moved: Object.fromEntries(
+            [...index.redirects].filter(([, to]) => withItems.has(to)).sort(),
+          ),
+        }
+        if (itemPages.length)
+          logger.info(
+            `${itemPages.reduce((n, { items }) => n + items.length, 0)} items on ` +
+              `${itemPages.length} pages, ${live.learning.decks.length} decks`,
+          )
         // a build lists them at its end (`integration.ts`); the dev server, those that are new
         if (watcher) {
           for (const line of broken)

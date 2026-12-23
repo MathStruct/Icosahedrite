@@ -1,6 +1,6 @@
 #design
 
-> **Status: draft (2026-12-23, Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). Code: none yet.
+> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5); none yet for §6 and §7.
 
 > Sources: the three decisions above; the CT-ML Wiki as built on 2026-12-23; `ts-fsrs` 6.0.1 and the crate `fsrs` 7.0.0, run side by side.
 
@@ -35,7 +35,7 @@ Left to each program: how a review looks, the order of a session, statistics, an
 | `flashcard` | `[!flashcard]` with a title | the title | the text | `recall` |
 | `flashcard` | `[!flashcard]` without one | the text with its gaps | none | `fill` |
 | `exercise` | `[!exercise]` with a `[!solution]` in it or after it | the exercise | the solution | `solve` |
-| `exercise` | a heading, its text, a `[!solution]` | what stands between the heading and the solution | the solution | `solve` |
+| `exercise` | a heading, its text, a `[!solution]` | what stands between the heading and the solution; the heading if that is nothing | the solution | `solve` |
 | `theorem` | `[!theorem]`, `lemma`, `proposition`, `corollary` with a `[!proof]` | the statement | the proof | `prove` |
 | `theorem` | the same without a proof, with a name | the name | the statement | `state` |
 | `definition` | `[!definition]` with a name | the name | the definition | `state` |
@@ -110,7 +110,7 @@ Left to each program: how a review looks, the order of a session, statistics, an
 2. `title`: as text, what the item is called in a list. A flashcard's is its front, or its text with `…` for the gaps, shortened to 80 characters.
 3. `front`, `back`, `hints`: HTML as on the page, with every address in full (`https://…`), since it is shown on another host. No scripts, no event handlers. Block and heading ids are left out; the ids a drawing needs within itself are kept.
 4. A gap is an element with `data-gap="<number>"`; `gaps` is how many there are. In a formula, KaTeX puts it there (`\htmlData`). A program hides the gap it asks for and shows the others.
-5. `hash`: the first 16 hexadecimal digits of the SHA-256 of the item's **text**: front, back and hints with formulas as written, images by address, white space reduced to one space. It changes when the writer
+5. `hash`: the first 16 hexadecimal digits of the SHA-256 of the item's **text**: front, back and hints with formulas as written, images by address, white space reduced to one space; the parts, and pieces of one part, on lines of their own. It changes when the writer
    changes something, not when the engine renders it differently.
 6. `needs`: the features whose styles it needs, by the names in `styles`. `files`: images and the like, in full. `offline`: false if it needs something from a host other than the site's, such as a video or a TikZ drawing's fonts.
 7. **A program that shows an item does not trust it**: it takes out scripts, handlers and frames itself, and allows none by its content security policy.
@@ -213,10 +213,9 @@ The history is a list of events. As a file: UTF-8, one JSON object a line, the f
 
 ## Checked by
 
-Nothing yet. To be written with the code:
+`engine/test/items.test.ts`: §1–§5. To be written with F4, for §6 and §7:
 
-- F2: tests of the engine for §1–§5; `tools/parity.ts` to see that no page changes; the CT-ML Wiki's 461 exercises as the real case.
-- F4: a file of histories with the dates that must follow, run by the app and by Moonkale. It is the test of §7 for both.
+- a file of histories with the dates that must follow, run by the app and by Moonkale. It is the test of §7 for both.
 
 Tried for this draft, 2026-12-23:
 
@@ -232,12 +231,7 @@ Not tried: MathJax and Typst for gaps in formulas; the tables in a browser or in
 
 ## Open
 
-For Daniel, each with what the draft assumes:
-
-1. **Gaps are numbered in order** (§1.3). A new gap before an old one shifts the numbers, and with them the history. Assumed: accepted, and new gaps go last; the alternative is a name for each gap, more to write.
-2. **Only the first grade of a day counts for the date** (§7.3). Anki counts every one. It is simpler, and lets one practise freely.
-3. **The time zone's offset is in every event** (§6.8).
-4. **Translations are not items** (§2.7). Otherwise a card in two languages has two histories.
-5. **A day begins at 4 in the morning** (§7.2), so that a late session belongs to the evening.
+Decided by Daniel on 2026-12-23, as the draft had it: gaps are numbered in order, so new ones go last (§1.3); only the first grade of a day counts for the date (§7.3); the time zone's offset is in every event (§6.8);
+translations are not items (§2.7); a day begins at 4 in the morning (§7.2).
 
 Not for now: the fonts of TikZ drawings come from another host (jsdelivr), so items with one do not work offline until the engine serves them itself.

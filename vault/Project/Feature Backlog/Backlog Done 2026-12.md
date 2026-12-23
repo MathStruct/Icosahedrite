@@ -7,6 +7,17 @@
 
 ## 2026-12-23
 
+F2: items and decks ([[Q-SPEC-003 Items, Decks and Events]]). A site publishes what its notes offer to a learner: flashcards, and exercises, theorems and definitions
+where the frontmatter asks for them (`items: [exercise, theorem, definition]`), as `static/items.json`, a file for each page, and its `decks/*.yaml` as `static/decks.json`.
+The items are taken from the page's own tree, so they show what it shows, with full addresses and without scripts. `\cloze` now leaves a mark in the page's formula, which is not seen.
+The build lists what is asked for and cannot be an item. Code: `engine/src/lib/transformers/items.ts`, `engine/src/lib/items.ts`, `engine/src/pages/static/`, `engine/src/styles.ts`.
+
+Checked: a copy of the CT-ML Wiki with all kinds asked for gives its 461 exercises and 9 of its 75 theorems; the others lack an id, or a proof and a name. 5.4 MB on 36 pages,
+279 KB compressed, at most 31 KB for a page; the list is 4.6 KB compressed. Shown on a page of another host with only the published files, four of them look right.
+Two builds give the same item files. The pages of six sites (CT-ML Wiki, lenticulum.jl, Sophia, LenticulumLM, mathstruct.github.io, Moonkale) are byte for byte those of `main`.
+Budget: at most 4.7 KB of 10 KB. The dev server follows changes of a deck.
+Not checked: MathJax's styles on another host; Typst; items with Mermaid or tabs; FiniteFields, ModularEIT.jl, mage-game.
+
 F1: flashcards in the notes ([[Q-ADR-0013 Flashcards are callouts and decks are lists]] §1). `> [!flashcard] Front` is a `<details>`, closed, with the front as its
 summary; its hint stands below it. Without a title it is a text with gaps, shown in full: `==…==`, or `\cloze{…}` in a formula of KaTeX or MathJax. A card with nothing to
 ask, or no back, is reported by the build. `==…==` may now hold formulas, links and `=`, and what is marked begins and ends without a space. No script;
