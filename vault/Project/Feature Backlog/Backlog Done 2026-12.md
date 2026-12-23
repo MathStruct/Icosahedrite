@@ -5,6 +5,22 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-23
+
+C2: proofs, hints and solutions that fold, and exercises ([[Q-ADR-0010 Proofs, hints and solutions fold]]). `> [!proof]`, `[!hint]` and `[!solution]` are
+a `<details>`; a proof is open, the others closed, unless `+` or `-` says otherwise. `> [!exercise] 3.9` is shown and
+counted as a theorem is, with a count of its own, and may hold its hints and solutions. Links to their ids are named and open them,
+and a preview shows a closed solution's text. Code: `engine/src/lib/transformers/theorems.ts`, `engine/src/styles/theorems.css`.
+
+Two fixes went with it: an id on a line of its own at the end of a theorem's quote is the theorem's (it went to the paragraph above);
+a callout within a callout has its title apart from its text.
+
+Checked: six sites built with `main` and with this have the same files, but for the hashes in the names of scripts and styles
+and the search index, which was not compared; no note uses the new kinds yet. In a copy of the CT-ML Wiki, 33 proofs and the 38 exercises of 7 Sketches, chapter 3, in the
+new form: seen in Chromium, wide and as a phone; links, previews and embeds of solutions work. No script is added to a page; the previews' own, loaded on use, grows by a line.
+
+Not checked: Moonkale, GitHub, other browsers, ModularEIT.jl, mage-game and FiniteFields. The notes themselves are not changed.
+
 ## 2026-12-22
 
 C1: theorems ([[Q-ADR-0009 Theorems are callouts with an id]]). `> [!theorem] Yoneda` with an id is shown as "Theorem 3 (Yoneda)." before its text; so are

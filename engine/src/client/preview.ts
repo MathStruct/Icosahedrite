@@ -45,6 +45,7 @@ export async function preview(link: HTMLAnchorElement, x: number, y: number) {
   if (!page || !link.matches(":hover")) return
   close()
 
+  page.target?.closest("details")?.setAttribute("open", "")
   const box = element("div", { class: "preview", popover: "manual" }, page.content)
   document.body.append(box)
   box.showPopover()
