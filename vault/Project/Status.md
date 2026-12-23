@@ -53,8 +53,7 @@
 
 0. The proofs of the CT-ML Wiki (39) and Lenticulum.jl (12) are in the form of C2, merged in both
    repositories. Proofs under a heading or not marked as
-   one are left. The wiki's 461 solutions stand under their exercises on its branch `claude/sharp-cannon-8yw2cq`, for
-   Daniel to read; not merged. A redirect page drops the `#…` of a link, so an outside link to one solution arrives at
+   one are left. The wiki's 461 solutions stand under their exercises, merged. A redirect page drops the `#…` of a link, so an outside link to one solution arrives at
    the top of its chapter.
 1. Daniel: whether the three sites that hold the engine at a commit with Quartz should switch too:
    `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. They go on
