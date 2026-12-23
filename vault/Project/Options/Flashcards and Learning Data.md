@@ -129,7 +129,7 @@ use the same version and parameters, or dates jump; since dates are computed fro
 | | for | against |
 |---|---|---|
 | **A. A path**, `mathstruct.org/learn` | no set-up | a browser keeps storage per host: every script on every MathStruct page could read the history |
-| **B. A host of its own**, e.g. `learn.mathstruct.org` | the history is out of the websites' reach; "not part of the website" is true technically too | one DNS entry; decks come from another host, which GitHub Pages permits |
+| **B. A host of its own**, e.g. `learning.mathstruct.org` | the history is out of the websites' reach; "not part of the website" is true technically too | one DNS entry; decks come from another host, which GitHub Pages permits |
 | **C. Inside Moonkale only** | one app fewer | nobody reviews cards on a phone in a prototype editor |
 
 **Recommended: B**, in a repository of its own, static files on GitHub Pages, installable, offline by a service worker. This has to be right at the start: a browser does not move storage to
@@ -165,7 +165,7 @@ app has been used for some weeks.
 | 1 | Is the history a list of events, all else computed? | yes | Q-ADR-0011 |
 | 2 | Which levels of §3 are in scope? | record 2, build 1, 3, 4; not 5 | the same |
 | 3 | SQLite in the app, a file of events for exchange? | yes, after the trial | the same |
-| 4 | A host of its own, and its name? | yes; `learn.mathstruct.org` is a placeholder | Q-ADR-0012 |
+| 4 | A host of its own, and its name? | yes; `learning.mathstruct.org` | Q-ADR-0012 |
 | 5 | Web app first, native later or by Moonkale? | yes, decide later | the same |
 | 6 | "Don't know, keep it hidden": on for exercises and proofs, off for the rest? | yes | Q-ADR-0013 |
 | 7 | Decks as tables in files of the site, and by the learner? | yes | the same |

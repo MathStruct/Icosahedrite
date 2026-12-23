@@ -16,7 +16,7 @@
 
 1. **Part of each website**: a study page beside the notes. Every site gets storage, scripts and questions of consent it does not need.
 2. **A path**, `mathstruct.org/learn`: no set-up; the history is within reach of every site's scripts.
-3. **A host of its own**, e.g. `learn.mathstruct.org`: one DNS entry; the history is out of the websites' reach.
+3. **A host of its own**, e.g. `learning.mathstruct.org`: one DNS entry; the history is out of the websites' reach.
 4. **Tauri from the start**: lasting storage and reminders; five platforms to build, sign and update before anyone has reviewed a card.
 5. **Only Moonkale**: one program fewer; a prototype editor is a detour for someone who wants to review ten cards on a phone.
 
@@ -24,7 +24,8 @@
 
 The third: a web app on a host of its own.
 
-1. **Separate.** Its own repository and host. The name is Daniel's to choose; `learn.mathstruct.org` is a placeholder.
+1. **Separate.** Its own repository, [MathStruct/Learning](https://github.com/MathStruct/Learning), and its own host, `learning.mathstruct.org` (named by Daniel, 2026-12-23, after this ADR was accepted
+   with the name open). At `mathstruct.org/Learning`, the other address considered, the history would be within reach of every site's scripts, some of them from other hosts (giscus, cdnjs).
 2. **Static.** Files on GitHub Pages, no server, no account, no analytics. Its only requests are for its own files and the sites' decks.
 3. **Offline.** Installable; a service worker keeps the app and the chosen decks.
 4. **The websites store nothing for it.** A page may link to the app ("practise this page"), no more.
@@ -36,7 +37,7 @@ The third: a web app on a host of its own.
 
 ## Consequences
 
-- The host must be settled before the first learner outside the project uses the app.
+- The host is not changed once learners outside the project use the app. It needs a CNAME entry `learning` → `mathstruct.github.io` at the domain's registrar, and the domain in the repository's Pages settings.
 - The websites stay as [[Q-ADR-0002 Static, small and not bound to Obsidian]] has them; the engine only writes files ([[Q-ADR-0013 Flashcards are callouts and decks are lists]]).
 - Losing the device or clearing the browser loses the history unless it was exported. The app has to remind of that.
 - A second code base to maintain, with its own checks and releases.

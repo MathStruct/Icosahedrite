@@ -65,7 +65,8 @@
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
    Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1 can start. Before F2 and F4: the specification of items, decks and events, and a trial of SQLite
-   in phones' browsers. Open for Daniel: the app's host, before anyone else uses it.
+   in phones' browsers. The app's repository is `MathStruct/Learning` (empty), its host
+   `learning.mathstruct.org`.
 
 ## How to rerun the comparisons
 
