@@ -7,6 +7,14 @@
 
 ## 2026-12-23
 
+A redirect keeps the `#…` of the link that led to it (no row; found when the CT-ML Wiki's solutions moved to their exercises). An alias page leads on
+with one line of script, and with the refresh it had only where scripts are off: a refresh drops the `#…`, and the two would race. Code:
+`engine/src/pages/[...slug].astro`; `tools/tools.test.ts` checks that `parity.ts` still reads where such a page leads.
+
+Checked: the CT-ML Wiki built with `main` and with this differs in its 31 redirect pages only, and they lead where they did. In Chromium,
+`Solutions/7S-Chapter-6-Solutions#solution-610` arrives at the solution, open; without scripts at the top of the page; "back" works, and so does a preview of such a link.
+Not checked: other browsers; other sites.
+
 C2: proofs, hints and solutions that fold, and exercises ([[Q-ADR-0010 Proofs, hints and solutions fold]]). `> [!proof]`, `[!hint]` and `[!solution]` are
 a `<details>`; a proof is open, the others closed, unless `+` or `-` says otherwise. `> [!exercise] 3.9` is shown and
 counted as a theorem is, with a count of its own, and may hold its hints and solutions. Links to their ids are named and open them,

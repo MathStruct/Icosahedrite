@@ -63,6 +63,16 @@ describe("parity: URLs and links", () => {
     assert.deepStrictEqual(p.links, ["./d"])
   })
 
+  test("a redirect page's refresh is read where only a browser without scripts follows it", () => {
+    const p = readPage(
+      "old.html",
+      `<html><head><title>/S/new</title><link rel="canonical" href="/S/new">
+       <script>location.replace("/S/new")</script>
+       <noscript><meta http-equiv="refresh" content="0; url=/S/new"></noscript></head></html>`,
+    )
+    assert.strictEqual(p.redirect, "/S/new")
+  })
+
   test("a folder page's links are checked from both of its URLs", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "parity-"))
     fs.mkdirSync(path.join(tmp, "g", "f"), { recursive: true })

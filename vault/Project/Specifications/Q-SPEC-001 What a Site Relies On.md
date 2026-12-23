@@ -92,7 +92,8 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 3. Folder pages at each folder's path, tag pages at `tags/<tag>`, an alias redirect page per
    `aliases:` entry, `404.html`.
 4. Every URL a site serves today keeps working after the rebuild, as the page or as a redirect.
-   This is what the parity harness checks first.
+   This is what the parity harness checks first. A redirect keeps the link's `#…` (without scripts it
+   arrives at the top of the page).
 5. A folder page `a/index.html` is served at both `a/` and `a` (GitHub Pages answers both without
    a redirect), and sites link to both. A page's links work from every URL it is served at; the
    rebuild writes internal links root-relative with the base path (`/Sophia/a/b`), which meets this

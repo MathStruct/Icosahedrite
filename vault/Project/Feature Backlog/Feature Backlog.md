@@ -28,6 +28,7 @@ section.
 | C | [[Backlog C Site Improvements]] | beyond parity: the two-pass build, theorem environments, macros, bibliography, contextual backlinks, popovers, dual-format math and diagrams, branch previews |
 | D | [[Backlog D Cards and the Split Layout]] | cards with typed edges, the split frame, the card rail, comparisons |
 | E | [[Backlog E Code and Markdown]] | code symbols as the third entity: symbol index, anchored includes, symbols in the graph, Documenter.jl |
+| F | [[Backlog F Flashcards]] | flashcards in the notes (front and back, gaps, small programs), decks as files, a study page, an app that works offline |
 
 Done rows: [[Backlog Done 2026-12]] (one note per month, newest first).
 
@@ -43,7 +44,7 @@ graph LR
   A12[A12 landing pages<br/>into the engine]
 ```
 
-Sections C–E (A rows they need on the left; rows without dependencies left out):
+Sections C–F (A rows they need on the left; rows without dependencies left out):
 
 ```mermaid
 graph LR
@@ -59,6 +60,14 @@ graph LR
   E1 --> E3[E3 anchored<br/>includes]
   E1 --> E4[E4 symbols<br/>in graph]
   D1 --> E4
+  F1[F1 flashcards] --> F2[F2 decks]
+  F2 --> F3[F3 Anki<br/>export]
+  F2 --> F4[F4 study<br/>page]
+  F1 --> F5[F5 program<br/>cards]
+  F4 --> F5
+  F4 --> F6[F6 offline<br/>app]
+  F2 --> F6
+  F6 --> F7[F7 Tauri]
 ```
 
 ## Proposed order
@@ -80,6 +89,8 @@ collections and a pass, not as template rewrites.
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | C7–C9, C14, C15, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |
+
+Section F (2026-12-23) has no phase yet; F1 can start once its syntax is decided.
 
 Daniel's highest by impact per byte: C1 and C6 (done), C10, C19, C21. C3 and C21 need nothing open and
 could start beside phase 1. C16 is done with A8 (prefetching, no client router), and C19 builds on
