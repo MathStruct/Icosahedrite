@@ -28,7 +28,7 @@ section.
 | C | [[Backlog C Site Improvements]] | beyond parity: the two-pass build, theorem environments, macros, bibliography, contextual backlinks, popovers, dual-format math and diagrams, branch previews |
 | D | [[Backlog D Cards and the Split Layout]] | cards with typed edges, the split frame, the card rail, comparisons |
 | E | [[Backlog E Code and Markdown]] | code symbols as the third entity: symbol index, anchored includes, symbols in the graph, Documenter.jl |
-| F | [[Backlog F Flashcards]] | flashcards in the notes (front and back, gaps, small programs), decks as files, a study page, an app that works offline |
+| F | [[Backlog F Flashcards]] | flashcards in the notes (front and back, gaps, small programs), decks as files, an app apart from the websites that works offline ([[Flashcards and Learning Data]]) |
 
 Done rows: [[Backlog Done 2026-12]] (one note per month, newest first).
 
@@ -62,12 +62,15 @@ graph LR
   D1 --> E4
   F1[F1 flashcards] --> F2[F2 decks]
   F2 --> F3[F3 Anki<br/>export]
-  F2 --> F4[F4 study<br/>page]
+  F2 --> F4[F4 app<br/>core]
   F1 --> F5[F5 program<br/>cards]
   F4 --> F5
   F4 --> F6[F6 offline<br/>app]
-  F2 --> F6
   F6 --> F7[F7 Tauri]
+  F4 --> F8[F8 keep<br/>it hidden]
+  D1 --> F9[F9 learning<br/>paths]
+  F4 --> F9
+  F2 --> F10[F10 in<br/>Moonkale]
 ```
 
 ## Proposed order
