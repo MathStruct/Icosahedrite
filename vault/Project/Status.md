@@ -7,14 +7,14 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-23: C2 (proofs, hints, solutions and exercises) is on the branch, not merged; its decision is accepted. Before it: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
+**Last updated:** 2026-12-23: C2 (proofs, hints, solutions and exercises) is merged; its decision is accepted. Before it: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | C2, not merged |
+| `claude/sharp-cannon-8yw2cq` | merged; restarted from `main` |
 
 ## Done last
 
@@ -51,7 +51,7 @@
 
 ## Next
 
-0. Merge C2. Then, if Daniel wants it, the notes: about 40 proofs in the CT-ML Wiki and
+0. If Daniel wants it, the notes in the form of C2: about 40 proofs in the CT-ML Wiki and
    Lenticulum.jl could take the new form, and the wiki's 461 solutions could move from their own notes to their exercises.
 1. Daniel: whether the three sites that hold the engine at a commit with Quartz should switch too:
    `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. They go on
