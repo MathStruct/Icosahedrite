@@ -1,6 +1,6 @@
 #design
 
-> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5); none yet for §6 and §7.
+> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5); `src/core/` in `MathStruct/Learning` (§6, §7).
 
 > Sources: the three decisions above; the CT-ML Wiki as built on 2026-12-23; `ts-fsrs` 6.0.1 and the crate `fsrs` 7.0.0, run side by side.
 
@@ -199,23 +199,22 @@ The history is a list of events. As a file: UTF-8, one JSON object a line, the f
 
 1. **Grades.** `again`, `hard`, `good` and `easy` are 1 to 4; `unknown` is 1. `unknown-hidden` and `not-now` are no grades.
 2. **Days.** An event is on the calendar day of its own `at`; the day begins at 4 in the morning. Elapsed time is a number of such days.
-3. For each item, only the **first grade of a day** goes to the scheduler. Later ones on that day are practice: recorded, and in the statistics.
+3. For each item, only the **first grade of a day** goes to the scheduler. Later ones on that day are practice: recorded, and in the statistics. A day that is not after that of the last grade, as after a flight to the west, counts as the same day.
 4. **The scheduler** is FSRS-6 with its 21 default parameters, a desired retention of 0.9, without learning steps and without random spread. From its stability $S$ in days the interval is
 
    $$I = \min(3650, \max(1, \operatorname{round}(S)))$$
 
    and the item is due $I$ days after the day of the grade. At a retention of 0.9 the stability is the interval by definition. The interval that a library offers is not used: `ts-fsrs` spaces the four grades apart, and differs.
-5. **Open items.** After an `unknown-hidden` the item is open. It returns after 1 day, and after each further one in a row after 2, 4, 8, 16 and then every 30 days. A grade ends this; the scheduler then sees the time since the last grade.
+5. **Open items.** After an `unknown-hidden` the item is open. It returns after 1 day, and after each further one in a row after 2, 4, 8, 16 and then every 30 days. Several on one day count once. A grade ends this, also one that is practice; the scheduler then sees the time since the last grade.
 6. **`not-now`** changes no date. The item goes to the end of the day's queue.
 7. If the `hash` of the last grade is not the item's today, the item was changed: the program says so when it asks, and the dates stand.
 8. Two programs may still be a day apart where the stability lies on the edge of rounding (1 in 36,000, below). No event is lost by it.
-9. What is computed is stored with `scheduler: "fsrs-6/default/0.9"`. With other parameters the name is another one, and everything is computed again from the events.
+9. What is computed is stored with `scheduler: "fsrs-6/default/0.9"`. With other parameters the name is another one, and everything is computed again from the events. A program may as well store nothing and compute at each start.
 
 ## Checked by
 
-`engine/test/items.test.ts`: §1–§5. To be written with F4, for §6 and §7:
-
-- a file of histories with the dates that must follow, run by the app and by Moonkale. It is the test of §7 for both.
+`engine/test/items.test.ts`: §1–§5. In `MathStruct/Learning`: `test/core.test.ts` for §6 and §7, and
+`test/histories.json`, 21 histories with the dates that must follow, computed with the Rust crate. It is the test of §7 for Moonkale too.
 
 Tried for this draft, 2026-12-23:
 
@@ -227,7 +226,9 @@ Tried for this draft, 2026-12-23:
 - **Gaps.** KaTeX sets `data-gap` around a term, a relation and a part of a fraction, with the same spacing.
 - **An event** takes 285 bytes: 100 answers a day are 10 MB a year, uncompressed.
 
-Not tried: MathJax and Typst for gaps in formulas; the tables in a browser or in Moonkale; anything on a phone.
+With F4, the same day: the tables in Chromium. 10,000 events are 2.7 MB as a file; they are read in 30 ms and give their dates in 14 ms.
+
+Not tried: Typst for gaps in formulas; the tables in Moonkale; anything on a phone.
 
 ## Open
 

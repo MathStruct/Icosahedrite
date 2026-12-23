@@ -65,9 +65,10 @@
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
    Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); no note uses it yet. [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
-   publishes its items and decks. No note asks for it yet: the CT-ML Wiki's 30 notes of exercises need `items: [exercise]` in their frontmatter, its
-   theorems need ids first. Next: F4, the app's core, with a trial of SQLite in phones' browsers. The app's repository is `MathStruct/Learning` (empty), its host
-   `learning.mathstruct.org`.
+   publishes its items and decks. The CT-ML Wiki's 30 notes of exercises ask for it on
+   its branch `claude/sharp-cannon-8yw2cq` (461 items), not merged; its theorems need ids first. F4, the app's core, is built in `MathStruct/Learning`, on a branch of the same name, with a page that tries
+   whether phones keep the history (`opfs-sahpool`). Next: that repository's `main` and its deployment, then the trial on an iPhone and an Android phone, over some days; if it fails, IndexedDB (Q-ADR-0011 §3.3).
+   Then F6. The app's host is `learning.mathstruct.org`.
 
 ## How to rerun the comparisons
 
