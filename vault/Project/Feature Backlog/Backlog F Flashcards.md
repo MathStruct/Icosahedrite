@@ -50,7 +50,7 @@ a file synchronised between devices.
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| F2 | Items and decks: each site writes the items its notes offer (flashcards; exercises, theorems and proofs where a note asks for it) and its decks, tables apart from the notes, as static files; the files each item needs, with hashes; whether it works offline. The format is a specification, since the app and Moonkale rely on it | planned | — | medium | none for the pages (files beside them) | every other row reads it |
+| F2 | Items and decks: each site writes the items its notes offer (flashcards; exercises, theorems and proofs where a note asks for it) and its decks, tables apart from the notes, as static files; the files each item needs, with hashes; whether it works offline. The format is [[Q-SPEC-003 Items, Decks and Events]] (draft) | planned | — | medium | none for the pages (files beside them) | every other row reads it |
 | F3 | Export to Anki: a deck as a text file Anki imports, formulas as MathJax; no program cards | proposed | F2 | medium | none (files beside the pages) | the cards are of use in AnkiDroid before there is an app |
 | F4 | The app's core, outside the website: a queue, FSRS, the history as events in SQLite, export and import | planned | F2 | medium | none for the sites | what F6, F7 and F10 have in common |
 | F5 | Program cards: the module's interface (draw, report an answer), `site/flashcards/*.ts` bundled by the engine, two or three examples such as composing arrows or following an element through a diagram | planned | F4 | low | each module, loaded when its card is shown (to be measured) | what a text card cannot ask |
