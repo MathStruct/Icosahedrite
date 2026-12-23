@@ -211,3 +211,48 @@ test("an id on a line of its own in the quote is the theorem's; an image is no e
   assert.match(page("A").html, /<img [^>]*z\.svg/)
   assert.deepEqual(notes.get("A")!.messages, [])
 })
+
+test("a flashcard with a title folds under it; its hint is outside the back", async () => {
+  const { page, notes } = await site({
+    A: "> [!flashcard] 3 laws of $x$?\n> Back.\n\n^c\n\n> [!flashcard]+ Front\n> Back.\n>\n> > [!hint]\n> > Think.\n\n^d",
+    B: "[[A#^c]] [[A#^d]] ![[A#^d]]",
+  })
+  const { html, features } = page("A")
+  assert.match(
+    html,
+    /^<details class="fold"><summary><strong>3 laws of <span class="katex">.*\?<\/strong><\/summary><div id="c">\s*<p>Back\.<\/p>\s*<\/div><\/details>/s,
+  )
+  const withHint =
+    /<div class="flashcard"><details class="fold" open><summary><strong>Front<\/strong><\/summary><div id="d">\s*<p>Back\.<\/p>\s*<\/div><\/details><details class="fold"><summary><strong>Hint<\/strong>/
+  assert.match(html, withHint)
+  assert.deepEqual(features, ["katex", "theorems"])
+  const b = page("B").html
+  assert.match(b, withHint)
+  const [front, second] = linksIn(b)
+  assert.match(front, /^\/S\/A#c 3 laws of <span class="katex">.*\? in <em>A<\/em>$/)
+  assert.equal(second, "/S/A#d Front in <em>A</em>")
+  assert.deepEqual(notes.get("A")!.messages, [])
+})
+
+test("a flashcard with gaps is shown in full", async () => {
+  const { page, notes } = await site({
+    A: "> [!flashcard]\n> Left adjoints preserve ==colimits==.\n\n^c\n\n> [!flashcard]\n> $a = \\cloze{b}$",
+    B: "[[A#^c]]",
+  })
+  const { html } = page("A")
+  assert.match(
+    html,
+    /^<div class="theorem" id="c">\s*<p>Left adjoints preserve <span class="text-highlight">colimits<\/span>\.<\/p>\s*<\/div>/,
+  )
+  assert.doesNotMatch(html, /cloze|error|<strong>/)
+  assert.deepEqual(linksIn(page("B").html), ["/S/A#c Flashcard in <em>A</em>"])
+  assert.deepEqual(notes.get("A")!.messages, [])
+})
+
+test("a flashcard with nothing to ask is reported", async () => {
+  const { notes } = await site({ A: "> [!flashcard]\n> Text.\n\n> [!flashcard] Front" })
+  assert.deepEqual(notes.get("A")!.messages, [
+    "a flashcard has neither a title nor a gap",
+    "a flashcard has no back",
+  ])
+})

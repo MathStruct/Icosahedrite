@@ -14,7 +14,7 @@
 **Names.** A *flashcard* is not a *card* of [[Backlog D Cards and the Split Layout]]: that one is an entity with typed edges. A card of D1 could
 later be a source of flashcards.
 
-**Written cards** are callouts, as theorems are:
+**Written cards** are callouts, as theorems are (F1, done: [[Backlog Done 2026-12]]):
 
 ```markdown
 > [!flashcard] What does a functor preserve?
@@ -50,11 +50,10 @@ a file synchronised between devices.
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| F1 | Flashcards in the notes: `> [!flashcard]` with front and back, or with gaps (`==…==`); on the page the back is folded. ([[Q-ADR-0013 Flashcards are callouts and decks are lists]] §1) | planned | — | medium | static HTML; a few bytes of CSS on pages with one | the smallest useful part: self-testing while reading |
-| F2 | Items and decks: each site writes the items its notes offer (F1; exercises, theorems and proofs where a note asks for it) and its decks, tables apart from the notes, as static files; the files each item needs, with hashes; whether it works offline. The format is a specification, since the app and Moonkale rely on it | planned | F1 | medium | none for the pages (files beside them) | every other row reads it |
+| F2 | Items and decks: each site writes the items its notes offer (flashcards; exercises, theorems and proofs where a note asks for it) and its decks, tables apart from the notes, as static files; the files each item needs, with hashes; whether it works offline. The format is a specification, since the app and Moonkale rely on it | planned | — | medium | none for the pages (files beside them) | every other row reads it |
 | F3 | Export to Anki: a deck as a text file Anki imports, formulas as MathJax; no program cards | proposed | F2 | medium | none (files beside the pages) | the cards are of use in AnkiDroid before there is an app |
 | F4 | The app's core, outside the website: a queue, FSRS, the history as events in SQLite, export and import | planned | F2 | medium | none for the sites | what F6, F7 and F10 have in common |
-| F5 | Program cards: the module's interface (draw, report an answer), `site/flashcards/*.ts` bundled by the engine, two or three examples such as composing arrows or following an element through a diagram | planned | F1, F4 | low | each module, loaded when its card is shown (to be measured) | what a text card cannot ask |
+| F5 | Program cards: the module's interface (draw, report an answer), `site/flashcards/*.ts` bundled by the engine, two or three examples such as composing arrows or following an element through a diagram | planned | F4 | low | each module, loaded when its card is shown (to be measured) | what a text card cannot ask |
 | F6 | The app on the web: `learning.mathstruct.org`, from the repository `MathStruct/Learning`, collects decks from all sites, works offline (service worker) and can be installed | planned | F4 | medium | none for the sites | one queue for all sites, offline, without bothering the websites' readers |
 | F7 | The app in Tauri for desktop and phone, if F6 proves too little: lasting storage, reminders, synchronising a file | proposed | F6 | low | none for the sites | only for what the browser cannot do |
 | F8 | "Don't know, keep it hidden": an answer that does not reveal the solution, offered by exercises and proofs; the item stays open, a hint or what it requires is offered (Daniel, 2026-12-23) | planned | F4 | medium | none for the sites | an exercise is not spoiled by admitting that one is stuck |

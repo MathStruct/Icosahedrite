@@ -30,6 +30,9 @@ export interface MathOptions {
   warnOnMixed?: boolean
 }
 
+/** a flashcard's gap within a formula (Q-ADR-0013); on the page it is only what it holds */
+export const clozeMacro = { "\\cloze": "#1" }
+
 type Transformer = (tree: Root, file: VFile) => void | Promise<void>
 
 const engineAliases: Record<string, MathEngine> = {
@@ -213,12 +216,17 @@ export function rehypeMath(opts: MathOptions) {
       // a fresh table per page keeps them from leaking into the next page (Quartz shares one
       // table per worker thread, so there they leak in an order that depends on the build)
       katex: (): Transformer => (tree, file) =>
-        (rehypeKatex({ output: "html", macros: {}, ...(opts.katexOptions ?? {}) }) as Transformer)(
-          tree,
-          file,
-        ),
+        (
+          rehypeKatex({
+            output: "html",
+            macros: { ...clozeMacro },
+            ...(opts.katexOptions ?? {}),
+          }) as Transformer
+        )(tree, file),
       typst: () => rehypeTypst({}) as Transformer,
-      mathjax: () => rehypeMathjax({}) as Transformer,
+      mathjax: () =>
+        // the types leave out MathJax's own option
+        rehypeMathjax({ tex: { macros: { cloze: ["#1", 1] } } as object }) as Transformer,
     }[engine]())
 
   return () => async (tree: Root, file: VFile) => {

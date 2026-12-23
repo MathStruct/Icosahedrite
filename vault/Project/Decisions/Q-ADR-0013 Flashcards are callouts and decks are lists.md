@@ -56,6 +56,9 @@ Callouts; notes ask; a deck is a list of its own.
 4. A hint is a `[!hint]` in the card's quote.
 5. A flashcard is not a *card* of [[Backlog D Cards and the Split Layout]].
 
+As built (F1, 2026-12-23): the hint of a card with a title is shown below the card, or it could be read only once the back is open. A link without a text of its
+own is named by the front, or "Flashcard". A `==` counts only without a space on its inner side, as `**` does, so `a == b` is left alone. In Typst's formulas there is no `\cloze`.
+
 ### §2 Items
 
 1. An item is anything that can be tracked. Kinds: `flashcard`, `exercise`, `theorem` (with lemmas, propositions and corollaries), `definition`, `program`.
