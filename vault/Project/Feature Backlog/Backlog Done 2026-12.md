@@ -7,7 +7,7 @@
 
 ## 2026-12-23
 
-C2: proofs, hints and solutions that fold, and exercises ([[Q-ADR-0010 Proofs, hints and solutions fold]], proposed). `> [!proof]`, `[!hint]` and `[!solution]` are
+C2: proofs, hints and solutions that fold, and exercises ([[Q-ADR-0010 Proofs, hints and solutions fold]]). `> [!proof]`, `[!hint]` and `[!solution]` are
 a `<details>`; a proof is open, the others closed, unless `+` or `-` says otherwise. `> [!exercise] 3.9` is shown and
 counted as a theorem is, with a count of its own, and may hold its hints and solutions. Links to their ids are named and open them,
 and a preview shows a closed solution's text. Code: `engine/src/lib/transformers/theorems.ts`, `engine/src/styles/theorems.css`.

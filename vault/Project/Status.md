@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-23: C2 (proofs, hints, solutions and exercises) is on the branch, not merged; its decision is proposed. Before it: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
+**Last updated:** 2026-12-23: C2 (proofs, hints, solutions and exercises) is on the branch, not merged; its decision is accepted. Before it: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
 
 ## Branches
 
@@ -18,7 +18,7 @@
 
 ## Done last
 
-- C2 ([[Backlog Done 2026-12]], [[Q-ADR-0010 Proofs, hints and solutions fold]] (proposed)): proofs, hints and solutions fold, exercises are
+- C2 ([[Backlog Done 2026-12]], [[Q-ADR-0010 Proofs, hints and solutions fold]]): proofs, hints and solutions fold, exercises are
   numbered and linked to as theorems are. No note uses them yet.
 - C1 ([[Backlog Done 2026-12]], [[Q-ADR-0009 Theorems are callouts with an id]]): theorems with a number, and links that name them. The CT-ML Wiki (78)
   and Lenticulum.jl (16) have theirs in the new form, merged on 2026-12-23.
@@ -51,7 +51,7 @@
 
 ## Next
 
-0. Daniel: accept [[Q-ADR-0010 Proofs, hints and solutions fold]] or change it. Then the notes: about 40 proofs in the CT-ML Wiki and
+0. Merge C2. Then, if Daniel wants it, the notes: about 40 proofs in the CT-ML Wiki and
    Lenticulum.jl could take the new form, and the wiki's 461 solutions could move from their own notes to their exercises.
 1. Daniel: whether the three sites that hold the engine at a commit with Quartz should switch too:
    `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. They go on

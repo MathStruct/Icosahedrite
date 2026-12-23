@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-23, Claude).** Implemented on the branch as written here. Related: [[Backlog C Site Improvements]] (C2, C18), [[Q-ADR-0009 Theorems are callouts with an id]], [[Q-ADR-0002 Static, small and not bound to Obsidian]].
+> **Status: accepted (2026-12-23, Daniel; proposed by Claude).** Related: [[Backlog C Site Improvements]] (C2, C18), [[Q-ADR-0009 Theorems are callouts with an id]], [[Q-ADR-0002 Static, small and not bound to Obsidian]].
 
 > Sources: Daniel, 2026-12-17 (*Icosahedrite: Feature & Architecture Specification (v2)*, C2, as the backlog has it); the notes of the CT-ML Wiki, Lenticulum.jl and wiki-template as of 2026-12-23, counted with `grep`.
 
@@ -34,7 +34,7 @@ C2 asks for proofs, hints and solutions as `<details>`, and an exercise format f
 
 ## Decision
 
-Proposed: the first way of writing, proofs open, the place left to the writer.
+The first way of writing, proofs open, the place left to the writer.
 
 ### §1 Proofs, hints and solutions
 
