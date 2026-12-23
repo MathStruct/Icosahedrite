@@ -11,6 +11,7 @@ const site = {
   vault: "",
   static: "",
   tikzCache: "",
+  siteUrl: "mathstruct.org/Site",
 }
 const none = { backlinks: new Map() }
 const day = (n: number) => `2026-01-0${n}T00:00:00.000Z`

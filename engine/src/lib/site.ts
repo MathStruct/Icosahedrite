@@ -92,7 +92,11 @@ export interface SitePaths {
   static: string
 }
 
-export type SiteConfig = Options & SitePaths
+export type SiteConfig = Options &
+  SitePaths & {
+    /** the configured `baseUrl`, also in a preview build: what the ids of items begin with */
+    siteUrl: string
+  }
 
 /** the MathStruct sites whose search index is that of this engine */
 export const mathstructSites: SearchSite[] = [
@@ -216,9 +220,10 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
   const module = await import(/* @vite-ignore */ `${pathToFileURL(config)}?${Date.now()}`)
   try {
     const options = siteOptions(module.default)
+    const siteUrl = options.baseUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")
     if (process.env.SITE_BASEURL) options.baseUrl = process.env.SITE_BASEURL
     const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
-    return { ...options, vault, tikzCache, static: own }
+    return { ...options, siteUrl, vault, tikzCache, static: own }
   } catch (error) {
     throw new Error(`${config}: ${(error as Error).message}`)
   }

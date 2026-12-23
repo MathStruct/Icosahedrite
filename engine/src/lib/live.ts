@@ -7,6 +7,7 @@
 import { watch, type FSWatcher } from "node:fs"
 import path from "node:path"
 import type { Ambiguous } from "./publishedUrls"
+import type { Learning } from "./items"
 import type { SiteIndex } from "./siteIndex"
 
 interface Live {
@@ -18,6 +19,8 @@ interface Live {
   ambiguousLinks: Ambiguous[]
   /** what pass 1 knows of the notes (`siteIndex.ts`) */
   index: SiteIndex
+  /** the items and decks (`items.ts`) */
+  learning: Learning
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -36,6 +39,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
     targets: new Map(),
     files: new Set(),
   },
+  learning: { pages: [], decks: [], moved: {} },
   version: 0,
   watchers: new Map(),
 }) as Live

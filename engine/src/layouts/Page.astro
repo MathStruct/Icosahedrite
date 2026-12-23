@@ -5,7 +5,6 @@
  * `src/lib/shell.ts`.
  */
 import type { CollectionEntry } from "astro:content"
-import katexCss from "katex/dist/katex.min.css?url"
 import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url"
 import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
 import Backlinks from "../components/Backlinks.astro"
@@ -27,17 +26,10 @@ import Tabs from "../components/Tabs.astro"
 import { unescapeHTML } from "../lib/escape"
 import { absoluteUrl } from "../lib/feeds"
 import { loadSite, splitBaseUrl } from "../lib/site"
-import { tikzFontCss } from "../lib/transformers/tikz"
 import { translationLocales } from "../lib/transformers/translations"
 import { siteShell } from "../siteShell"
-import calloutsCss from "../styles/callouts.css?url"
-import theoremsCss from "../styles/theorems.css?url"
-import codeCss from "../styles/code.css?url"
+import { stylesheets } from "../styles"
 import listingCss from "../styles/listing.css?url"
-import mermaidCss from "../styles/mermaid.css?url"
-import mathCss from "../styles/math.css?url"
-import tabsCss from "../styles/tabs.css?url"
-import tikzCss from "../styles/tikz.css?url"
 import "../styles/base.css"
 import "../styles/article.css"
 import "../styles/layout.css"
@@ -66,18 +58,6 @@ const crumbs = isIndex ? [] : shell.breadcrumbs(place)
 if (translation && crumbs.length) crumbs[crumbs.length - 1].title = title
 
 // a feature's stylesheets only on the pages that use it (Q-SPEC-001 §6)
-const stylesheets: Record<string, string[]> = {
-  katex: [katexCss, mathCss],
-  mathjax: [mathCss],
-  typst: [mathCss],
-  tikz: [tikzFontCss, tikzCss],
-  code: [codeCss],
-  highlighting: [codeCss],
-  mermaid: [mermaidCss],
-  tabs: [tabsCss],
-  callouts: [calloutsCss],
-  theorems: [theoremsCss],
-}
 const features = [...(note?.data.features ?? []), ...(Astro.props.features ?? [])]
 const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? []))
 if (isListing) styles.add(listingCss)

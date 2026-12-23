@@ -9,7 +9,7 @@
  *   video embeds, theorems, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
- *   links (root-relative, Q-SPEC-001 §4.5), translations, the count of theorems, the words around links, the
+ *   links (root-relative, Q-SPEC-001 §4.5), translations, the count of theorems, items, the words around links, the
  *   description, math.
  *
  * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
@@ -32,6 +32,7 @@ import { VFile } from "vfile"
 import { slugIndex, type SlugIndex } from "./path"
 import { rehypeReferences } from "./references"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
+import { rehypeItems, type NoteItems } from "./transformers/items"
 import { rehypeLinkContexts } from "./transformers/linkContexts"
 import { rehypeLinks } from "./transformers/links"
 import { rehypeMath, remarkTypstFences, type MathEngine } from "./transformers/math"
@@ -100,6 +101,8 @@ export interface RenderedNote {
   blocks: Record<string, Element>
   /** the theorems with an id, by it */
   theorems: Record<string, Theorem>
+  /** what a learner can be asked */
+  items?: NoteItems
   features: Feature[]
   translation?: { lang: string; original?: string }
   translations?: Record<string, string>
@@ -155,6 +158,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(rehypeTranslations(slugs, ctx.base))
       .use(rehypeReferences)
       .use(rehypeTheorems({ engines, locale: ctx.locale ?? "en" }))
+      .use(rehypeItems)
       .use(rehypeLinkContexts(engines))
       .use(rehypeDescription)
       .use(
@@ -194,6 +198,7 @@ export async function renderNote(
     linkContexts: file.data.linkContexts ?? {},
     blocks: file.data.blocks ?? {},
     theorems: file.data.theorems ?? {},
+    items: file.data.items,
     features: [...(file.data.features ?? [])].sort(),
     translation: file.data.translation,
     translations: file.data.translations,

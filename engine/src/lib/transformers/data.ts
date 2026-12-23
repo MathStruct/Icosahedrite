@@ -3,6 +3,7 @@
  * runs (as Quartz keeps it in `vfile.data`) and returned with the page.
  */
 import type { Element, Root as Hast } from "hast"
+import type { NoteItems, Statement } from "./items"
 import type { Theorem } from "./theorems"
 
 export interface TocEntry {
@@ -38,6 +39,10 @@ declare module "vfile" {
     blocks: Record<string, Element>
     /** the theorems with an id, by it */
     theorems: Record<string, Theorem>
+    /** those and all others, in the order of the text (`theorems.ts`) */
+    statements: Statement[]
+    /** what a learner can be asked (`items.ts`) */
+    items: NoteItems
     /** the note's tree, kept for heading and page transclusion */
     htmlAst: Hast
     toc: TocEntry[]
