@@ -51,7 +51,7 @@ a file synchronised between devices.
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
 | F3 | Export to Anki: a deck as a text file Anki imports, formulas as MathJax; no program cards | proposed | — | medium | none (files beside the pages) | the cards are of use in AnkiDroid before there is an app |
-| F4 | The app's core, outside the website: a queue, FSRS, the history as events in SQLite, export and import | planned | — | medium | none for the sites | what F6, F7 and F10 have in common |
+| F4 | The app's core, outside the website: a queue, FSRS, the history as events in SQLite, export and import. Built in `MathStruct/Learning` with a page that tries the storage; the trial on phones is open | in progress | — | medium | none for the sites | what F6, F7 and F10 have in common |
 | F5 | Program cards: the module's interface (draw, report an answer), `site/flashcards/*.ts` bundled by the engine, two or three examples such as composing arrows or following an element through a diagram | planned | F4 | low | each module, loaded when its card is shown (to be measured) | what a text card cannot ask |
 | F6 | The app on the web: `learning.mathstruct.org`, from the repository `MathStruct/Learning`, collects decks from all sites, works offline (service worker) and can be installed | planned | F4 | medium | none for the sites | one queue for all sites, offline, without bothering the websites' readers |
 | F7 | The app in Tauri for desktop and phone, if F6 proves too little: lasting storage, reminders, synchronising a file | proposed | F6 | low | none for the sites | only for what the browser cannot do |
