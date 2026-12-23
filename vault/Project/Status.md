@@ -7,19 +7,19 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form on a branch of each.
+**Last updated:** 2026-12-22: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | the labels of theorem links in tables, not merged |
+| `claude/sharp-cannon-8yw2cq` | merged; restarted from `main` |
 
 ## Done last
 
 - C1 ([[Backlog Done 2026-12]], [[Q-ADR-0009 Theorems are callouts with an id]]): theorems with a number, and links that name them. The CT-ML Wiki (78)
-  and Lenticulum.jl (16) have theirs in the new form, each on its branch `claude/sharp-cannon-8yw2cq` for Daniel to read.
+  and Lenticulum.jl (16) have theirs in the new form, merged on 2026-12-23.
   Found by it: a link to a theorem in a table, without a text of its own, read as the note's title; fixed. Lenticulum.jl's
   four in *Formal Verification in Lean* have a text of their own, so they do not need the fix.
 - C6 ([[Backlog Done 2026-12]]): each backlink with the words around the link. It changes every page with backlinks.
