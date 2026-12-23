@@ -64,7 +64,8 @@
 3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. C19 (popovers) builds on A8's link previews.
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
-   Q-ADR-0013 ([[Decisions]]) are proposed and wait for Daniel. F1 and F2 need Q-ADR-0013 only.
+   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1 can start. Before F2 and F4: the specification of items, decks and events, and a trial of SQLite
+   in phones' browsers. Open for Daniel: the app's host, before anyone else uses it.
 
 ## How to rerun the comparisons
 

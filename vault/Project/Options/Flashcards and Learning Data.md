@@ -1,7 +1,7 @@
 #design
 
 > What an app for flashcards should record, where it keeps it, and what is built first. Each section gives options and a
-> recommendation; the last one lists what Daniel decides. Nothing here is built. Drafted from it, all proposed:
+> recommendation; the last one lists what was to decide. Nothing here is built. Decided from it on 2026-12-23, as recommended:
 > [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]].
 
 > Sources: Daniel, 2026-12-23 (quoted below); [[Backlog F Flashcards]]; [[Q-ADR-0002 Static, small and not bound to Obsidian]]; Moonkale's ADR-0001
@@ -158,7 +158,7 @@ app has been used for some weeks.
 3. The app: one queue, five answers, statistics, export. Used by us for some weeks.
 4. Then in the order of what is missed: program cards, Moonkale, learning paths.
 
-## 10. For Daniel to decide
+## 10. What was to decide
 
 | # | question | recommended | becomes |
 |---|---|---|---|

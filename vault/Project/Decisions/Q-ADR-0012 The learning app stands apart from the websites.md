@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-23, Claude).** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Backlog F Flashcards]] (F4–F7, F10).
+> **Status: accepted (2026-12-23, Daniel; proposed by Claude).** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Backlog F Flashcards]] (F4–F7, F10).
 
 > Sources: Daniel, 2026-12-23 ("yeah just keep it out of the normal website. Don't unnecessarily bother users with cookies unless they use something like a personal learning path"; Moonkale reviewing cards "would be good"); Moonkale's ADR-0001.
 

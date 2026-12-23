@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-23, Claude).** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0009 Theorems are callouts with an id]], [[Q-ADR-0010 Proofs, hints and solutions fold]], [[Q-ADR-0011 Learning data is a list of events]], [[Backlog F Flashcards]] (F1, F2, F5).
+> **Status: accepted (2026-12-23, Daniel; proposed by Claude).** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0009 Theorems are callouts with an id]], [[Q-ADR-0010 Proofs, hints and solutions fold]], [[Q-ADR-0011 Learning data is a list of events]], [[Backlog F Flashcards]] (F1, F2, F5).
 
 > Sources: Daniel, 2026-12-23 (front and back, cloze, cards that are a small game; a deck is "something separate, just a table"; exercises and theorems "when the note asked for it"); the notes of the CT-ML Wiki and Lenticulum.jl, counted by a script on that day; `engine/src/lib/transformers/ofm.ts`.
 

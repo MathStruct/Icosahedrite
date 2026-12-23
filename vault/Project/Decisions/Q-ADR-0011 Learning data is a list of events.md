@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-23, Claude).** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F4, F8, F9).
+> **Status: accepted (2026-12-23, Daniel; proposed by Claude).** Related: [[Flashcards and Learning Data]] (the options in full), [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F4, F8, F9).
 
 > Sources: Daniel, 2026-12-23 ("just a table of objects that can be tracked, maybe use straight sqlite or similar"; "an option to say that one does not know the solution but not to reveal the solution"); the packages named under *Context*.
 
