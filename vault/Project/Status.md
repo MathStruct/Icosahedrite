@@ -51,8 +51,9 @@
 
 ## Next
 
-0. If Daniel wants it, the notes in the form of C2: about 40 proofs in the CT-ML Wiki and
-   Lenticulum.jl could take the new form, and the wiki's 461 solutions could move from their own notes to their exercises.
+0. The proofs of the CT-ML Wiki (39) and Lenticulum.jl (12) are in the form of C2, each on the branch
+   `claude/sharp-cannon-8yw2cq` of its repository, for Daniel to read; not merged. Proofs under a heading or not marked as
+   one are left. If Daniel wants it, the wiki's 461 solutions could move from their own notes to their exercises.
 1. Daniel: whether the three sites that hold the engine at a commit with Quartz should switch too:
    `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. They go on
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
