@@ -51,12 +51,10 @@ a file synchronised between devices.
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
 | F3 | Export to Anki: a deck as a text file Anki imports, formulas as MathJax; no program cards | proposed | — | medium | none (files beside the pages) | the cards are of use in AnkiDroid before there is an app |
-| F4 | The app's core, outside the website: a queue, FSRS, the history as events in IndexedDB, export and import. Built in `MathStruct/Learning` with a page that tries the storage; the trial on phones is open | in progress | — | medium | none for the sites | what F6, F7 and F10 have in common |
-| F5 | Program cards: the module's interface (draw, report an answer), `site/flashcards/*.ts` bundled by the engine, two or three examples such as composing arrows or following an element through a diagram | planned | F4 | low | each module, loaded when its card is shown (to be measured) | what a text card cannot ask |
-| F6 | The app on the web: `learning.mathstruct.org`, from the repository `MathStruct/Learning`, collects decks from all sites, works offline (service worker) and can be installed | planned | F4 | medium | none for the sites | one queue for all sites, offline, without bothering the websites' readers |
-| F7 | The app in Tauri for desktop and phone, if F6 proves too little: lasting storage, reminders, synchronising a file | proposed | F6 | low | none for the sites | only for what the browser cannot do |
-| F8 | "Don't know, keep it hidden": an answer that does not reveal the solution, offered by exercises and proofs; the item stays open, a hint or what it requires is offered (Daniel, 2026-12-23) | planned | F4 | medium | none for the sites | an exercise is not spoiled by admitting that one is stuck |
-| F9 | Learning paths and recommendations on the device: what an item requires, declared in the notes; the next item for a goal | planned | D1, F4 | low | none for the sites | an order through the material for one learner |
+| F5 | Program cards: the module's interface (draw, report an answer), `site/flashcards/*.ts` bundled by the engine, two or three examples such as composing arrows or following an element through a diagram | planned | — | low | each module, loaded when its card is shown (to be measured) | what a text card cannot ask |
+| F7 | The app in Tauri for desktop and phone, if F6 proves too little: lasting storage, reminders, synchronising a file | proposed | — | low | none for the sites | only for what the browser cannot do |
+| F8 | "Don't know, keep it hidden": an answer that does not reveal the solution, offered by exercises and proofs; the item stays open, a hint or what it requires is offered (Daniel, 2026-12-23). The app has the answer and the pauses since F6; to come: a list of the open items, and what an item requires | planned | — | medium | none for the sites | an exercise is not spoiled by admitting that one is stuck |
+| F9 | Learning paths and recommendations on the device: what an item requires, declared in the notes; the next item for a goal | planned | D1 | low | none for the sites | an order through the material for one learner |
 | F10 | Reviews in Moonkale, with the same decks and history (built there) | planned | — | low | none for the sites | Daniel, 2026-12-23: "Would be good" |
 
 ## Decided

@@ -60,12 +60,7 @@ graph LR
   E1 --> E3[E3 anchored<br/>includes]
   E1 --> E4[E4 symbols<br/>in graph]
   D1 --> E4
-  F4[F4 app<br/>core] --> F5[F5 program<br/>cards]
-  F4 --> F6[F6 offline<br/>app]
-  F6 --> F7[F7 Tauri]
-  F4 --> F8[F8 keep<br/>it hidden]
   D1 --> F9[F9 learning<br/>paths]
-  F4 --> F9
 ```
 
 ## Proposed order
@@ -88,7 +83,7 @@ collections and a pass, not as template rewrites.
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | C7–C9, C14, C15, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |
 
-Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1 and F2 are done. F4, the app's core, is next, and F3 and F10 can start.
+Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1, F2, F4 and F6 are done; the others can start, F9 after D1.
 
 Daniel's highest by impact per byte: C1 and C6 (done), C10, C19, C21. C3 and C21 need nothing open and
 could start beside phase 1. C16 is done with A8 (prefetching, no client router), and C19 builds on

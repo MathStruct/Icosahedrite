@@ -7,6 +7,18 @@
 
 ## 2026-12-23
 
+F6: the app on the web, in `MathStruct/Learning`, for `learning.mathstruct.org`. One chooses decks or pages of the sites; the app asks their cards, shows what is hidden on request, takes a grade, and says when the card returns.
+It has undo, hints, "don't know, keep it hidden", "not now", keys, a number of new cards a day, and a backup file. It works without a network, can be installed, and stores nothing before the first choice. A site's own changes are
+taken over at each start; a card whose text changed says so. Published HTML cannot run scripts there (a content policy).
+
+Checked: 14 tests; in Chromium, with a small site of its own, choosing, answering, no network, a change of the site, backup, deletion; the CT-ML Wiki's first chapter (50 exercises added in 1.3 s, 0.5 MB kept); gaps in text and in a
+formula from the engine; light and dark, phone and desktop. A first visit is 64 KB, 48 of them the font.
+Not checked: Safari, Firefox and any phone; installing; a screen reader; TikZ drawings, whose fonts are not kept for offline use.
+
+F4: the app's core, in the same repository: events and their file, dates by FSRS-6, the day's queue, the history in IndexedDB. Checked against the Rust crate `fsrs` 7.0.0 (15,000 dates, two on the edge of rounding) and with 21
+shared histories. The storage was tried on one phone, Android 13 with Firefox 149: 10,000 events are read in 219 ms, their dates take 35 ms, lasting storage was granted.
+Not checked: that a phone keeps the history for more than a day; an iPhone.
+
 F2: items and decks ([[Q-SPEC-003 Items, Decks and Events]]). A site publishes what its notes offer to a learner: flashcards, and exercises, theorems and definitions
 where the frontmatter asks for them (`items: [exercise, theorem, definition]`), as `static/items.json`, a file for each page, and its `decks/*.yaml` as `static/decks.json`.
 The items are taken from the page's own tree, so they show what it shows, with full addresses and without scripts. `\cloze` now leaves a mark in the page's formula, which is not seen.
