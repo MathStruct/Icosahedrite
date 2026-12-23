@@ -65,7 +65,8 @@ a file synchronised between devices.
 
 Answered on 2026-12-23: a deck is a table apart from the notes; exercises and theorems are items when a note asks for it; the web app comes
 before Tauri and stays out of the website; Moonkale should review cards too. What follows from it, and the questions left, are in
-[[Flashcards and Learning Data]], which is to become ADRs. Where the design above differs, that note is newer.
+[[Flashcards and Learning Data]], and drafted as [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]]
+and [[Q-ADR-0013 Flashcards are callouts and decks are lists]], all proposed. Where the design above differs, the ADRs hold.
 
 Checked, 2026-12-23: the size of `ts-fsrs` 6.0.1 (bundled with esbuild, gzip), its licence, and the header above on `mathstruct.org`. Not checked: Anki's
 import, how long browsers keep the storage of a page that is not installed, Tauri on phones, and every cost called an expectation or "to be measured".

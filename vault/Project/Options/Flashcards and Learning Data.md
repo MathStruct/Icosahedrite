@@ -1,7 +1,8 @@
 #design
 
 > What an app for flashcards should record, where it keeps it, and what is built first. Each section gives options and a
-> recommendation; the last one lists what Daniel decides. The answers become ADRs. Nothing here is built.
+> recommendation; the last one lists what Daniel decides. Nothing here is built. Drafted from it, all proposed:
+> [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]].
 
 > Sources: Daniel, 2026-12-23 (quoted below); [[Backlog F Flashcards]]; [[Q-ADR-0002 Static, small and not bound to Obsidian]]; Moonkale's ADR-0001
 > (Dioxus instead of Tauri), ADR-0014 (SQLite for its state) and ADR-0030; the packages and pages named under *What was checked*.
@@ -161,15 +162,15 @@ app has been used for some weeks.
 
 | # | question | recommended | becomes |
 |---|---|---|---|
-| 1 | Is the history a list of events, all else computed? | yes | ADR on learning data |
+| 1 | Is the history a list of events, all else computed? | yes | Q-ADR-0011 |
 | 2 | Which levels of §3 are in scope? | record 2, build 1, 3, 4; not 5 | the same |
 | 3 | SQLite in the app, a file of events for exchange? | yes, after the trial | the same |
-| 4 | A host of its own, and its name? | yes; `learn.mathstruct.org` is a placeholder | ADR on the app |
+| 4 | A host of its own, and its name? | yes; `learn.mathstruct.org` is a placeholder | Q-ADR-0012 |
 | 5 | Web app first, native later or by Moonkale? | yes, decide later | the same |
-| 6 | "Don't know, keep it hidden": on for exercises and proofs, off for the rest? | yes | ADR on flashcards in notes |
+| 6 | "Don't know, keep it hidden": on for exercises and proofs, off for the rest? | yes | Q-ADR-0013 |
 | 7 | Decks as tables in files of the site, and by the learner? | yes | the same |
 
-Three ADRs rather than one, since the third is the engine's and can be accepted, and built, without the others.
+Where an ADR and this note differ, the ADR holds. Three ADRs rather than one, since the third is the engine's and can be accepted, and built, without the others.
 
 ## What was checked
 
