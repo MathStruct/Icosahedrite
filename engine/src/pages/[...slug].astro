@@ -61,7 +61,11 @@ const { note, slug, title, listing, redirect } = Astro.props
         <title>{title}</title>
         <link rel="canonical" href={redirect} />
         <meta name="robots" content="noindex" />
-        <meta http-equiv="refresh" content={`0; url=${redirect}`} />
+        {/* a refresh drops the link's `#…`; a script keeps it, and is not to race with the refresh */}
+        <script is:inline>
+          location.replace(document.querySelector("link").href + location.hash)
+        </script>
+        <noscript><meta http-equiv="refresh" content={`0; url=${redirect}`} /></noscript>
       </head>
     </html>
   ) : (

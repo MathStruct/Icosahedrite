@@ -7,14 +7,14 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-23: C2 (proofs, hints, solutions and exercises) is on the branch, not merged; its decision is accepted. Before it: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
+**Last updated:** 2026-12-23: C2 (proofs, hints, solutions and exercises) is merged; its decision is accepted. Before it: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | C2, not merged |
+| `claude/sharp-cannon-8yw2cq` | merged; restarted from `main` |
 
 ## Done last
 
@@ -51,8 +51,11 @@
 
 ## Next
 
-0. Merge C2. Then, if Daniel wants it, the notes: about 40 proofs in the CT-ML Wiki and
-   Lenticulum.jl could take the new form, and the wiki's 461 solutions could move from their own notes to their exercises.
+0. The proofs of the CT-ML Wiki (39) and Lenticulum.jl (12) are in the form of C2, merged in both
+   repositories. Proofs under a heading or not marked as
+   one are left. The wiki's 461 solutions stand under their exercises, merged.
+   Redirects keep the `#…` of a link since 2026-12-23 ([[Backlog Done 2026-12]]), so outside links to one solution arrive at it;
+   on this branch, not yet on `main`.
 1. Daniel: whether the three sites that hold the engine at a commit with Quartz should switch too:
    `MathStruct/Instruments`, `MathStruct/wiki-template`, `MagierSpieleSchmiede/game-template`. They go on
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
@@ -60,6 +63,8 @@
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
 2. C12 can start without anything else: it puts A15's list into CI's summary.
 3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. C19 (popovers) builds on A8's link previews.
+
+4. Flashcards ([[Backlog F Flashcards]]) are proposed; four questions there are for Daniel before F1 starts.
 
 ## How to rerun the comparisons
 
