@@ -197,22 +197,29 @@ async function renderWithTypst(
   return rendered
 }
 
+/** a formula with its gaps, which its page does not say (`../anki.ts`) */
+export const gappedSource = (node: Element) =>
+  (node.data as { gapped?: string } | undefined)?.gapped
+
 /** the formulas in holders that have what they were written as, for copying (`client/copySource.ts`) */
 function withSource(targets: MathTarget[], sourceOfTarget: (target: MathTarget) => string) {
   const holders = targets.map((target) => {
-    const dataTex = sourceOfTarget(target)
+    const gapped = sourceOfTarget(target)
+    const dataTex = gapped.replace(/\\cloze(?![a-zA-Z])\s*/g, "")
     const holder: Element = {
       ...{ type: "element", tagName: "span", properties: {} },
       children: [target.scope],
     }
     replaceScope(target, [holder])
-    return { holder, dataTex, parent: target.parent }
+    return { holder, dataTex, gapped, parent: target.parent }
   })
   return () => {
-    for (const { holder, dataTex, parent } of holders) {
+    for (const { holder, dataTex, gapped, parent } of holders) {
       const [first] = holder.children
-      if (first?.type === "element" && !classesOf(first).includes("katex-error"))
+      if (first?.type === "element" && !classesOf(first).includes("katex-error")) {
         first.properties.dataTex = dataTex
+        if (gapped !== dataTex) first.data = { ...first.data, gapped } as Element["data"]
+      }
       parent.children.splice(parent.children.indexOf(holder), 1, ...holder.children)
     }
   }
@@ -312,9 +319,7 @@ export function rehypeMath(opts: MathOptions) {
       const rest = targets.filter(({ parent, scope }) =>
         (parent.children as ElementContent[]).includes(scope),
       )
-      const keepSource = withSource(rest, ({ code }) =>
-        expandMacros(sourceOf(code).trim(), tex).replace(/\\cloze(?![a-zA-Z])\s*/g, ""),
-      )
+      const keepSource = withSource(rest, ({ code }) => expandMacros(sourceOf(code).trim(), tex))
       await rendererFor(lastResort)(tree, file)
       keepSource()
       if (opts.links) linkDefinitions(tree, file.data.slug ?? "", tex, opts.links)

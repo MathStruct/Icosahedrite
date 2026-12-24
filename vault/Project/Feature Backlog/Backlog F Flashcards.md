@@ -50,7 +50,6 @@ a file synchronised between devices.
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| F3 | Export to Anki: a deck as a text file Anki imports, formulas as MathJax; no program cards | proposed | — | medium | none (files beside the pages) | the cards are of use in AnkiDroid before there is an app |
 | F5 | Program cards: the module's interface (draw, report an answer), `site/flashcards/*.ts` bundled by the engine, two or three examples such as composing arrows or following an element through a diagram | planned | — | low | each module, loaded when its card is shown (to be measured) | what a text card cannot ask |
 | F7 | The app in Tauri for desktop and phone, if F6 proves too little: lasting storage, reminders, synchronising a file | proposed | — | low | none for the sites | only for what the browser cannot do |
 | F9 | Learning paths and recommendations on the device: what an item requires, declared in the notes; the next item for a goal; an open item offers what it requires before its solution (Q-ADR-0011 §2) | planned | D1 | low | none for the sites | an order through the material for one learner |

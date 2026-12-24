@@ -7,6 +7,11 @@
 
 ## 2026-12-24
 
+F3: a site publishes each deck as `static/anki/<deck>.txt` too, which Anki imports (`engine/src/lib/anki.ts`). Formulas go to Anki's MathJax, gaps become its clozes (one card for each), diagrams are drawn in the card, hints fold, and each card links to its page. An item keeps its address as Anki's `guid`, so that importing again changes cards and leaves their dates.
+Items of other sites are not in the file; the build says how many. The file names Anki's own note types, "Basic" and "Cloze": Anki in another language calls them otherwise, and they are chosen in the import dialog then.
+
+Checked: a test; a deck of four items with Anki 26.11 (the Python package): imported, imported again (all four found as duplicates), and the seven sides rendered with MathJax in Chromium. Not checked: AnkiDroid, AnkiMobile, dark mode.
+
 C9, not built: the local graph as SVG in every page. Since A8 the panel is closed until a reader opens it, and loads nothing before. The SVG would add 0.5 KB to a page of the CT-ML Wiki (median, gzipped; a tenth of the pages 1 KB and more) to save one load of 24 KB (script and `graph.json`) for those who open it.
 
 C14: with the option `socialImages: true`, each page has a picture for where its link is shared: the title with the first diagram, or the first formula (`engine/src/lib/socialImage.ts`). Letters are outlines from the site's font, MathJax's and TikZ's, so the picture is the same on every machine. Off by default.

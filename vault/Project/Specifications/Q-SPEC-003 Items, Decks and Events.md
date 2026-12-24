@@ -151,6 +151,7 @@ Published, `static/decks.json`:
 ```
 
 4. Entries are ids (§1). One without `#` is a page of another site, for all its items; the site's own pages are written out item by item. An item twice in a deck counts where it is first.
+5. `static/anki/<name>.txt` has the site's own items of a deck for Anki. It is made for Anki's import and not a source for other programs.
 
 ### §6 Events
 

@@ -1,6 +1,7 @@
 import path from "node:path"
 import type { Root as Hast } from "hast"
 import type { Loader } from "astro/loaders"
+import { ankiDeck } from "./lib/anki"
 import { readBibliography } from "./lib/bibliography"
 import { describeBroken } from "./lib/brokenLinks"
 import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
@@ -303,9 +304,23 @@ export function vaultLoader(site: SiteConfig): Loader {
         itemPages.sort((a, b) => (a.page < b.page ? -1 : 1))
         const withItems = new Set(itemPages.map(({ page }) => page))
         const place = { siteUrl: site.siteUrl, index: vault.index, redirects: index.redirects }
+        const resolved = resolveDecks(decks, itemPages, place, (m) => logger.warn(m))
+        const anki = new Map<string, string>()
+        for (const deck of resolved) {
+          const name = deck.id.split("/").at(-1)!
+          const { file, elsewhere } = await ankiDeck(
+            deck,
+            { ...context, warn: () => {} },
+            { siteUrl: site.siteUrl, origin },
+          )
+          if (elsewhere)
+            logger.info(`decks/${name}: ${elsewhere} items of other sites are not in Anki's file`)
+          anki.set(name, file)
+        }
         live.learning = {
+          anki,
           pages: itemPages,
-          decks: resolveDecks(decks, itemPages, place, (m) => logger.warn(m)),
+          decks: resolved,
           moved: Object.fromEntries(
             [...index.redirects].filter(([, to]) => withItems.has(to)).sort(),
           ),

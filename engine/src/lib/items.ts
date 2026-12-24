@@ -56,6 +56,8 @@ export interface Learning {
   decks: Deck[]
   /** the pages' old slugs */
   moved: Record<string, string>
+  /** the decks' files for Anki, by the deck's name (`anki.ts`) */
+  anki: Map<string, string>
 }
 
 const classesOf = ({ properties: { className } }: Element) =>
@@ -187,7 +189,7 @@ export const itemFile = (page: ItemPage): string => JSON.stringify(page)
 
 /** `static/items.json` */
 export function itemList(
-  { pages, moved }: Learning,
+  { pages, moved }: Pick<Learning, "pages" | "moved">,
   site: { siteUrl: string; pageTitle: string },
   styles: Readonly<Record<string, readonly string[]>>,
 ) {
@@ -214,7 +216,7 @@ export function itemList(
 }
 
 /** `static/decks.json` */
-export const deckList = ({ decks }: Learning) => ({ format, decks })
+export const deckList = ({ decks }: Pick<Learning, "decks">) => ({ format, decks })
 
 export const isDeckFile = (file: string) => /^decks\/[^/]+\.ya?ml$/.test(file)
 
