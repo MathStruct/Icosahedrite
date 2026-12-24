@@ -51,7 +51,6 @@ a file synchronised between devices.
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
 | F7 | The app in Tauri for desktop and phone, if F6 proves too little: lasting storage, reminders, synchronising a file | proposed | — | low | none for the sites | only for what the browser cannot do |
-| F11 | Program cards in the learning app (built there): a frame without access to the history and without the network, that gives back a grade; until then the app leaves them out | proposed | — | low | none for the sites | F5 for learners; waits for [[Q-ADR-0018 Program cards run in a frame made by the app]] (proposed, with a prototype measured in three browsers) |
 
 ## Decided
 

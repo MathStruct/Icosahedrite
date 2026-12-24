@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-24, Claude).** Related: [[Q-ADR-0012 The learning app stands apart from the websites]] §6, [[Q-SPEC-003 Items, Decks and Events]] §8, [[Program Cards]], [[Backlog F Flashcards]] (F11).
+> **Status: accepted (2026-12-24, Daniel; proposed by Claude).** Related: [[Q-ADR-0012 The learning app stands apart from the websites]] §6, [[Q-SPEC-003 Items, Decks and Events]] §8, [[Program Cards]], [[Backlog F Flashcards]] (F11).
 
 > Sources: original to this repository; the measurements below.
 
@@ -39,11 +39,11 @@ So the history is out of a card's reach in all three, and "without the network" 
 
 ## Decision
 
-Proposed: the second.
+The second.
 
 1. **The frame**: `sandbox="allow-scripts"` and nothing more, its text from the app, with a policy that takes everything away but the module, inline styles, and `data:` images and fonts.
 2. **The app's policy** gets `blob:` and one hash in `script-src`. A `blob:` address can only be made by script that already runs in the app, so text put into the page still runs nothing (tried in the three browsers: a handler, a nested frame, a `javascript:` link and an inline script). The rule in the app's `AGENTS.md` then reads: no script but the app's own, and a site's modules only in this frame.
-3. **In**: the module's code, `seed`, `parameters`, `lang`, and the page's colours. Never the history, dates or other cards.
+3. **In**: the module's code, `seed`, `parameters`, `lang`. The colours are the frame's own, and follow light and dark as the app does. Never the history, dates or other cards.
 4. **Out**: one of the four grades, once, and the height wanted, within limits. The app accepts them only from this frame, checks each, and ignores all else. A card can only misgrade itself.
 5. **The learner starts it** with a button. A card that hangs stops the app in Firefox and WebKit until the tab is closed; started by a button it cannot do so again at each start, and the answers given before are stored already.
 6. **The module comes from the item's site**, over the app's own download, and is kept with the collection's other files.
@@ -51,7 +51,7 @@ Proposed: the second.
 
 ## Consequences
 
-- F11 can be built, in `MathStruct/Learning`: the frame, the item's `ask: play`, `seed` in the event; the hostile card becomes a browser test there, in Chromium.
+- F11 is built so in `MathStruct/Learning`: the frame, the item's `ask: play`, `seed` in the event; the hostile card is a browser test there, in Chromium.
 - Q-SPEC-003 §8.7 is made exact: "without the network" becomes "without the network as far as the browser allows", with the list above. A card must not lead to `#…` in its own frame: in Chromium the click leaves the card, and it is gone.
 - A browser may change any of this. The test would show it for Chromium only.
 - Moonkale leaves program cards out. Its frame would be in a window that can write files, a decision of its own.
