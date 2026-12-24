@@ -41,14 +41,6 @@ below, mark it done there or remove it.
 
 ```mermaid
 graph LR
-  A12[A12 landing pages<br/>into the engine]
-```
-
-Sections C–F (A rows they need on the left; rows without dependencies left out):
-
-```mermaid
-graph LR
-
   F9[F9 learning<br/>paths]
 ```
 

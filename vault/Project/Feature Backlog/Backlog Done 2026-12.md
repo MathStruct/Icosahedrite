@@ -7,6 +7,10 @@
 
 ## 2026-12-24
 
+A12, the engine's side: with the option `pages`, a site's own Astro pages are built with the notes (`ownPages` in `engine/src/integration.ts`), each in place of the note at its address. `MATHSTRUCT.md` has the four steps for mathstruct.org, whose repository is not changed yet.
+
+Tried on a copy of mathstruct.github.io with these steps: 3.6 s for the site in place of 8 s, no address missing, and 15 of its landing pages and 6 of its other pages look the same in Chromium pixel for pixel, but for the animation of the front pages and two labels on Sophia's page ("DEFINITIONA" now has its space). The addresses of `[slug].astro` pages are not in the list that C13 compares; the notes behind them are.
+
 E6: the option `code.ref` names the branch, tag or commit of the code that a build fetches. A branch of the vault can set another one, and its preview (C20) shows that. Checked: fetching a branch from GitHub; not a preview with it.
 
 E5: `@file` fences work in the tabs that exist, each with the link to its source; Julia and Lean by symbol, other languages by region or lines. Checked on a small vault.

@@ -1,6 +1,6 @@
 import path from "node:path"
 import { defineConfig } from "astro/config"
-import { folderPages, livePreview, publishedUrls, siteFiles } from "./src/integration"
+import { folderPages, livePreview, ownPages, publishedUrls, siteFiles } from "./src/integration"
 import { live } from "./src/lib/live"
 import { subsetMathFonts } from "./src/lib/mathFonts"
 import { engineRoot, readSite, setSite, sitesOtherThan, splitBaseUrl } from "./src/lib/site"
@@ -46,6 +46,10 @@ export default defineConfig({
   site: origin,
   base: base || "/",
   outDir: process.env.ICOSAHEDRITE_OUT ?? "dist",
+  // Astro's default drops a line break between a word and a link, for which the engine's own pages
+  // are written and a site's may not be
+  ...(site.pages && { compressHTML: true }),
+  publicDir: site.pages ? path.join(site.pages, "public") : "public",
   // under static/, which no vault uses; no style is inlined, the pages share them
   build: { format: "file", assets: "static/build", inlineStylesheets: "never" },
   trailingSlash: "ignore",
@@ -58,5 +62,11 @@ export default defineConfig({
     // scripts are files, which the pages share; small images may be in the stylesheet
     build: { assetsInlineLimit: (file) => (file.endsWith(".svg") ? undefined : false) },
   },
-  integrations: [folderPages(), siteFiles(site), publishedUrls(site), livePreview(site)],
+  integrations: [
+    ownPages(site),
+    folderPages(),
+    siteFiles(site),
+    publishedUrls(site),
+    livePreview(site),
+  ],
 })

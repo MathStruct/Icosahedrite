@@ -22,9 +22,7 @@ const { locale } = loadSite()
       <section>
         {heading && (
           <h2>
-            <a class="tag-link" href={heading.href}>
-              {heading.title}
-            </a>
+            <a class="tag-link" href={heading.href} set:text={heading.title} />
           </h2>
         )}
         <Fragment set:html={html} />

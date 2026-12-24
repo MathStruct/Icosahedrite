@@ -16,9 +16,9 @@ import {
   urlsOf,
   type Previous,
 } from "./lib/publishedUrls"
-import { indexStandIn } from "./lib/route"
+import { indexStandIn, ownPageFiles, routeOf } from "./lib/route"
 import { previewHandler } from "./lib/preview"
-import { siteFilesFromEnv, type SiteConfig } from "./lib/site"
+import { engineRoot, siteFilesFromEnv, type SiteConfig } from "./lib/site"
 
 async function* walk(dir: string): AsyncGenerator<string> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -41,6 +41,25 @@ export function folderPages(): AstroIntegration {
           renamed++
         }
         logger.info(`${renamed} folder pages renamed to index.html`)
+      },
+    },
+  }
+}
+
+/** the site's own pages (`pages`), built with the engine's Astro and served as its pages are */
+export function ownPages(site: SiteConfig): AstroIntegration {
+  return {
+    name: "icosahedrite:own-pages",
+    hooks: {
+      "astro:config:setup": async ({ injectRoute, updateConfig, logger }) => {
+        if (!site.pages) return
+        const pages = ownPageFiles(site.pages)
+        for (const [slug, file] of pages)
+          injectRoute({ pattern: `/${routeOf(slug) ?? ""}`, entrypoint: file, prerender: true })
+        updateConfig({
+          vite: { server: { fs: { allow: [engineRoot, site.pages, site.vault] } } },
+        })
+        logger.info(`${pages.size} pages of the site's own`)
       },
     },
   }

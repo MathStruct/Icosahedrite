@@ -9,6 +9,7 @@ import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
 import { readingPaths } from "./lib/paths"
 import { pictureOf } from "./lib/socialImage"
+import { ownPageFiles } from "./lib/route"
 import { fillTree, renderPage, type PageContext } from "./lib/pages"
 import { engineRoot, splitBaseUrl, type SiteConfig } from "./lib/site"
 import { buildSiteIndex } from "./lib/siteIndex"
@@ -158,7 +159,9 @@ export function vaultLoader(site: SiteConfig): Loader {
             return { ...card, slug, file, aliases }
           }),
           edges,
-          pairs.map(compareSlug),
+          [...pairs.map(compareSlug), ...ownPageFiles(site.pages).keys()].filter(
+            (slug) => !slug.includes("["),
+          ),
         )
         const context: PageContext = {
           index,

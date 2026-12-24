@@ -9,4 +9,3 @@
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| A12 | mathstruct.org's `landing/` (front page, about, project pages) built by the engine, so the organisation site has one stack | proposed | — | medium | none | two stacks today ([[Q-ADR-0003 Rebuild the engine on Astro]]) |

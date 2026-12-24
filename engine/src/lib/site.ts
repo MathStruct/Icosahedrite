@@ -53,6 +53,9 @@ interface Options {
   /** the code that the notes are about: names of symbols and files in it become links, and symbols
    * get pages with their docstrings (`code.ts`) */
   code?: CodeOptions
+  /** the site's own pages, a folder with `src/pages/` of Astro files and `public/`, from
+   * `site.config.ts`: each stands in place of the note at its address */
+  pages?: string
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
@@ -226,6 +229,7 @@ const checks: Record<keyof Options, Check> = {
       texts[1](v.sources) &&
       [v.dir, v.ref].every((given) => given === undefined || typeof given === "string"),
   ],
+  pages: text,
   cname: flag,
   peoplePages: text,
   footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],
@@ -290,7 +294,8 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const home = options.baseUrl
     if (branch) options = onBranch(options, branch)
     const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
-    const { code } = options
+    const { code, pages } = options
+    if (pages) options.pages = path.resolve(dir, pages)
     if (code?.dir) options.code = { ...code, dir: path.resolve(dir, code.dir) }
     const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
     for (const file of bibliography ?? [])

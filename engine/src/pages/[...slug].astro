@@ -7,7 +7,7 @@ import Page from "../layouts/Page.astro"
 import { buildListings } from "../lib/listing"
 import { live } from "../lib/live"
 import { pageHref } from "../lib/path"
-import { routeOf } from "../lib/route"
+import { ownPageFiles, routeOf } from "../lib/route"
 import { loadSite, splitBaseUrl } from "../lib/site"
 
 export async function getStaticPaths() {
@@ -19,7 +19,9 @@ export async function getStaticPaths() {
   for (const warning of warnings) console.warn(warning)
 
   const listPages = [...new Map([...folderPages, ...tagPages].map((page) => [page.slug, page])).values()]
-  return [
+  // where the site has a page of its own, that one stands
+  const own = ownPageFiles(site.pages)
+  const pages = [
     ...noteSlugs.map((slug) => {
       const note = bySlug.get(slug)!
       return {
@@ -70,6 +72,7 @@ export async function getStaticPaths() {
       props: { slug, title: href, note: undefined, listing: undefined, redirect: href },
     })),
   ]
+  return pages.filter(({ props }) => !own.has(props.slug))
 }
 
 const { note, slug, title, listing, redirect } = Astro.props

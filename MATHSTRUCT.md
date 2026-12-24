@@ -91,6 +91,24 @@ It needs Node 22.18 or newer. `site/build.sh` moves its checkout to `ICOSAHEDRIT
 `main`) before every build. To hold a site at a version, set `ICOSAHEDRITE_REF` in its `build.sh` to a
 commit.
 
+### A site's own pages
+
+With the option `pages: "../landing"`, the engine builds the Astro files in `landing/src/pages/`
+with the notes, and copies `landing/public/`. Each stands in place of the note at its address, so
+`people/index.astro` is `/people/`. They keep their own layout and styles. Packages they import are
+installed in `landing/`; Astro itself is the engine's. The folder and the engine's checkout have to
+be below one common folder other than `/`.
+
+mathstruct.org builds its landing pages apart and copies them over the engine's. To change that:
+
+1. `pages: "../landing"` in `site/site.config.ts`.
+2. In `site/build.sh`, in place of the block from `LANDING=` to the end, only
+   `[[ -d "$HERE/../landing/node_modules" ]] || npm ci --prefix "$HERE/../landing"`, before the call
+   of `site.sh`.
+3. In `landing/src/lib/blog.ts`, `const BLOG = join(process.env.ICOSAHEDRITE_VAULT!, "blog")`: a
+   path from `import.meta.url` leads elsewhere when the engine builds the file.
+4. `astro` out of `landing/package.json`, and `landing/astro.config.mjs` gone.
+
 ### Previews of branches
 
 With `SITE_BRANCHES="wip/* draft/*"` in the environment, `site/build.sh` also builds the branches
