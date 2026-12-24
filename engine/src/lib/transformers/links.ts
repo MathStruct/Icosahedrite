@@ -50,6 +50,22 @@ export function slugOfUrl(url: string, base: string): string {
   return p
 }
 
+/**
+ * C23: `<lean:Nat.add_comm>` or `[](lean:Nat.add_comm)` is a badge that leads to the declaration in
+ * Mathlib's documentation, which finds the file it is in; `[text](lean:…)` a link to it.
+ */
+function leanLink(node: Element, name: string) {
+  const text = node.children.length === 1 && node.children[0]
+  const badge =
+    !node.children.length || (text && text.type === "text" && text.value.startsWith("lean:"))
+  if (badge) node.children = [{ type: "text", value: "Lean" }]
+  node.properties = {
+    href: `https://leanprover-community.github.io/mathlib4_docs/find/?pattern=${encodeURIComponent(name)}#doc`,
+    title: name,
+    className: badge ? ["external", "lean"] : ["external"],
+  }
+}
+
 export function rehypeLinks(ctx: LinkContext) {
   return () => (tree: Hast, file: VFile) => {
     const slug = file.data.slug!
@@ -58,6 +74,7 @@ export function rehypeLinks(ctx: LinkContext) {
       const props = node.properties
       if (node.tagName === "a" && typeof props.href === "string") {
         const href = props.href
+        if (href.startsWith("lean:")) return leanLink(node, decodeURIComponent(href.slice(5)))
         const classes = [...((props.className as string[] | undefined) ?? [])]
         const external = isAbsoluteUrl(href, { httpOnly: false })
         classes.push(external ? "external" : "internal")

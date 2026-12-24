@@ -41,6 +41,12 @@ const en = {
   notFound: "Not Found",
   notFoundText: "Either this page is private or doesn't exist.",
   returnHome: "Return to Homepage",
+  diagram: "Diagram, on the page",
+  readingPath: "Reading path",
+  previous: "Previous",
+  next: "Next",
+  status: { stub: "Stub", growing: "Growing", evergreen: "Evergreen" } as Record<string, string>,
+  feedOf: (name: string) => `Feed of ${name}`,
 }
 
 export type Strings = typeof en
@@ -85,6 +91,12 @@ const de: Strings = {
   notFound: "Nicht gefunden",
   notFoundText: "Diese Seite ist entweder nicht öffentlich oder existiert nicht.",
   returnHome: "Zur Startseite",
+  diagram: "Diagramm, auf der Seite",
+  readingPath: "Lesepfad",
+  previous: "Zurück",
+  next: "Weiter",
+  status: { stub: "Skizze", growing: "In Arbeit", evergreen: "Ausgereift" },
+  feedOf: (name) => `Feed von ${name}`,
 }
 
 /** as Quartz's `zh-CN` */
@@ -127,6 +139,12 @@ const zh: Strings = {
   notFound: "无法找到",
   notFoundText: "私有笔记或笔记不存在。",
   returnHome: "返回首页",
+  diagram: "图表（见网页）",
+  readingPath: "阅读路径",
+  previous: "上一篇",
+  next: "下一篇",
+  status: { stub: "草稿", growing: "完善中", evergreen: "成熟" },
+  feedOf: (name) => `${name}的订阅源`,
 }
 
 const languages: Record<string, Strings> = { en, de, zh }

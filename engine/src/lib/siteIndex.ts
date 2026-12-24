@@ -106,7 +106,8 @@ export function linkIndex(
 
 export async function buildSiteIndex(
   notes: readonly IndexInput[],
-  site: Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths">,
+  site: Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths"> &
+    Partial<Pick<SiteConfig, "feeds">>,
   base: string,
   out?: string,
 ): Promise<SiteIndex> {

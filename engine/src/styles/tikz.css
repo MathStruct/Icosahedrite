@@ -14,7 +14,7 @@ figure.tikz {
     display: none;
   }
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([saved-theme="light"]) figure.tikz {
     svg.tikz-light {
       display: none;
@@ -24,12 +24,14 @@ figure.tikz {
     }
   }
 }
-:root[saved-theme="dark"] figure.tikz {
-  svg.tikz-light {
-    display: none;
-  }
-  svg.tikz-dark {
-    display: inline;
+@media screen {
+  :root[saved-theme="dark"] figure.tikz {
+    svg.tikz-light {
+      display: none;
+    }
+    svg.tikz-dark {
+      display: inline;
+    }
   }
 }
 pre.tikz-error {

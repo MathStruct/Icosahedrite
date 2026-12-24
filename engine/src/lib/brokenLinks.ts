@@ -9,12 +9,14 @@ import { globby } from "globby"
 import isAbsoluteUrl from "is-absolute-url"
 import path from "node:path"
 import { visit } from "unist-util-visit"
+import { extraFeeds } from "./feeds"
 import { attachments, engineStatic } from "./files"
 import type { buildListings } from "./listing"
 import type { SlugIndex } from "./path"
 import type { SiteConfig } from "./site"
 
-type Site = Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths">
+type Site = Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths"> &
+  Partial<Pick<SiteConfig, "feeds">>
 
 /** the files of the built site that a note can link to, pages as `<slug>.html` */
 export async function publishedFiles(
@@ -43,6 +45,7 @@ export async function publishedFiles(
     "favicon.ico",
     "sitemap.xml",
     ...(site.rss ? ["index.xml"] : []),
+    ...extraFeeds(site.feeds ?? []).map(({ file }) => file),
   ])
 }
 

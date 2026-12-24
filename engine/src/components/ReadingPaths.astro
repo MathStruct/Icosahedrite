@@ -1,0 +1,50 @@
+---
+/** the reading paths that a note declares, and its place in those it is part of (`lib/paths.ts`) */
+import type { PathPlace, PathList } from "../lib/shell"
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+  lists: PathList[]
+  places: PathPlace[]
+}
+
+const { lists, places, locale } = Astro.props
+const strings = stringsFor(locale)
+---
+
+{
+  lists.map(({ name, parts }) => (
+    <nav class="reading-path" aria-label={name}>
+      <h2>{name === undefined ? strings.readingPath : name}</h2>
+      <ol>
+        {parts.map(({ title, href }) => (
+          <li>
+            <a class="internal" href={href}>
+              {title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  ))
+}
+{
+  places.map(({ title, href, at, of, previous, next }) => (
+    <nav class="reading-path place" aria-label={title}>
+      <p>
+        {strings.readingPath}: <a href={href}>{title}</a>, {at}/{of}
+      </p>
+      {previous && (
+        <a rel="prev" class="internal" href={previous.href}>
+          <small>← {strings.previous}</small> {previous.title}
+        </a>
+      )}
+      {next && (
+        <a rel="next" class="internal" href={next.href}>
+          <small>{strings.next} →</small> {next.title}
+        </a>
+      )}
+    </nav>
+  ))
+}

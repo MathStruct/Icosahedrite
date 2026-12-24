@@ -20,16 +20,19 @@ import Footer from "../components/Footer.astro"
 import Graph from "../components/Graph.astro"
 import LanguageSwitch from "../components/LanguageSwitch.astro"
 import PageTitle from "../components/PageTitle.astro"
+import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import TagList from "../components/TagList.astro"
 import Tabs from "../components/Tabs.astro"
 import { unescapeHTML } from "../lib/escape"
-import { absoluteUrl } from "../lib/feeds"
+import { absoluteUrl, extraFeeds } from "../lib/feeds"
 import { loadSite, splitBaseUrl } from "../lib/site"
+import { stringsFor } from "../lib/strings"
 import { translationLocales } from "../lib/transformers/translations"
 import { siteShell } from "../siteShell"
 import { stylesheets } from "../styles"
+import pathsCss from "../styles/paths.css?url"
 import listingCss from "../styles/listing.css?url"
 import "../styles/base.css"
 import "../styles/article.css"
@@ -62,6 +65,8 @@ if (translation && crumbs.length) crumbs[crumbs.length - 1].title = title
 const features = [...(note?.data.features ?? []), ...(Astro.props.features ?? [])]
 const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? []))
 if (isListing) styles.add(listingCss)
+const paths = shell.paths(slug)
+if (paths.places.length) styles.add(pathsCss)
 
 // a translation has its own words and dates around it too
 const locale = translation ? translationLocales[translation.lang] : site.locale
@@ -90,6 +95,7 @@ const prefetch = JSON.stringify({
     },
   ],
 })
+const feed = extraFeeds(site.feeds).find((feed) => feed.page === slug)
 const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
 ---
 
@@ -112,6 +118,16 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     {
       site.rss && (
         <link rel="alternate" type="application/rss+xml" title="RSS Feed" href={`${base}/index.xml`} />
+      )
+    }
+    {
+      feed && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={stringsFor(locale).feedOf(title)}
+          href={`${base}/${feed.file}`}
+        />
       )
     }
     {[inter, interTight].map((font) => (
@@ -150,6 +166,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
             </article>
           )
         }
+        <ReadingPaths {...paths} locale={locale} />
         <slot name="listing" />
         {
           site.comments &&

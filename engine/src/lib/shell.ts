@@ -4,6 +4,7 @@
  */
 import { explorerItems, type ExplorerNode } from "./explorer"
 import { pageHref } from "./path"
+import type { ReadingPath } from "./paths"
 import { authorsOf, type Author } from "./people"
 import { splitBaseUrl, type SiteConfig } from "./site"
 import type { SiteIndex } from "./siteIndex"
@@ -20,6 +21,7 @@ export interface ShellNote {
     tags: string[]
     dates: Record<keyof Dates, string>
     translation?: { lang: string; original?: string }
+    paths?: ReadingPath[]
   }
 }
 
@@ -35,7 +37,22 @@ interface RecentNote extends Crumb {
   tags: Crumb[]
 }
 
+/** a reading path as the note that declares it lists it */
+export interface PathList {
+  name?: string
+  parts: Crumb[]
+}
+/** a note's place in a reading path */
+export interface PathPlace extends Crumb {
+  at: number
+  of: number
+  previous?: Crumb
+  next?: Crumb
+}
+
 export interface Shell {
+  /** the reading paths the note `slug` declares, and those it is part of */
+  paths(slug: string): { lists: PathList[]; places: PathPlace[] }
   tree: ExplorerNode[]
   /** the explorer's list on the page `slug`, open down to it */
   explorer(slug: string): string
@@ -58,7 +75,27 @@ export function buildShell(
 
   const titles = new Map(listed.map(({ id, data }) => [id, data.title]))
 
+  const linkTo = (slug: string): Crumb => ({ title: titles.get(slug)!, href: pageHref(slug, base) })
+  const lists = new Map<string, PathList[]>()
+  const places = new Map<string, PathPlace[]>()
+  for (const { id, data } of listed) {
+    for (const { name, parts } of data.paths ?? []) {
+      const links = parts.filter((part) => titles.has(part)).map(linkTo)
+      lists.set(id, [...(lists.get(id) ?? []), { name, parts: links }])
+      parts
+        .filter((part) => titles.has(part))
+        .forEach((part, i) => {
+          const place: PathPlace = {
+            ...{ title: name ?? data.title, href: pageHref(id, base) },
+            ...{ at: i + 1, of: links.length, previous: links[i - 1], next: links[i + 1] },
+          }
+          places.set(part, [...(places.get(part) ?? []), place])
+        })
+    }
+  }
+
   return {
+    paths: (slug) => ({ lists: lists.get(slug) ?? [], places: places.get(slug) ?? [] }),
     tree,
     explorer(slug) {
       const current = pageHref(slug, base)

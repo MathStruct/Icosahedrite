@@ -38,6 +38,9 @@ interface Options {
   defaultDateType: keyof Dates
   /** write an RSS feed, `index.xml` (default true) */
   rss: boolean
+  /** folders (`blog/`) and tags (`#topology`) with a feed of their own beside the site's, with the
+   * whole text of the notes: `blog/index.xml`, `tags/topology/index.xml` (default none) */
+  feeds: string[]
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
@@ -127,6 +130,7 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   dateSources: ["frontmatter", "git", "filesystem"],
   defaultDateType: "modified",
   rss: true,
+  feeds: [],
   cname: false,
   peoplePages: defaultPeoplePages,
   footerLinks: {},
@@ -175,6 +179,11 @@ const checks: Record<keyof Options, Check> = {
   dateSources: listOf(oneOf("frontmatter", "git", "filesystem")),
   defaultDateType: oneOf("created", "modified", "published"),
   rss: flag,
+  feeds: [
+    "a list of folders (`blog/`) and tags (`#topology`)",
+    (v) =>
+      Array.isArray(v) && v.every((f) => typeof f === "string" && /^#[^/#].*|^[^/#].*\/$/.test(f)),
+  ],
   cname: flag,
   peoplePages: text,
   footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],

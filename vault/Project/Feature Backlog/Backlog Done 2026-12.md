@@ -7,6 +7,29 @@
 
 ## 2026-12-24
 
+C23: `<lean:CategoryTheory.yoneda>` in a text, for example at the end of a theorem, is a badge that leads to the declaration in Mathlib's documentation; `[text](lean:…)` is a link to it (`engine/src/lib/transformers/links.ts`). The documentation's search finds the file, so a note need not name it.
+
+Checked: a test. Not checked: that the address answers, since its host is not reachable from here. No note has one yet.
+
+C18: a page prints as its text alone, light, without columns, comments and paths; theorems, diagrams, formulas and code are kept on one page where they fit, and long lines of code are broken. A fold prints as it stands: a reader opens the hints and solutions wanted, then prints.
+0.3 KB of CSS in `engine/src/styles/layout.css`.
+
+Checked: the wiki's Adjunction as PDF from Chromium with the dark theme on. Of tabs only the one open is printed. Not checked: Safari, Firefox.
+
+C15: `status: stub`, `growing` or `evergreen` in frontmatter is a badge beside the date; other values, which decisions and problem notes use, show nothing. The filter in the search comes with C10.
+
+Checked: a small vault in Chromium. No site's note has one of the three yet.
+
+C11: a site names the folders and tags that have a feed of their own, `feeds: ["blog/", "#topology"]`: `blog/index.xml` and `tags/topology/index.xml`, with the whole text of the ten newest notes. Formulas are MathML, a diagram is a link to the page, addresses have their host
+(`engine/src/lib/feedContent.ts`). Asked for by name, since every folder and tag of a site would be hundreds of files. The site's own `index.xml` is as before.
+
+Checked: tests; a small vault. Not checked: in a feed reader.
+
+C8: a note declares reading paths in its frontmatter, `path: ["[[Set]]", "[[Function]]"]`, or several by name. It lists their notes in order, and each of these has links to the one before and after, with its place in the path
+(`engine/src/lib/paths.ts`, `components/ReadingPaths.astro`). The parts count as links of the note that declares the path; a name that is no note is reported. No script; the style is loaded by the notes in a path.
+
+Checked: two tests and a small vault in Chromium. No site has a path yet; the stages and tracks of the wiki's Start Here could become some.
+
 C21: formulas and diagrams are copied as they are written. A selection has `$…$` in place of each formula; a formula that stands alone or a diagram shows a button for LaTeX and Typst, or TikZ, while the mouse is on it. The vault's macros (C3)
 are written out in the copy. The page has the language a formula is written in; `tex2typst` (20 KB) is loaded for the other one when asked (`engine/src/client/copySource.ts`, `copyButtons.ts`).
 

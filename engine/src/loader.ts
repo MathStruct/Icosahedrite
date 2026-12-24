@@ -5,6 +5,7 @@ import { describeBroken } from "./lib/brokenLinks"
 import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
+import { readingPaths } from "./lib/paths"
 import { renderPage, type PageContext } from "./lib/pages"
 import { splitBaseUrl, type SiteConfig } from "./lib/site"
 import { buildSiteIndex } from "./lib/siteIndex"
@@ -14,6 +15,7 @@ import { datesOf, gitDates } from "./lib/transformers/dates"
 import { readMacros } from "./lib/transformers/macros"
 import { mathEngines } from "./lib/transformers/math"
 import { tikzFontsOf } from "./lib/transformers/tikz"
+import { pageHref } from "./lib/path"
 import { listFiles, readVault, type Note } from "./lib/vault"
 
 /**
@@ -94,10 +96,26 @@ export function vaultLoader(site: SiteConfig): Loader {
         if (changed === 0 && next.size === before.size && sameDecks) return
 
         const notes = new Map(Array.from(rendered, ([slug, { note }]) => [slug, note]))
+        const aliased = new Map(
+          vault.notes.flatMap(({ slug, aliases }) => aliases.map((alias) => [alias, slug])),
+        )
+        const paths = new Map(
+          vault.notes.map((note) => [
+            note.slug,
+            readingPaths(note, {
+              index: vault.index,
+              base,
+              noteOf: (slug) => (notes.has(slug) ? slug : aliased.get(slug)),
+              warn: (m) => logger.warn(`${note.file}: ${m}`),
+            }),
+          ]),
+        )
         const index = await buildSiteIndex(
           vault.notes.map(({ slug, file, aliases }) => {
             const { tree: _, ...note } = notes.get(slug)!
-            return { ...note, slug, file, aliases }
+            const parts = paths.get(slug)!.flatMap(({ parts }) => parts)
+            const links = [...note.links, ...parts.map((part) => pageHref(part, base))]
+            return { ...note, links, slug, file, aliases }
           }),
           site,
           base,
@@ -158,6 +176,7 @@ export function vaultLoader(site: SiteConfig): Loader {
               description: page.description,
               text: page.text,
               features: page.features,
+              paths: paths.get(note.slug)!,
               translation: r.translation,
               translations: r.translations,
               dates: {

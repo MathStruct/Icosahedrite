@@ -185,9 +185,12 @@ export interface MathReading {
   macros?: Record<string, string>
 }
 
+/** as MathML, a long one too */
+export const wholeFormula = (source: string, how: MathReading) => formula(source, how, Infinity)
+
 /** as MathML; as its source where it is Typst's, or KaTeX cannot read it */
-function formula(source: string, how: MathReading): string {
-  if (source.length > maxFormula) return "…"
+function formula(source: string, how: MathReading, most = maxFormula): string {
+  if (source.length > most) return "…"
   // what is no LaTeX and has a name or a group may be Typst; `x + 1` is the same in both
   const other = how.typst && !looksLikeLatex(source) && /[a-zA-Z]{2}|[_^]\(|"/.test(source)
   if (!other) {
