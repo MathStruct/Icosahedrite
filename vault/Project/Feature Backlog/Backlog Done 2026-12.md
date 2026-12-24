@@ -5,6 +5,14 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-24
+
+F8: "don't know, keep it hidden", in the app (`MathStruct/Learning`). The answer and its pauses came with F6; now there is a list of what is open, with since when, how often tried and when it returns, and each can be
+tried before its day. An open item offers its hint before its solution. What an item requires is not offered yet: no note declares it (F9); until then the exercises' own links to the notes serve.
+
+Checked: 15 tests; the list, an early try, solving and undoing it in Chromium; the CT-ML Wiki's exercises on the list.
+Not checked: a phone, Safari, Firefox. No item of the wiki has a hint yet; that was tried with a made-up one.
+
 ## 2026-12-23
 
 F6: the app on the web, in `MathStruct/Learning`, for `learning.mathstruct.org`. One chooses decks or pages of the sites; the app asks their cards, shows what is hidden on request, takes a grade, and says when the card returns.
