@@ -7,6 +7,19 @@
 
 ## 2026-12-24
 
+D7: `compare/a/b` shows two pages side by side: pairs that a page names (`compare: ["[[b]]"]`) and pages with a `contrasts` edge, which link there from their relations (`engine/src/lib/compare.ts`). Static, no script.
+
+Not built, as nothing asks for them yet: pairs that a reader chooses, `[[a]] vs [[b]]` in a text, a note in two branches. Checked: two tests, a small vault.
+
+D5: the right column of a split page has what the page has a typed edge with, by type: each closed, with its title; open, with its text, edges and tags. The cards that the text in view links to are marked (`IntersectionObserver`).
+
+Checked: a small vault in Chromium. No site is split yet.
+
+D4: a page with `layout: split` in its frontmatter, or any on a site with `split: true` that has typed edges, has a wide right column. The line between it and the text can be moved with the mouse or the arrow keys, and stays where it was for that page.
+On a tablet and a phone the column is below the text, as before. No library; 1.6 KB of script, only on split pages.
+
+Checked: a small vault in Chromium. The two columns scroll apart from each other. Not checked: dragging with the mouse (the keys were); Safari, Firefox.
+
 D1: cards ([[Q-ADR-0016 Cards have ids and typed edges]], proposed). `.card` files are read beside the notes, listed at `cards/<tag>` and `cards/`, searched and linked to by name; `page: true` makes one a page. Cards and pages have typed `edges`; `mathstruct/format-cards.sh` gives ids.
 The graph's file `static/graph.json` has the typed edges (`typed`), so there is no second file.
 
@@ -18,7 +31,7 @@ Checked: a small vault in Chromium. A page named in a fence is shown by its desc
 
 D3: a page and a card show their typed edges by type, from both ends ("Generalizes", "Generalized by"), and the backlinks leave these out. The graph has the cards, and shows what an edge says while the mouse is on one of its ends.
 
-Checked: tests; a small vault in Chromium, but not the labels in the graph, which were not looked at.
+Checked: tests; a small vault in Chromium, the graph with its labels too.
 
 C10: the search shows what its results can be narrowed to: cards, how finished a note is (C15), and the six most frequent tags, each with its count. Not in the index: the type of an edge, which the graph and the pages show.
 

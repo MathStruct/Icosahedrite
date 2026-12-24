@@ -17,8 +17,9 @@ import { mathCharacters as mathCharactersOf } from "./lib/mathFonts"
 import { readMacros } from "./lib/transformers/macros"
 import { mathEngines } from "./lib/transformers/math"
 import { tikzFontsOf } from "./lib/transformers/tikz"
-import { cardBox, cardLists } from "./lib/cards"
-import { readEdges } from "./lib/edges"
+import { compareSlug, comparedPairs, halfOf } from "./lib/compare"
+import { cardBox, cardLists, railOf } from "./lib/cards"
+import { readEdges, relationsOf } from "./lib/edges"
 import { pageHref, rootRelative } from "./lib/path"
 import { slugOfUrl } from "./lib/transformers/links"
 import { listFiles, readVault, type Note } from "./lib/vault"
@@ -116,6 +117,12 @@ export function vaultLoader(site: SiteConfig): Loader {
             return [note.slug, readEdges(note.frontmatter, slugOf, warn)] as const
           }),
         )
+        const pairs = comparedPairs(
+          vault.notes,
+          edges,
+          (name, from) => noteOf(slugOfUrl(rootRelative(from, name, vault.index, base), base)),
+          (slug, m) => logger.warn(`${slug}: ${m}`),
+        )
         const paths = new Map(
           vault.notes.map((note) => [
             note.slug,
@@ -142,6 +149,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             return { ...card, slug, file, aliases }
           }),
           edges,
+          pairs.map(compareSlug),
         )
         const context: PageContext = {
           index,
@@ -188,6 +196,21 @@ export function vaultLoader(site: SiteConfig): Loader {
           mathCharactersOf(page.tree, mathCharacters)
           if (page.features.includes("tikz"))
             for (const font of tikzFontsOf(html)) tikzFonts.add(font)
+          const { layout } = r.frontmatter
+          const rail =
+            layout === "split" || (site.split && layout !== "plain")
+              ? railOf(note.slug, context)
+              : undefined
+          const railFeatures = rail ? [...fillTree(rail, note.slug, context), "cards" as const] : []
+          if (rail) {
+            mathCharactersOf(rail, mathCharacters)
+            for (const { slug } of relationsOf(note.slug, index, base, site.locale).flatMap(
+              ({ items }) => items,
+            ))
+              if (index.cards.has(slug)) railFeatures.push(...notes.get(slug)!.features)
+          }
+          const railHtml = rail && toHtmlString(rail)
+          if (railHtml) for (const font of tikzFontsOf(railHtml)) tikzFonts.add(font)
           store.set({
             id: note.slug,
             data: {
@@ -199,7 +222,8 @@ export function vaultLoader(site: SiteConfig): Loader {
               toc: r.toc,
               description: page.description,
               text: page.text,
-              features: page.features,
+              features: [...new Set([...page.features, ...railFeatures])],
+              rail: railHtml,
               paths: paths.get(note.slug)!,
               translation: r.translation,
               translations: r.translations,
@@ -218,6 +242,20 @@ export function vaultLoader(site: SiteConfig): Loader {
           mathCharactersOf(tree, mathCharacters)
           if (features.includes("tikz")) for (const font of tikzFontsOf(html)) tikzFonts.add(font)
         }
+        live.comparisons = pairs.map((pair) => {
+          const halves = pair.map((slug) => {
+            const { tree, features } = renderPage(slug, context)
+            const href = pageHref(slug, base)
+            const { title } = notes.get(slug)!
+            return { slug, title, href, html: toHtmlString(halfOf(tree, href)), features }
+          })
+          return {
+            slug: compareSlug(pair),
+            title: halves.map(({ title }) => title).join(" · "),
+            halves: halves.map(({ features: _, ...half }) => half),
+            features: [...new Set(halves.flatMap(({ features }) => features))],
+          }
+        })
         const boxes = new Map<string, { html: string; features: string[] }>()
         live.cardNotes = []
         for (const { slug, file } of vault.cards) {

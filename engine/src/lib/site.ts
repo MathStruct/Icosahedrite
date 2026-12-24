@@ -41,6 +41,9 @@ interface Options {
   /** folders (`blog/`) and tags (`#topology`) with a feed of their own beside the site's, with the
    * whole text of the notes: `blog/index.xml`, `tags/topology/index.xml` (default none) */
   feeds: string[]
+  /** show the cards and pages that a page has a typed edge to beside it, wide enough to read, and
+   * not only their names; a page says so itself with `layout: split` or `layout: plain` (default false) */
+  split: boolean
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
@@ -131,6 +134,7 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   defaultDateType: "modified",
   rss: true,
   feeds: [],
+  split: false,
   cname: false,
   peoplePages: defaultPeoplePages,
   footerLinks: {},
@@ -184,6 +188,7 @@ const checks: Record<keyof Options, Check> = {
     (v) =>
       Array.isArray(v) && v.every((f) => typeof f === "string" && /^#[^/#].*|^[^/#].*\/$/.test(f)),
   ],
+  split: flag,
   cname: flag,
   peoplePages: text,
   footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],

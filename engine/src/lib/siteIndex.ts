@@ -120,6 +120,8 @@ export async function buildSiteIndex(
   out?: string,
   cards: readonly IndexInput[] = [],
   edges: SiteIndex["edges"] = new Map(),
+  /** the slugs of further pages */
+  more: readonly string[] = [],
 ): Promise<SiteIndex> {
   const listings = buildListings(
     notes.map(({ slug: id, ...data }) => ({ id, data })),
@@ -136,6 +138,7 @@ export async function buildSiteIndex(
       frontmatter: { title, tags: [...tags] },
     })),
   )
+  for (const slug of more) files.add(`${slug}.html`)
   for (const { slug } of lists) files.add(`${slug}.html`)
   return {
     ...linkIndex([...notes, ...cards], redirects, base, edges),

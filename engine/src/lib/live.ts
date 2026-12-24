@@ -21,11 +21,20 @@ export interface CardPage {
   features: string[]
 }
 
+export interface Comparison {
+  slug: string
+  title: string
+  halves: { slug: string; title: string; href: string; html: string }[]
+  features: string[]
+}
+
 interface Live {
   /** the slugs of the notes and of their aliases */
   pages: string[]
   /** the lists of cards, as HTML */
   cardPages: CardPage[]
+  /** pairs of pages side by side (`compare.ts`) */
+  comparisons: Comparison[]
   /** the cards for the search */
   cardNotes: IndexedNote[]
   /** the slugs of the translations */
@@ -54,6 +63,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   translations: new Set(),
   cardPages: [],
   cardNotes: [],
+  comparisons: [],
   brokenLinks: [],
   ambiguousLinks: [],
   index: {

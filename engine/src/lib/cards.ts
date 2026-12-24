@@ -13,6 +13,7 @@ import type { Element, ElementContent, Root as Hast } from "hast"
 import type { Code, Html, Root } from "mdast"
 import { SKIP, visit } from "unist-util-visit"
 import type { VFile } from "vfile"
+import { withoutIds } from "./compare"
 import { escapeHTML } from "./escape"
 import { edgeWords, hrefOf, relationsOf, type Relation } from "./edges"
 import { pageHref } from "./path"
@@ -123,7 +124,25 @@ export function cardBox(slug: string, ctx: CardContext, fold = false): Element |
     ...(tags.length ? [h("p", "card-tags", ...tags)] : []),
   ]
   if (!fold) return h("div", "card", h("p", "card-title", title), ...parts)
-  return h("details", "card", h("summary", "card-title", note.title), ...parts, h("p", "", title))
+  const box = h(
+    "details",
+    "card",
+    h("summary", "card-title", note.title),
+    ...parts,
+    ...(own ? [] : [h("p", "", title)]),
+  )
+  box.properties.dataOf = slug
+  return box
+}
+
+/** all that a page is related to, closed, by the type of the edge (D5); still to be filled */
+export function railOf(slug: string, ctx: CardContext): Hast | undefined {
+  const relations = relationsOf(slug, ctx.index, ctx.base, ctx.locale)
+  const children = relations.flatMap(({ label, items }) => [
+    h("h3", "", label),
+    ...items.flatMap((item) => cardBox(item.slug, ctx, true) ?? []),
+  ])
+  return children.length ? { type: "root", children } : undefined
 }
 
 /** the cards of a page's ```card fences, in place; returns what they need */
@@ -147,8 +166,8 @@ export function fillCards(tree: Hast, ctx: CardContext): Feature[] {
         const names = inner.properties.className
         if (Array.isArray(names) && names[0] === "cards")
           inner.properties.className = ["card-links"]
-        if (inner.properties.id) delete inner.properties.id
       })
+      withoutIds(box)
       return box
     })
     node.children = boxes

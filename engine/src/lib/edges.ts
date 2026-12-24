@@ -105,7 +105,14 @@ export function readEdges(
 export interface Relation {
   type: string
   label: string
-  items: { slug: string; title: string; href: string; note?: string }[]
+  items: {
+    slug: string
+    title: string
+    href: string
+    note?: string
+    /** the two side by side */
+    compare?: string
+  }[]
 }
 
 /** the address of a page, or of a card in its list */

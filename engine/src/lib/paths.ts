@@ -18,7 +18,7 @@ export interface ReadingPath {
 }
 
 /** `[[a|b]]`, `a`, and what YAML makes of a `[[a]]` without quotes: a list in a list */
-function targetOf(entry: unknown): string | undefined {
+export function targetOf(entry: unknown): string | undefined {
   if (Array.isArray(entry)) return entry.length === 1 ? targetOf(entry[0]) : undefined
   if (typeof entry !== "string") return undefined
   return entry

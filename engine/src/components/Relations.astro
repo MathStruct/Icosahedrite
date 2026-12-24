@@ -22,10 +22,11 @@ const strings = stringsFor(Astro.props.locale)
         {relations.map(({ type, label, items }) => (
           <>
             <dt data-type={type}>{label}</dt>
-            {items.map(({ title, href, note }) => (
+            {items.map(({ title, href, note, compare }) => (
               <dd>
                 <a href={href}>{title}</a>
                 {note && <span> – {note}</span>}
+                {compare && <a class="compare-link" href={compare}>{strings.compare}</a>}
               </dd>
             ))}
           </>

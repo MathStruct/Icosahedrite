@@ -68,7 +68,8 @@ export interface Shell {
 export function buildShell(
   notes: readonly ShellNote[],
   site: SiteConfig,
-  index: Pick<SiteIndex, "backlinks"> & Partial<Pick<SiteIndex, "edges" | "cards" | "targets">>,
+  index: Pick<SiteIndex, "backlinks"> &
+    Partial<Pick<SiteIndex, "edges" | "cards" | "targets" | "files">>,
 ): Shell {
   const { base } = splitBaseUrl(site.baseUrl)
   const strings = stringsFor(site.locale)
@@ -107,7 +108,15 @@ export function buildShell(
       return explorerItems(tree, base + "/", current, (href) => (current + "/").startsWith(href))
     },
     breadcrumbs: (slug) => breadcrumbs(root, slug, base, strings.home),
-    relations: (slug) => relationsOf(slug, typed, base, site.locale),
+    relations: (slug) =>
+      relationsOf(slug, typed, base, site.locale).map((relation) => ({
+        ...relation,
+        items: relation.items.map((item) => {
+          const pair = [`compare/${slug}/${item.slug}`, `compare/${item.slug}/${slug}`]
+          const compare = pair.find((page) => index.files?.has(`${page}.html`))
+          return compare ? { ...item, compare: pageHref(compare, base) } : item
+        }),
+      })),
     backlinks: (slug) => {
       // a page with a typed edge is among the relations
       const related = new Set(

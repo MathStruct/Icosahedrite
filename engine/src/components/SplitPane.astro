@@ -1,0 +1,25 @@
+---
+/**
+ * The line between the article and the cards beside it, which can be moved (D4), and the marks on
+ * the cards that the text in view links to (D5)
+ */
+import { stringsFor } from "../lib/strings"
+
+const strings = stringsFor(Astro.props.locale)
+---
+
+<div
+  class="divider"
+  role="separator"
+  tabindex="0"
+  aria-orientation="vertical"
+  aria-label={strings.divider}
+  aria-valuemin="20"
+  aria-valuemax="60"
+  aria-valuenow="36"
+>
+</div>
+
+<script>
+  import "../client/splitPane"
+</script>

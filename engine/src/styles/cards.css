@@ -58,6 +58,10 @@ details.card > summary {
     }
   }
 }
+.compare-link {
+  margin-left: 0.4rem;
+  font: 0.72rem var(--codeFont);
+}
 .relations {
   margin: 0.5rem 0;
   font-size: 0.85rem;

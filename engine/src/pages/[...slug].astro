@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content"
 import Listing from "../components/Listing.astro"
 import TagLinks from "../components/TagLinks.astro"
+import Compare from "../components/Compare.astro"
 import Page from "../layouts/Page.astro"
 import { buildListings } from "../lib/listing"
 import { live } from "../lib/live"
@@ -57,6 +58,13 @@ export async function getStaticPaths() {
         },
       },
     })),
+    ...live.comparisons.map(({ slug, title, halves, features }) => ({
+      params: { slug: routeOf(slug) },
+      props: {
+        ...{ slug, title, note: undefined, listing: undefined, redirect: undefined },
+        comparison: { halves, features },
+      },
+    })),
     ...redirects.map(({ slug, href }) => ({
       params: { slug: routeOf(slug) },
       props: { slug, title: href, note: undefined, listing: undefined, redirect: href },
@@ -65,6 +73,7 @@ export async function getStaticPaths() {
 }
 
 const { note, slug, title, listing, redirect } = Astro.props
+const comparison = "comparison" in Astro.props ? Astro.props.comparison : undefined
 const cards = "cards" in Astro.props ? Astro.props.cards : undefined
 ---
 
@@ -88,10 +97,12 @@ const cards = "cards" in Astro.props ? Astro.props.cards : undefined
       title={title}
       slug={slug}
       note={note}
-      isListing={listing !== undefined || cards !== undefined}
-      features={cards?.features ?? listing?.sections.flatMap(({ features }) => features)}
+      isListing={listing !== undefined || cards !== undefined || comparison !== undefined}
+      isWide={comparison !== undefined}
+      features={cards?.features ?? comparison?.features ?? listing?.sections.flatMap(({ features }) => features)}
     >
       <Fragment set:html={note?.rendered?.html} />
+      {comparison && <Compare slot="listing" halves={comparison.halves} />}
       {cards && (
         <article slot="listing" class="popover-hint">
           <TagLinks tags={cards.tags} />

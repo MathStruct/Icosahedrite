@@ -1,0 +1,74 @@
+/* a page with its cards beside it (D4, D5), and two pages side by side (D7) */
+.page.split {
+  @media (min-width: 1200.02px) {
+    max-width: none;
+    grid-template-columns: 320px minmax(0, 1fr) var(--rail, 36vw);
+    & > .right.sidebar {
+      position: sticky;
+      padding-left: 2.5rem;
+      overflow-y: auto;
+      & > * {
+        flex: none;
+      }
+    }
+  }
+}
+.divider {
+  position: absolute;
+  inset: 0 auto 0 0.6rem;
+  width: 0.7rem;
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(var(--ms-line-strong), var(--ms-line-strong)) center / 1px 100%
+    no-repeat;
+  &:hover,
+  &:focus-visible {
+    background-size: 3px 100%;
+    outline: none;
+  }
+  @media (max-width: 1200px) {
+    display: none;
+  }
+}
+.rail {
+  & > h3 {
+    margin: 1rem 0 0.4rem;
+    font: 0.85rem var(--bodyFont);
+    letter-spacing: 0;
+    color: var(--tertiary);
+  }
+  & > .card {
+    margin: 0.5rem 0;
+    transition: border-color 0.2s ease;
+    &.in-view {
+      border-color: var(--dark);
+    }
+  }
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+  & > article {
+    min-width: 0;
+  }
+  & > article + article {
+    border-left: 1px solid var(--ms-line);
+    padding-left: 2.5rem;
+    @media (max-width: 800px) {
+      border-left: none;
+      border-top: 1px solid var(--ms-line);
+      padding-left: 0;
+    }
+  }
+}
+.page.compares {
+  @media (min-width: 1200.02px) {
+    max-width: none;
+    grid-template-columns: 320px minmax(0, 1fr) 2rem;
+  }
+}

@@ -49,7 +49,4 @@ A functor $F : \mathcal{C} \to \mathcal{D}$ preserves identities and composition
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| D4 | The split frame: two panes by CSS, the draggable divider | planned | — | medium | ~1 KB, lazy (expectation) | the frame the card rail and comparisons use |
-| D5 | The card rail: the article left, related cards right, grouped by edge type (examples, contrasts, generalizations), collapsed to title and tags and opened in place; optional scroll sync marks the cards of the paragraph in view (`IntersectionObserver`) | planned | D4, D1 | medium | static HTML; ~1 KB for scroll sync (expectation) | the payoff of cards and the split frame |
-| D7 | Two articles side by side as a route (`/compare/a/b`) in the split frame: pairs declared in frontmatter, written `[[a]] vs [[b]]`, or generated from `contrasts` edges; the same note from two branches (with C20); ad-hoc pairs fetched on demand (~2 KB) | proposed | D4, D1 | low | none for static pairs; ~2 KB when an ad-hoc comparison opens | definition against generalization, Julia against Lean, translations, draft against `main` |
 | D6 | Several panes in a VS Code-like arrangement | proposed | D4 | low | 30–50 KB library, lazy, or ~4 KB custom (expectation) | deferred: only if D4 and D5 prove too little |

@@ -23,6 +23,7 @@ import PageTitle from "../components/PageTitle.astro"
 import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
 import Relations from "../components/Relations.astro"
+import SplitPane from "../components/SplitPane.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import TagList from "../components/TagList.astro"
 import Tabs from "../components/Tabs.astro"
@@ -34,6 +35,7 @@ import { translationLocales } from "../lib/transformers/translations"
 import { siteShell } from "../siteShell"
 import { stylesheets } from "../styles"
 import pathsCss from "../styles/paths.css?url"
+import splitCss from "../styles/split.css?url"
 import listingCss from "../styles/listing.css?url"
 import "../styles/base.css"
 import "../styles/article.css"
@@ -48,9 +50,11 @@ interface Props {
   features?: readonly string[]
   /** a folder or tag page, whose slot `listing` has the entries */
   isListing?: boolean
+  /** needs the width of the right column */
+  isWide?: boolean
 }
 
-const { title, slug, note, isListing = false } = Astro.props
+const { title, slug, note, isListing = false, isWide = false } = Astro.props
 const site = loadSite()
 const { base } = splitBaseUrl(site.baseUrl)
 const shell = await siteShell()
@@ -66,6 +70,8 @@ if (translation && crumbs.length) crumbs[crumbs.length - 1].title = title
 const features = [...(note?.data.features ?? []), ...(Astro.props.features ?? [])]
 const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? []))
 if (isListing) styles.add(listingCss)
+const rail = isNote ? note?.data.rail : undefined
+if (rail || isWide) styles.add(splitCss)
 const relations = isNote ? shell.relations(slug) : []
 if (relations.length) for (const href of stylesheets.cards) styles.add(href)
 const paths = shell.paths(slug)
@@ -73,6 +79,7 @@ if (paths.places.length) styles.add(pathsCss)
 
 // a translation has its own words and dates around it too
 const locale = translation ? translationLocales[translation.lang] : site.locale
+const strings = stringsFor(locale)
 const lang = typeof frontmatter.lang === "string" ? frontmatter.lang : site.locale.split("-")[0]
 const classes = Array.isArray(frontmatter.cssclasses) ? frontmatter.cssclasses : []
 // the frontmatter's description as written, else the one the pipeline found
@@ -128,7 +135,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
         <link
           rel="alternate"
           type="application/rss+xml"
-          title={stringsFor(locale).feedOf(title)}
+          title={strings.feedOf(title)}
           href={`${base}/${feed.file}`}
         />
       )
@@ -148,7 +155,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     </script>
   </head>
   <body data-slug={slug}>
-    <div class="page">
+    <div class:list={["page", { split: rail, compares: isWide }]}>
       <div class="left sidebar">
         <PageTitle />
         <Controls locale={locale} />
@@ -180,6 +187,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
         }
       </main>
       <div class="right sidebar">
+        {rail && <SplitPane locale={locale} />}
         {
           isNote && (
             <>
@@ -187,7 +195,13 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
               {/* a translation is not in the graph */}
               {note && !translation && <Graph locale={locale} />}
               <TableOfContents toc={note?.data.toc} locale={locale} />
-              <Relations relations={relations} locale={locale} />
+              {rail ? (
+                <section class="rail" aria-label={strings.relations}>
+                  <Fragment set:html={rail} />
+                </section>
+              ) : (
+                <Relations relations={relations} locale={locale} />
+              )}
               <Backlinks notes={shell.backlinks(slug)} locale={locale} />
             </>
           )
