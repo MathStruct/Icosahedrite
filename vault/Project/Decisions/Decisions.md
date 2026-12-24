@@ -25,3 +25,4 @@ their status line.
 | [[Q-ADR-0012 The learning app stands apart from the websites]] | A static, offline web app on a host and in a repository of its own; the websites store nothing for it; native later | accepted 2026-12-23 |
 | [[Q-ADR-0013 Flashcards are callouts and decks are lists]] | Flashcards are callouts, exercises and theorems are items when a note asks, a deck is a file that lists items | accepted 2026-12-23 |
 | [[Q-ADR-0014 Macros are a file of the vault]] | `macros.tex` and `macros.typ` in the vault's root; the comment behind a macro names its definition, where the symbol leads | proposed 2026-12-24 |
+| [[Q-ADR-0015 Citations as Pandoc writes them]] | `[@key]` from BibTeX or Hayagriva, by author and year; each note ends with its references, one note can list all | proposed 2026-12-24 |

@@ -9,7 +9,7 @@
  *   video embeds, theorems, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
- *   links (root-relative, Q-SPEC-001 §4.5), translations, the count of theorems, items, the words around links, the
+ *   links (root-relative, Q-SPEC-001 §4.5), translations, citations, the count of theorems, items, the words around links, the
  *   description, the list of the notation, math.
  *
  * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
@@ -29,8 +29,10 @@ import remarkSmartypants from "remark-smartypants"
 import { unified, type Processor } from "unified"
 import { visit } from "unist-util-visit"
 import { VFile } from "vfile"
+import type { Bibliography } from "./bibliography"
 import { slugIndex, type SlugIndex } from "./path"
 import { rehypeReferences } from "./references"
+import { rehypeCitations } from "./transformers/citations"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
 import { rehypeItems, type NoteItems } from "./transformers/items"
 import { rehypeLinkContexts } from "./transformers/linkContexts"
@@ -75,6 +77,8 @@ export interface RenderContext {
   math?: MathEngine[]
   /** the vault's (default none) */
   macros?: Macros
+  /** the works that notes cite (default none) */
+  bibliography?: Bibliography
   /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
   tikzCache?: string
 }
@@ -104,6 +108,8 @@ export interface RenderedNote {
   blocks: Record<string, Element>
   /** the theorems with an id, by it */
   theorems: Record<string, Theorem>
+  /** the keys of the works it cites */
+  citations: string[]
   /** what a learner can be asked */
   items?: NoteItems
   features: Feature[]
@@ -162,6 +168,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(rehypeAutolinkHeadings, headingAnchor)
       .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
       .use(rehypeTranslations(slugs, ctx.base))
+      .use(rehypeCitations({ bibliography: ctx.bibliography ?? new Map(), locale, base }))
       .use(rehypeReferences)
       .use(rehypeTheorems({ engines, locale, macros: plainMacros }))
       .use(rehypeItems)
@@ -207,6 +214,7 @@ export async function renderNote(
     linkContexts: file.data.linkContexts ?? {},
     blocks: file.data.blocks ?? {},
     theorems: file.data.theorems ?? {},
+    citations: file.data.citations ?? [],
     items: file.data.items,
     features: [...(file.data.features ?? [])].sort(),
     translation: file.data.translation,

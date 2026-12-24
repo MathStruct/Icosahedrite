@@ -16,7 +16,6 @@ phases are in [[Feature Backlog]], *Proposed order*.
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| C4 | Bibliography: BibTeX or Hayagriva sources, inline citations, a bibliography section per page; citations previewed by C19 | planned | — | medium | none; previews with C19 | Lenticulum.jl writes its `vault/Bibliography.md` by its own step today |
 | C7 | Related by structure: co-citation and tag-overlap scores computed at build time | proposed | — | low | static HTML | finds related notes that do not link each other |
 | C8 | Reading paths: a sequence declared in frontmatter gives prev/next links and a series index (wiki tracks, Lenticulum's docs) | proposed | — | medium | none | an order through a set of notes |
 | C9 | Each page's one-hop local graph as inline SVG; the full graph loaded on demand only | proposed | — | low | the SVG per page (to be measured); saves the graph script on pages that only show the local graph | the graph without its script |

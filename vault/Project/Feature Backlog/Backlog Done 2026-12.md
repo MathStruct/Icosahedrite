@@ -7,6 +7,12 @@
 
 ## 2026-12-24
 
+C4: a bibliography from BibTeX or Hayagriva, citations in the text, the references below, and a note that lists all works with the notes that cite them ([[Q-ADR-0015 Citations as Pandoc writes them]], proposed;
+`engine/src/lib/bibliography.ts`, `transformers/citations.ts`). Previews of citations come with C19.
+
+Checked: five tests; Lenticulum.jl's `refs.bib` in a small vault: all 269 works, the names and titles of the 263 with authors as its own script writes them; the CT-ML Wiki as before. Not checked: a Hayagriva file of any size;
+the other sites. Lenticulum.jl goes on with its script until it is switched.
+
 C3: macros for every note of a vault, in `macros.tex` (KaTeX, MathJax) and `macros.typ` (Typst) in its root ([[Q-ADR-0014 Macros are a file of the vault]], proposed; `engine/src/lib/transformers/macros.ts`). With it C5, below. A vault without
 the files builds as before: the CT-ML Wiki's 533 files are the same but for the name of a stylesheet.
 

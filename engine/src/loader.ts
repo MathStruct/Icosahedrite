@@ -1,5 +1,6 @@
 import path from "node:path"
 import type { Loader } from "astro/loaders"
+import { readBibliography } from "./lib/bibliography"
 import { describeBroken } from "./lib/brokenLinks"
 import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
 import { live, watchFolders } from "./lib/live"
@@ -32,6 +33,7 @@ export function vaultLoader(site: SiteConfig): Loader {
 
       let slugs = ""
       let macroText = ""
+      let works = ""
       let deckFiles = ""
       let pipeline: ReturnType<typeof createPipeline>
       let rendered = new Map<string, { source: string; note: RenderedNote }>()
@@ -42,8 +44,14 @@ export function vaultLoader(site: SiteConfig): Loader {
         const allSlugs = JSON.stringify(vault.slugs)
         const macros = await readMacros(site.vault, (m) => logger.warn(m))
         const allMacros = JSON.stringify(macros)
-        // every note is rendered with both
-        const sameSlugs = allSlugs === slugs && allMacros === macroText
+        const bibliography = await readBibliography(
+          site.bibliography ??
+            ["bib", "yaml"].map((type) => path.join(site.vault, `bibliography.${type}`)),
+          (m) => logger.warn(m),
+        )
+        const allWorks = JSON.stringify([...bibliography])
+        // every note is rendered with these
+        const sameSlugs = allSlugs === slugs && allMacros === macroText && allWorks === works
         if (!sameSlugs) {
           for (const { slug, files } of vault.collisions) {
             logger.warn(`${files.join(", ")} share the slug ${slug}; only ${files[0]} is built`)
@@ -55,6 +63,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             locale: site.locale,
             math: mathEngines(site.math),
             macros,
+            bibliography,
             tikzCache: site.tikzCache,
           })
         }
@@ -77,6 +86,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         }
         slugs = allSlugs
         macroText = allMacros
+        works = allWorks
         rendered = next
         const decks = await readDecks(site.vault, await listFiles(site.vault, site.ignorePatterns))
         const sameDecks = deckFiles === JSON.stringify([...decks])

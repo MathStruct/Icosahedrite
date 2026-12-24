@@ -21,6 +21,8 @@ export interface IndexInput extends Partial<LinkTarget> {
   links: readonly string[]
   /** the words around its links, as HTML, by the slug linked to */
   linkContexts?: Readonly<Record<string, string>>
+  /** the keys of the works it cites */
+  citations?: readonly string[]
   translation?: unknown
 }
 
@@ -40,6 +42,8 @@ export interface SiteIndex {
   readonly backlinks: ReadonlyMap<string, readonly Backlink[]>
   /** each note's title, blocks and theorems, for the links to them (`references.ts`) */
   readonly targets: ReadonlyMap<string, LinkTarget>
+  /** the notes that cite a work, by its key and by title */
+  readonly citedBy: ReadonlyMap<string, readonly { slug: string; title: string }[]>
   /** the files that the build publishes (`brokenLinks.ts`) */
   readonly files: ReadonlySet<string>
 }
@@ -87,7 +91,17 @@ export function linkIndex(
         .map(({ from, context }) => (context ? { from, context } : { from })),
     ]),
   )
-  return { redirects, links, backlinks, targets }
+  const citedBy = new Map<string, { slug: string; title: string }[]>()
+  for (const { slug, title, citations = [], translation } of notes) {
+    if (translation) continue
+    for (const key of citations) {
+      const others = citedBy.get(key)
+      if (others) others.push({ slug, title })
+      else citedBy.set(key, [{ slug, title }])
+    }
+  }
+  for (const those of citedBy.values()) those.sort((a, b) => compare(a.title, b.title))
+  return { redirects, links, backlinks, targets, citedBy }
 }
 
 export async function buildSiteIndex(

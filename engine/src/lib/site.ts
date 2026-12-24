@@ -29,6 +29,9 @@ interface Options {
   ignorePatterns: string[]
   /** the math engines, tried in order per formula: `katex`, `typst`, `mathjax` (default KaTeX) */
   math: string | string[]
+  /** BibTeX (`.bib`) or Hayagriva (`.yaml`) files of the works that notes cite, relative to the site's
+   * directory (default `bibliography.bib` and `bibliography.yaml` in the vault, if they exist) */
+  bibliography?: string[]
   /** where a page's dates come from, in order (default frontmatter, git, filesystem) */
   dateSources: DateSource[]
   /** the date a note is listed and fed by (default `modified`; a blog wants `created`) */
@@ -168,6 +171,7 @@ const checks: Record<keyof Options, Check> = {
     `${engine[0]}, or a list of them`,
     (v) => engine[1](v) || (Array.isArray(v) && v.length > 0 && v.every(engine[1])),
   ],
+  bibliography: texts,
   dateSources: listOf(oneOf("frontmatter", "git", "filesystem")),
   defaultDateType: oneOf("created", "modified", "published"),
   rss: flag,
@@ -223,7 +227,10 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const siteUrl = options.baseUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")
     if (process.env.SITE_BASEURL) options.baseUrl = process.env.SITE_BASEURL
     const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
-    return { ...options, siteUrl, vault, tikzCache, static: own }
+    const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
+    for (const file of bibliography ?? [])
+      if (!existsSync(file)) throw new Error(`there is no bibliography ${file}`)
+    return { ...options, bibliography, siteUrl, vault, tikzCache, static: own }
   } catch (error) {
     throw new Error(`${config}: ${(error as Error).message}`)
   }

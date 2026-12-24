@@ -39,6 +39,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
     links: new Map(),
     backlinks: new Map(),
     targets: new Map(),
+    citedBy: new Map(),
     files: new Set(),
   },
   learning: { pages: [], decks: [], moved: {} },

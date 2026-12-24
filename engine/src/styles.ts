@@ -4,6 +4,7 @@ import calloutsCss from "./styles/callouts.css?url"
 import codeCss from "./styles/code.css?url"
 import mathCss from "./styles/math.css?url"
 import mermaidCss from "./styles/mermaid.css?url"
+import referencesCss from "./styles/references.css?url"
 import tabsCss from "./styles/tabs.css?url"
 import theoremsCss from "./styles/theorems.css?url"
 import tikzCss from "./styles/tikz.css?url"
@@ -20,4 +21,5 @@ export const stylesheets: Record<string, string[]> = {
   tabs: [tabsCss],
   callouts: [calloutsCss],
   theorems: [theoremsCss],
+  references: [referencesCss],
 }

@@ -10,6 +10,7 @@ import type { RenderedNote } from "./markdown"
 import { pageHref } from "./path"
 import { fillReferences, fillText, missingBlocks } from "./references"
 import type { SiteIndex } from "./siteIndex"
+import { fillCitedBy } from "./transformers/citations"
 import type { Feature } from "./transformers/data"
 import { slugOfUrl } from "./transformers/links"
 import { localeOf } from "./transformers/theorems"
@@ -71,6 +72,7 @@ export function fillTree(tree: Hast, slug: string, ctx: PageContext): Set<Featur
   }
   const locale = localeOf(note.frontmatter, note.translation, ctx.locale)
   for (const feature of fillReferences(tree, index, locale)) features.add(feature)
+  if (note.features.includes("references")) fillCitedBy(tree, index.citedBy, base, locale)
   followRedirects(tree, index, base)
   markBrokenLinks(tree, { files: index.files, base, addedPaths: ctx.addedPaths }, ctx.notFoundText)
   return features

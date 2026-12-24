@@ -1,0 +1,23 @@
+/* the works a note cites, or all of a site (lib/transformers/citations.ts) */
+ul.references {
+  padding-left: 0;
+  list-style: none;
+  li {
+    padding-left: 1.5rem;
+    text-indent: -1.5rem;
+    margin-block: 0.4rem;
+    overflow-wrap: anywhere;
+    &:target {
+      background: var(--highlight);
+    }
+  }
+}
+.cited-by {
+  color: var(--gray);
+}
+article a.citation {
+  font-weight: inherit;
+  color: inherit;
+  text-decoration: underline 1px dotted var(--ms-line-strong);
+  text-underline-offset: 0.22em;
+}

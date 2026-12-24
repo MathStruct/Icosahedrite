@@ -70,6 +70,7 @@ const signs: [Feature, (node: Element, classes: string[]) => boolean][] = [
   ["mermaid", ({ tagName }, c) => tagName === "figure" && c.includes("diagram")],
   ["tabs", (_, c) => c.includes("tabs")],
   ["callouts", (_, c) => c.includes("callout")],
+  ["references", (_, c) => c.includes("references")],
   ["theorems", (_, c) => c.includes("theorem") || c.includes("fold")],
   ["code", ({ tagName }) => tagName === "pre"],
   ["highlighting", ({ properties }) => properties.dataLanguage !== undefined],
