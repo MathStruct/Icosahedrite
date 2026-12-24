@@ -64,7 +64,7 @@
 3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. C19 (popovers) builds on A8's link previews.
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
-   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); no note uses it yet. [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
+   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); the CT-ML Wiki has 23 on its core definitions (2026-12-24). [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
    publishes its items and decks. The CT-ML Wiki offers its 461 exercises; its theorems need
    ids first. F4, F6 and F8 are done: the app is in `MathStruct/Learning` ([[Backlog Done 2026-12]]), for
    `learning.mathstruct.org`. Open: whether phones keep the history over more than a week, on an iPhone above all (Firefox on Android 13 passed the first day; the trial is at `/trial.html` there, begun 2026-12-23);
