@@ -6,7 +6,7 @@
  *
  * - before parsing: comments, callout titles, wikilinks (`ofmText`);
  * - markdown: the title heading, TikZ, tabs, wikilinks and embeds, highlights, arrows, tags,
- *   video embeds, theorems, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
+ *   video embeds, theorems, program cards, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
  *   links (root-relative, Q-SPEC-001 §4.5), translations, citations, the count of theorems, items, the words around links, the
@@ -31,6 +31,7 @@ import { visit } from "unist-util-visit"
 import { VFile } from "vfile"
 import type { Bibliography } from "./bibliography"
 import { slugIndex, type SlugIndex } from "./path"
+import type { Programs } from "./programs"
 import { rehypeReferences } from "./references"
 import { rehypeCitations } from "./transformers/citations"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
@@ -56,6 +57,7 @@ import {
   remarkVideoEmbed,
 } from "./transformers/ofm"
 import { rehypeMermaid, remarkMermaid } from "./transformers/mermaid"
+import { remarkPrograms } from "./transformers/programs"
 import { remarkTabs } from "./transformers/tabs"
 import {
   rehypeTheoremNames,
@@ -80,6 +82,8 @@ export interface RenderContext {
   macros?: Macros
   /** the works that notes cite (default none) */
   bibliography?: Bibliography
+  /** the modules for program cards (default none) */
+  programs?: Programs
   /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
   tikzCache?: string
 }
@@ -151,6 +155,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(remarkOfm)
       .use(remarkVideoEmbed)
       .use(remarkTheorems)
+      .use(remarkPrograms({ programs: ctx.programs ?? new Map(), base }))
       .use(remarkCallouts)
       .use(remarkMermaid)
       .use(remarkGfm)

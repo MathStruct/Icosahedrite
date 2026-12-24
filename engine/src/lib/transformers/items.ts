@@ -13,8 +13,8 @@ import { visit } from "unist-util-visit"
 import type { VFile } from "vfile"
 import type { TheoremKind } from "./theorems"
 
-export type ItemKind = "flashcard" | "exercise" | "theorem" | "definition"
-export type Ask = "recall" | "fill" | "solve" | "prove" | "state"
+export type ItemKind = "flashcard" | "exercise" | "theorem" | "definition" | "program"
+export type Ask = "recall" | "fill" | "solve" | "prove" | "state" | "play"
 
 /** a theorem or the like as `rehypeTheorems` leaves it */
 export interface Statement {
@@ -44,6 +44,8 @@ export interface ItemSource {
   hints: Part[]
   hidden: boolean
   hash: string
+  /** a program card's module, by its root-relative address (`programs.ts`) */
+  program?: { name: string; address: string; parameters: string }
 }
 
 /** what belongs to no part: labels, hints, and proofs and solutions, which are parts of their own */
@@ -196,7 +198,12 @@ export function rehypeItems() {
         id,
         hints,
         hidden: hidden === true || hidden === "true",
-        hash: digest([text(item.front), text(item.back), text(hints)].join("\n")),
+        hash: digest(
+          [
+            ...[text(item.front), text(item.back), text(hints)],
+            ...(item.program ? [item.program.name, item.program.parameters] : []),
+          ].join("\n"),
+        ),
       })
     }
 
@@ -208,6 +215,18 @@ export function rehypeItems() {
         const hints = within(statement, "hint")
         const fold = content !== node
         const front = [{ of: fold ? label : content }]
+        const program = programIn(content)
+        if (fold && program) {
+          left.add(program.node)
+          front.push({ of: content })
+          const name = shortened(reduced(title))
+          const { node: _, ...module } = program
+          add({
+            ...{ id, kind: "program", ask: "play", title: name, front, back: [], hints },
+            program: module,
+          })
+          continue
+        }
         // without a back, or without a gap: reported by `rehypeTheorems`
         if (fold ? !textOf({ of: content }, left) : !hasGap(content)) continue
         if (fold) {
@@ -297,6 +316,18 @@ function contains(outer: Element, inner: Element): boolean {
   return outer.children.some(
     (child) => child === inner || (child.type === "element" && contains(child, inner)),
   )
+}
+
+/** the first program in a card */
+function programIn(card: Element) {
+  let node: Element | undefined
+  visit(card, "element", (inner) => {
+    if (!node && inner.properties.dataProgram !== undefined) node = inner
+  })
+  if (!node) return undefined
+  const { dataName, dataProgram, dataParameters } = node.properties
+  const [name, address, parameters] = [dataName, dataProgram, dataParameters].map(String)
+  return { node, name, address, parameters }
 }
 
 /** before math is rendered */

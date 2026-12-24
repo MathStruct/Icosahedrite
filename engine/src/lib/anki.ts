@@ -124,7 +124,7 @@ async function side(tree: Hast, page: string, cloze: boolean, gap: () => number,
 
 const cell = (value: string) => `"${value.replaceAll('"', '""')}"`
 
-/** the file for a deck, and how many of its items are from other sites and so not in it */
+/** the file for a deck, and how many of its items are not in it: those of other sites, and programs */
 export async function ankiDeck(
   deck: Deck,
   ctx: PageContext,
@@ -138,7 +138,7 @@ export async function ankiDeck(
     const slug = where.startsWith(`${site.siteUrl}/`) ? where.slice(site.siteUrl.length + 1) : ""
     const { items, left } = ctx.notes.get(slug)?.items ?? {}
     const item = items?.find((item) => item.id === id)
-    if (!item || !left) {
+    if (!item || !left || item.ask === "play") {
       elsewhere++
       continue
     }

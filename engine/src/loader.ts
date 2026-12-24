@@ -7,6 +7,7 @@ import { describeBroken } from "./lib/brokenLinks"
 import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
+import { readPrograms } from "./lib/programs"
 import { readingPaths } from "./lib/paths"
 import { pictureOf } from "./lib/socialImage"
 import { ownPageFiles } from "./lib/route"
@@ -49,6 +50,8 @@ export function vaultLoader(site: SiteConfig): Loader {
       let macroText = ""
       let works = ""
       let deckFiles = ""
+      // a changed module restarts the dev server
+      const programs = (live.programs = await readPrograms(site.flashcards, (m) => logger.warn(m)))
       let pipeline: ReturnType<typeof createPipeline>
       let rendered = new Map<string, { source: string; note: RenderedNote }>()
 
@@ -82,6 +85,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             math: mathEngines(site.math),
             macros,
             bibliography,
+            programs,
             tikzCache: site.tikzCache,
           })
         }
@@ -324,7 +328,9 @@ export function vaultLoader(site: SiteConfig): Loader {
             { siteUrl: site.siteUrl, origin },
           )
           if (elsewhere)
-            logger.info(`decks/${name}: ${elsewhere} items of other sites are not in Anki's file`)
+            logger.info(
+              `decks/${name}: ${elsewhere} items, of other sites or programs, are not in Anki's file`,
+            )
           anki.set(name, file)
         }
         live.learning = {

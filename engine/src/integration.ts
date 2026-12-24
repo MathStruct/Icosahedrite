@@ -16,6 +16,7 @@ import {
   urlsOf,
   type Previous,
 } from "./lib/publishedUrls"
+import { programFiles } from "./lib/programs"
 import { indexStandIn, ownPageFiles, routeOf } from "./lib/route"
 import { previewHandler } from "./lib/preview"
 import { engineRoot, siteFilesFromEnv, type SiteConfig } from "./lib/site"
@@ -151,8 +152,12 @@ export function livePreview(site: SiteConfig): AstroIntegration {
   return {
     name: "icosahedrite:live-preview",
     hooks: {
-      // a changed configuration restarts the server
-      "astro:config:setup": ({ addWatchFile }) => addWatchFile(siteFilesFromEnv().config),
+      // a changed configuration, or a module for program cards, restarts the server
+      "astro:config:setup": async ({ addWatchFile }) => {
+        addWatchFile(siteFilesFromEnv().config)
+        for (const file of await programFiles(site.flashcards))
+          addWatchFile(path.join(site.flashcards, file))
+      },
       "astro:server:setup": ({ server }) => {
         server.watcher.add(siteFilesFromEnv().config)
         server.middlewares.use(previewHandler(site))

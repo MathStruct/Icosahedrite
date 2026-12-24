@@ -25,6 +25,7 @@ export type Feature =
   | "callouts"
   | "theorems"
   | "references"
+  | "programs"
   | "cards"
   | "code"
   | "highlighting"

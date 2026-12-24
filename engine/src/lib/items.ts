@@ -33,6 +33,8 @@ export interface Item {
   needs: Feature[]
   files: string[]
   offline: boolean
+  /** of a program card: its module's address and its parameters */
+  program?: { module: string; parameters: Record<string, unknown> }
 }
 
 export interface ItemPage {
@@ -148,7 +150,7 @@ export function itemPage(
     page: slug,
     title: note.title,
     lang,
-    items: items.map(({ front, back, hints, ...item }) => {
+    items: items.map(({ front, back, hints, program, ...item }) => {
       const needs = new Set<Feature>()
       const files = new Set<string>()
       let offline = true
@@ -171,14 +173,20 @@ export function itemPage(
       const [first] = front
       const inline = "tagName" in first.of && /^(strong|h[1-6])$/.test(first.of.tagName)
       const shown = {
-        front: html(front, inline),
+        // a program's has the text beside it too
+        front: program ? html([first], true) + html(front.slice(1)) : html(front, inline),
         back: html(back),
         hints: hints.map((hint) => html([hint])),
       }
       const { id, kind, ask, title, hidden, hash } = item
+      const module = program && new URL(program.address, page).href
+      if (module) files.add(module)
       return {
         ...{ id, kind, ask, title, ...shown, gaps, hidden, hash },
         ...{ needs: [...needs].sort(), files: [...files].sort(), offline },
+        ...(program && {
+          program: { module: module!, parameters: JSON.parse(program.parameters) },
+        }),
       }
     }),
   }

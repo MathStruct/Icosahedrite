@@ -111,6 +111,8 @@ export interface SitePaths {
   /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon):
    * `static` of the site's directory, which need not exist */
   static: string
+  /** its modules for program cards, `flashcards` of the site's directory, which need not exist */
+  flashcards: string
 }
 
 export type SiteConfig = Options &
@@ -308,6 +310,7 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
       vault,
       tikzCache,
       static: own,
+      flashcards: path.join(dir, "flashcards"),
     }
   } catch (error) {
     throw new Error(`${config}: ${(error as Error).message}`)

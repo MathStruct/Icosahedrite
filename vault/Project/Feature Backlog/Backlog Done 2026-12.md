@@ -7,6 +7,10 @@
 
 ## 2026-12-24
 
+F5, the engine's side: program cards ([[Program Cards]], [[Q-SPEC-003 Items, Decks and Events]] §8, which waits for acceptance). A flashcard with a fenced block `program <name>` runs the site's module `site/flashcards/<name>.ts` with the block's parameters; `engine/src/lib/programs.ts` makes each module into one file with esbuild, and `client/programs.ts` loads it when the card is opened. They are items of the kind `program`; Anki's file leaves them out.
+
+Two examples on this project's site: arrows to compose (1.8 KB) and an element to follow through maps (2.2 KB). Played by a script in Chromium, light and dark, 40 answers, right and wrong ones. The app does not run them yet (F11). Not checked: a screen reader, a phone, other browsers.
+
 A12, the engine's side: with the option `pages`, a site's own Astro pages are built with the notes (`ownPages` in `engine/src/integration.ts`), each in place of the note at its address. `MATHSTRUCT.md` has the four steps for mathstruct.org, whose repository is not changed yet.
 
 Tried on a copy of mathstruct.github.io with these steps: 3.6 s for the site in place of 8 s, no address missing, and 15 of its landing pages and 6 of its other pages look the same in Chromium pixel for pixel, but for the animation of the front pages and two labels on Sophia's page ("DEFINITIONA" now has its space). The addresses of `[slug].astro` pages are not in the list that C13 compares; the notes behind them are.

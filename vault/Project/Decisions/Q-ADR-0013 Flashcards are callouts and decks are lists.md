@@ -87,6 +87,8 @@ own is named by the front, or "Flashcard". A `==` counts only without a space on
 2. The engine bundles it into one file without requests to other hosts. On the page it is loaded when the reader starts it.
 3. Not in the first version. How a card names its module is left open until there are two examples.
 
+As built (F5, 2026-12-24): there are two, on [[Program Cards]], and a card names its module in a fenced block, ```` ```program compose-arrows ````, with the parameters in it ([[Q-SPEC-003 Items, Decks and Events]] §8). On the page the module is loaded when the card is opened. The app does not run them yet.
+
 ## Consequences
 
 - A page with a flashcard gets a few bytes of CSS (to be measured) and no script, unless it has a program card.

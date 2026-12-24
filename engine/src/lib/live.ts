@@ -10,6 +10,7 @@ import type { Ambiguous } from "./publishedUrls"
 import type { IndexedNote } from "./feeds"
 import type { SocialImage } from "./socialImage"
 import type { Learning } from "./items"
+import type { Programs } from "./programs"
 import type { SiteIndex } from "./siteIndex"
 
 /** a page with cards */
@@ -48,6 +49,8 @@ interface Live {
   index: SiteIndex
   /** the items and decks (`items.ts`) */
   learning: Learning
+  /** the modules for program cards */
+  programs: Programs
   /** the fonts of the TikZ diagrams */
   tikzFonts: Set<string>
   /** the characters in formulas by KaTeX */
@@ -80,6 +83,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
     files: new Set(),
   },
   learning: { pages: [], decks: [], moved: {}, anki: new Map() },
+  programs: new Map(),
   tikzFonts: new Set(),
   mathCharacters: new Set(),
   pictures: new Map(),

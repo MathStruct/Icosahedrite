@@ -1,6 +1,6 @@
 #design
 
-> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5); `src/core/` in `MathStruct/Learning` (§6, §7).
+> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). §8 was added on 2026-12-24 with F5 and waits for his acceptance. Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5); `engine/src/card.ts`, `engine/src/lib/programs.ts` (§8); `src/core/` in `MathStruct/Learning` (§6, §7).
 
 > Sources: the three decisions above; the CT-ML Wiki as built on 2026-12-23; `ts-fsrs` 6.0.1 and the crate `fsrs` 7.0.0, run side by side.
 
@@ -9,7 +9,7 @@
 What three programs have to agree on: the engine, which writes items and decks; the learning app; and Moonkale, which reviews them too. Fixed here: ids (§1), what becomes an item (§2),
 the files a site publishes (§3, §4), the deck files in a vault (§5), the events (§6), and how dates follow from them (§7).
 
-Left to each program: how a review looks, the order of a session, statistics, and which sites are offered. Not covered: program cards (F5), learning paths (F9).
+Left to each program: how a review looks, the order of a session, statistics, and which sites are offered. Not covered: learning paths (F9).
 
 ## The contract
 
@@ -212,9 +212,46 @@ The history is a list of events. As a file: UTF-8, one JSON object a line, the f
 8. Two programs may still be a day apart where the stability lies on the edge of rounding (1 in 36,000, below). No event is lost by it.
 9. What is computed is stored with `scheduler: "fsrs-6/default/0.9"`. With other parameters the name is another one, and everything is computed again from the events. A program may as well store nothing and compute at each start.
 
+### §8 Program cards
+
+1. A flashcard with a title and a fenced block is a card that runs:
+
+   ````markdown
+   > [!flashcard] Put the arrows together to the one asked for.
+   > ```program compose-arrows
+   > length: 3
+   > ```
+
+   ^card-compose
+   ````
+
+   After `program` stands the name of a module, `site/flashcards/<name>.ts` or `.js`, of lower-case letters, digits and `-`; in the block its parameters, as YAML. The build reports a module that is not there and leaves the block as it is.
+2. It is an item of the kind `program` with `ask: play`. `front` is the title and what else the card says, `back` is empty, and it has a further field:
+
+   ```json
+   "program": { "module": "https://mathstruct.org/Icosahedrite/static/programs/compose-arrows.5bfdbbea.js", "parameters": { "length": 3 } }
+   ```
+
+   The module is also in `files`. The item's `hash` is of its texts, the module's name and the parameters, not of the module's code.
+3. **A program that does not know an item's `ask` leaves the item out.** This holds for kinds to come as well.
+4. The module is one ES module without imports. Its default export is a function `(element, context)`:
+
+   | in `context` | what |
+   |---|---|
+   | `seed` | a whole number from 0 to 2³² − 1; the same seed and parameters ask the same question |
+   | `random()` | the numbers that follow from the seed by mulberry32 (`randomFrom` in `engine/src/card.ts`): 42 gives 0.601104, 0.448291, 0.852466, … |
+   | `parameters` | the note's |
+   | `lang` | the note's language, e.g. `en` |
+   | `answer(grade)` | `again`, `hard`, `good` or `easy`, as in §6; only the first call counts |
+
+   `element` is empty and in the page. The function may return another, which is called before the element is removed. After its answer the card stays, and shows what was right.
+5. The event has the `seed`, and `revealed: true`, since the card has shown the answer.
+6. On the site's page the module is loaded when the card is opened, and a button asks the next question. Nothing is recorded there.
+7. **Elsewhere the module is code of a website**: a program runs it only in a frame of its own without access to the program's data (`sandbox="allow-scripts"`), without the network, and takes nothing from it but the grade. How the app does this is open; it does not run them yet.
+
 ## Checked by
 
-`engine/test/items.test.ts`: §1–§5. In `MathStruct/Learning`: `test/core.test.ts` for §6 and §7, and
+`engine/test/items.test.ts`: §1–§5; `engine/test/programs.test.ts`: §8. In `MathStruct/Learning`: `test/core.test.ts` for §6 and §7, and
 `test/histories.json`, 21 histories with the dates that must follow, computed with the Rust crate. It is the test of §7 for Moonkale too.
 
 Tried for this draft, 2026-12-23:

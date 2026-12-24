@@ -21,6 +21,7 @@ import Footer from "../components/Footer.astro"
 import Graph from "../components/Graph.astro"
 import LanguageSwitch from "../components/LanguageSwitch.astro"
 import PageTitle from "../components/PageTitle.astro"
+import Programs from "../components/Programs.astro"
 import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
 import Relations from "../components/Relations.astro"
@@ -227,6 +228,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     </div>
     {features.includes("code") && <CopyButtons locale={locale} />}
     {features.some((f) => /^(katex|typst|mathjax|tikz)$/.test(f)) && <CopySource locale={locale} />}
+    {features.includes("programs") && <Programs locale={locale} />}
     {features.includes("tabs") && <Tabs />}
     {features.includes("mermaid") && <Diagrams locale={locale} />}
   </body>
