@@ -7,7 +7,7 @@
 
 ## 2026-12-24
 
-F9: learning paths. A note says what it requires by a typed edge, `edges: [{ to: "[[Functor]]", type: requires }]`; `static/items.json` has these of the pages with items, step by step, also through pages without items ([[Q-SPEC-003 Items, Decks and Events]] §9, proposed). The app (`MathStruct/Learning`) makes three things of it: new cards come after those of what their page requires; a chosen collection says what it builds on that is not chosen, with a button to add it; an open item lists what its page requires, with links and how many cards there are begun, before its solution (Q-ADR-0011 §2). So the goal is the collection a learner chooses, and nothing is locked. The app also leaves out items it cannot ask, such as program cards (§8.3).
+F9: learning paths. A note says what it requires by a typed edge, `edges: [{ to: "[[Functor]]", type: requires }]`; `static/items.json` has these of the pages with items, step by step, also through pages without items ([[Q-SPEC-003 Items, Decks and Events]] §9). The app (`MathStruct/Learning`) makes three things of it: new cards come after those of what their page requires; a chosen collection says what it builds on that is not chosen, with a button to add it; an open item lists what its page requires, with links and how many cards there are begun, before its solution (Q-ADR-0011 §2). So the goal is the collection a learner chooses, and nothing is locked. The app also leaves out items it cannot ask, such as program cards (§8.3).
 
 It is a rule that can be explained, not an estimate: nothing is recommended by how well a topic is known. No vault declares requirements yet, so no learner sees a difference until one does.
 

@@ -1,6 +1,6 @@
 #design
 
-> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). §8 was added with F5 and accepted on 2026-12-24; §9 was added with F9 on the same day and waits for his acceptance. Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5, §9); `engine/src/card.ts`, `engine/src/lib/programs.ts` (§8); `src/core/` in `MathStruct/Learning` (§6, §7).
+> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). §8 was added with F5 and accepted on 2026-12-24; §9 was added with F9 and accepted the same day. Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5, §9); `engine/src/card.ts`, `engine/src/lib/programs.ts` (§8); `src/core/` in `MathStruct/Learning` (§6, §7).
 
 > Sources: the three decisions above; the CT-ML Wiki as built on 2026-12-23; `ts-fsrs` 6.0.1 and the crate `fsrs` 7.0.0, run side by side.
 
