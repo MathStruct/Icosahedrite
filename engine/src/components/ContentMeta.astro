@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content"
 import readingTime from "reading-time"
 import { authorsOf } from "../lib/people"
 import { loadSite, splitBaseUrl } from "../lib/site"
-import { stringsFor } from "../lib/strings"
+import { statusLabel, stringsFor } from "../lib/strings"
 import Byline from "./Byline.astro"
 import DateOf from "./Date.astro"
 
@@ -16,7 +16,9 @@ const { data } = Astro.props.note
 const site = loadSite()
 const strings = stringsFor(Astro.props.locale)
 const authors = authorsOf(data.frontmatter, site.peoplePages, splitBaseUrl(site.baseUrl).base)
-const status = strings.status[String(data.frontmatter.status)]
+const stage = site.statuses.indexOf(String(data.frontmatter.status))
+const status = stage >= 0 && statusLabel(strings, site.statuses[stage])
+const source = site.sourceUrl && site.sourceUrl + data.file.split("/").map(encodeURIComponent).join("/")
 const minutes = Math.ceil(readingTime(data.text).minutes)
 ---
 
@@ -25,7 +27,10 @@ const minutes = Math.ceil(readingTime(data.text).minutes)
     <p class="content-meta">
       {authors.length > 0 && <><Byline authors={authors} locale={Astro.props.locale} />{", "}</>}
       <DateOf date={data.dates[site.defaultDateType]} locale={Astro.props.locale} />, {strings.readingTime(minutes)}
-      {status && <span class="status" data-status={data.frontmatter.status}>{status}</span>}
+      {status && (
+        <span class:list={["status", { begun: stage > 0, done: stage === site.statuses.length - 1 }]}>{status}</span>
+      )}
+      {source && <a class="source" href={source}>{strings.source}</a>}
     </p>
   )
 }
@@ -43,13 +48,16 @@ const minutes = Math.ceil(readingTime(data.text).minutes)
       padding: 0.1rem 0.5rem;
       border: 1px dashed var(--tertiary);
       border-radius: 999px;
-      &[data-status="growing"] {
+      &.begun {
         border-style: solid;
       }
-      &[data-status="evergreen"] {
+      &.done {
         border: 1px solid var(--dark);
         color: var(--dark);
       }
+    }
+    & > .source {
+      margin-left: 0.6rem;
     }
   }
 </style>

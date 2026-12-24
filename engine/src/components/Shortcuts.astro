@@ -1,0 +1,35 @@
+---
+/** the site's `shortcuts` that a note has, as links to its headings */
+import { loadSite } from "../lib/site"
+import { stringsFor } from "../lib/strings"
+import type { TocEntry } from "../lib/transformers/data"
+
+interface Props {
+  toc: readonly TocEntry[]
+  locale: string
+}
+
+const { shortcuts } = loadSite()
+const strings = stringsFor(Astro.props.locale)
+const found = Astro.props.toc.filter(({ slug }) => shortcuts.includes(slug))
+---
+
+{
+  found.length > 1 && (
+    <nav class="shortcuts" aria-label={strings.shortcuts}>
+      {found.map(({ slug, text }) => (
+        <a href={`#${slug}`} set:text={text} />
+      ))}
+    </nav>
+  )
+}
+
+<style is:global>
+  .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+</style>

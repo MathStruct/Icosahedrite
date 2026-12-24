@@ -56,6 +56,15 @@ interface Options {
   /** the site's own pages, a folder with `src/pages/` of Astro files and `public/`, from
    * `site.config.ts`: each stands in place of the note at its address */
   pages?: string
+  /** what `status` in a note's frontmatter may say, from the least finished to the most; shown at the
+   * note, and the search can be narrowed to it (default stub, growing, evergreen) */
+  statuses: string[]
+  /** where the vault's files are to be seen, e.g. `https://github.com/me/wiki/blob/main/vault/`:
+   * each note links to its own (default: no link) */
+  sourceUrl?: string
+  /** the ids of headings, e.g. `definition`, which a note that has them leads to below its title
+   * (default none) */
+  shortcuts: string[]
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
@@ -153,6 +162,8 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   split: false,
   related: 0,
   socialImages: false,
+  statuses: ["stub", "growing", "evergreen"],
+  shortcuts: [],
   cname: false,
   peoplePages: defaultPeoplePages,
   footerLinks: {},
@@ -223,6 +234,12 @@ const checks: Record<keyof Options, Check> = {
     (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 20,
   ],
   socialImages: flag,
+  statuses: texts,
+  sourceUrl: [
+    "an address that ends in /",
+    (v) => typeof v === "string" && /^https?:\/\/.+\/$/.test(v),
+  ],
+  shortcuts: texts,
   code: [
     "an object with a `repo`, a list `sources`, and maybe `dir` and `ref`",
     (v) =>

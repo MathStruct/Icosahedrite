@@ -26,6 +26,7 @@ import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
 import Relations from "../components/Relations.astro"
 import SeeAlso from "../components/SeeAlso.astro"
+import Shortcuts from "../components/Shortcuts.astro"
 import SplitPane from "../components/SplitPane.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import TagList from "../components/TagList.astro"
@@ -184,6 +185,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
           <LanguageSwitch translation={translation} translations={note?.data.translations} />
           {note && !isIndex && <ContentMeta note={note} locale={locale} />}
           {note && isNote && <TagList tags={note.data.tags} />}
+          {note && isNote && <Shortcuts toc={note.data.toc} locale={locale} />}
         </header>
         {
           hasContent && (

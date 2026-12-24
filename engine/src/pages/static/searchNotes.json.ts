@@ -6,6 +6,7 @@ import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { searchNotes } from "../../lib/feeds"
 import { live } from "../../lib/live"
+import { loadSite } from "../../lib/site"
 
 export const GET: APIRoute = async () =>
-  Response.json([...searchNotes(await getCollection("notes")), ...live.cardNotes])
+  Response.json([...searchNotes(await getCollection("notes"), loadSite()), ...live.cardNotes])

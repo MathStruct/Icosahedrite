@@ -109,10 +109,6 @@ export function extraFeeds(feeds: readonly string[]) {
   })
 }
 
-/** how finished a note says it is (C15) */
-export const statuses = ["stub", "growing", "evergreen"]
-const isStatus = (status: unknown): status is string => statuses.includes(status as string)
-
 /** a note as the search index has it */
 export interface IndexedNote {
   slug: string
@@ -122,14 +118,20 @@ export interface IndexedNote {
   content: string
   /** none for a note */
   kind?: "card"
+  /** how finished it says it is (C15), if the site knows the word */
   status?: string
 }
 
-export const searchNotes = (notes: readonly FeedNote[]): IndexedNote[] =>
+export const searchNotes = (
+  notes: readonly FeedNote[],
+  { statuses }: Pick<SiteConfig, "statuses">,
+): IndexedNote[] =>
   listed(notes).map((n) => ({
     slug: n.id,
     title: n.data.title,
     tags: n.data.tags,
     content: n.data.text,
-    ...(isStatus(n.data.frontmatter.status) ? { status: n.data.frontmatter.status } : {}),
+    ...(statuses.includes(n.data.frontmatter.status as string)
+      ? { status: String(n.data.frontmatter.status) }
+      : {}),
   }))

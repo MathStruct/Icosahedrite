@@ -74,7 +74,7 @@ export default {
 ```
 
 The options are documented in `engine/src/lib/site.ts` (`Options`); a build stops at one it does not
-know.
+know. `MathStruct/wiki-template` is a small wiki to begin from, with its options, build script and checks.
 
 ```sh
 site/build.sh            # -> site/public/

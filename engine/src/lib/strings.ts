@@ -47,6 +47,8 @@ const en = {
   previewOf: "Preview of",
   publishedSite: "the published site",
   seeAlso: "See Also",
+  source: "Source",
+  shortcuts: "In this note",
   onceMore: "Once more",
   divider: "Width of the cards",
   compare: "Compare",
@@ -108,6 +110,8 @@ const de: Strings = {
   previewOf: "Vorschau von",
   publishedSite: "die veröffentlichte Seite",
   seeAlso: "Siehe auch",
+  source: "Quelltext",
+  shortcuts: "In dieser Notiz",
   onceMore: "Noch einmal",
   divider: "Breite der Karten",
   compare: "Vergleichen",
@@ -167,6 +171,8 @@ const zh: Strings = {
   previewOf: "预览分支",
   publishedSite: "已发布的网站",
   seeAlso: "另见",
+  source: "源文件",
+  shortcuts: "本页内容",
   onceMore: "再来一次",
   divider: "卡片宽度",
   compare: "比较",
@@ -194,3 +200,7 @@ export function formatDate(iso: string, locale: string): string {
     timeZone: "UTC",
   })
 }
+
+/** a status in the page's language, or as the site writes it, with a capital */
+export const statusLabel = ({ status }: Pick<Strings, "status">, value: string): string =>
+  status[value] ?? value.charAt(0).toUpperCase() + value.slice(1)
