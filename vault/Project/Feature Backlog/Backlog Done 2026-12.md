@@ -7,7 +7,7 @@
 
 ## 2026-12-24
 
-`wiki-template` on icosahedrite (on its branch `claude/icosahedrite`, not merged). What its own Quartz component showed are three options of the engine: `statuses`, a site's own words for a note's `status`; `sourceUrl`, for a link from each note to its Markdown; `shortcuts`, the headings a note leads to below its title. Without them pages are as before, but for the class of a note's status.
+`wiki-template` on icosahedrite. What its own Quartz component showed are three options of the engine: `statuses`, a site's own words for a note's `status`; `sourceUrl`, for a link from each note to its Markdown; `shortcuts`, the headings a note leads to below its title. Without them pages are as before, but for the class of a note's status.
 
 Checked: its 13 addresses are kept, and the text of the pages is that of the live site but for one fold that is a `[!solution]` now; its own checks. Looked at in Chromium, light, and dark at a phone's width.
 
