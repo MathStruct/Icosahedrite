@@ -108,6 +108,10 @@ export function extraFeeds(feeds: readonly string[]) {
   })
 }
 
+/** how finished a note says it is (C15) */
+export const statuses = ["stub", "growing", "evergreen"]
+const isStatus = (status: unknown): status is string => statuses.includes(status as string)
+
 /** a note as the search index has it */
 export interface IndexedNote {
   slug: string
@@ -115,6 +119,9 @@ export interface IndexedNote {
   tags: string[]
   /** the note's text, as HTML */
   content: string
+  /** none for a note */
+  kind?: "card"
+  status?: string
 }
 
 export const searchNotes = (notes: readonly FeedNote[]): IndexedNote[] =>
@@ -123,4 +130,5 @@ export const searchNotes = (notes: readonly FeedNote[]): IndexedNote[] =>
     title: n.data.title,
     tags: n.data.tags,
     content: n.data.text,
+    ...(isStatus(n.data.frontmatter.status) ? { status: n.data.frontmatter.status } : {}),
   }))

@@ -22,6 +22,7 @@ import LanguageSwitch from "../components/LanguageSwitch.astro"
 import PageTitle from "../components/PageTitle.astro"
 import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
+import Relations from "../components/Relations.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import TagList from "../components/TagList.astro"
 import Tabs from "../components/Tabs.astro"
@@ -65,6 +66,8 @@ if (translation && crumbs.length) crumbs[crumbs.length - 1].title = title
 const features = [...(note?.data.features ?? []), ...(Astro.props.features ?? [])]
 const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? []))
 if (isListing) styles.add(listingCss)
+const relations = isNote ? shell.relations(slug) : []
+if (relations.length) for (const href of stylesheets.cards) styles.add(href)
 const paths = shell.paths(slug)
 if (paths.places.length) styles.add(pathsCss)
 
@@ -184,6 +187,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
               {/* a translation is not in the graph */}
               {note && !translation && <Graph locale={locale} />}
               <TableOfContents toc={note?.data.toc} locale={locale} />
+              <Relations relations={relations} locale={locale} />
               <Backlinks notes={shell.backlinks(slug)} locale={locale} />
             </>
           )

@@ -2,6 +2,7 @@
  * What the page shell shows around a page (breadcrumbs, explorer, backlinks, recent notes),
  * computed once for the site from its notes, apart from the components that render it.
  */
+import { hrefOf, relationsOf, type Relation } from "./edges"
 import { explorerItems, type ExplorerNode } from "./explorer"
 import { pageHref } from "./path"
 import type { ReadingPath } from "./paths"
@@ -57,7 +58,9 @@ export interface Shell {
   /** the explorer's list on the page `slug`, open down to it */
   explorer(slug: string): string
   breadcrumbs(slug: string): Crumb[]
-  /** the notes that link to `slug`, by title */
+  /** the typed edges from `slug` and to it */
+  relations(slug: string): Relation[]
+  /** the notes that link to `slug` without a typed edge, by title */
   backlinks(slug: string): BacklinkItem[]
   recent: { notes: RecentNote[]; more: number; href?: string } | undefined
 }
@@ -65,7 +68,7 @@ export interface Shell {
 export function buildShell(
   notes: readonly ShellNote[],
   site: SiteConfig,
-  index: Pick<SiteIndex, "backlinks">,
+  index: Pick<SiteIndex, "backlinks"> & Partial<Pick<SiteIndex, "edges" | "cards" | "targets">>,
 ): Shell {
   const { base } = splitBaseUrl(site.baseUrl)
   const strings = stringsFor(site.locale)
@@ -75,6 +78,8 @@ export function buildShell(
 
   const titles = new Map(listed.map(({ id, data }) => [id, data.title]))
 
+  const { edges = new Map(), cards = new Map(), targets = new Map() } = index
+  const typed = { edges, cards, targets }
   const linkTo = (slug: string): Crumb => ({ title: titles.get(slug)!, href: pageHref(slug, base) })
   const lists = new Map<string, PathList[]>()
   const places = new Map<string, PathPlace[]>()
@@ -102,12 +107,22 @@ export function buildShell(
       return explorerItems(tree, base + "/", current, (href) => (current + "/").startsWith(href))
     },
     breadcrumbs: (slug) => breadcrumbs(root, slug, base, strings.home),
-    backlinks: (slug) =>
-      (index.backlinks.get(slug) ?? []).map(({ from, context }) => ({
-        title: titles.get(from)!,
-        href: pageHref(from, base),
-        context,
-      })),
+    relations: (slug) => relationsOf(slug, typed, base, site.locale),
+    backlinks: (slug) => {
+      // a page with a typed edge is among the relations
+      const related = new Set(
+        relationsOf(slug, typed, base, site.locale).flatMap(({ items }) =>
+          items.map((i) => i.slug),
+        ),
+      )
+      return (index.backlinks.get(slug) ?? [])
+        .filter(({ from }) => !related.has(from))
+        .map(({ from, context }) => ({
+          title: titles.get(from) ?? typed.targets.get(from)!.title,
+          href: hrefOf(from, typed, base),
+          context,
+        }))
+    },
     recent: site.recentNotes && recentNotes(listed, site, base),
   }
 }

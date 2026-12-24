@@ -49,5 +49,19 @@ test("a note's graph has its neighbours and the edges among them", () => {
   const { nodes, edges } = graphView(data, "b")
   assert.deepEqual(new Set(nodes.map(({ slug }) => slug)), new Set(["b", "a/", "tags/t"]))
   assert.equal(edges.length, 2)
-  assert.deepEqual(graphView(data, "404"), { nodes: [], edges: [] })
+  assert.deepEqual(graphView(data, "404"), { nodes: [], edges: [], labels: new Map() })
+})
+
+test("a card is a node at its place, and a typed edge has its words", () => {
+  const cards = [
+    { id: "a", data: { title: "A", tags: [] } },
+    { id: "cards/x", place: "cards/t#x", data: { title: "X", tags: [] } },
+  ]
+  const links = new Map([["a", ["cards/x"]]])
+  const edges = new Map([["a", [{ to: "cards/x", type: "requires" }]]])
+  const data = graphData(cards, { links, edges })
+  assert.deepEqual(data.typed, [[0, 1, "Requires"]])
+  const { nodes, labels } = graphView(data, "a")
+  assert.deepEqual(nodes[1].slug, "cards/t#x")
+  assert.deepEqual([...labels], [[0, "Requires"]])
 })

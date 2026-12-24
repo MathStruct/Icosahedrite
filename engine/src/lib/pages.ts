@@ -6,6 +6,7 @@
 import type { Root as Hast } from "hast"
 import { visit } from "unist-util-visit"
 import { brokenLinks, markBrokenLinks } from "./brokenLinks"
+import { fillCards } from "./cards"
 import type { RenderedNote } from "./markdown"
 import { pageHref } from "./path"
 import { fillReferences, fillText, missingBlocks } from "./references"
@@ -42,14 +43,18 @@ export interface RenderedPage {
   description: string
 }
 
-/** links to a redirect page made to go where it leads: a redirect loses the anchor */
-function followRedirects(tree: Hast, { redirects }: SiteIndex, base: string) {
+/** links to a card made to go to its place, and those to a redirect page made to go where it leads: a redirect loses the anchor */
+function followRedirects(tree: Hast, { redirects, cards }: SiteIndex, base: string) {
   visit(tree, "element", ({ tagName, properties }) => {
     const { href } = properties
     if (tagName !== "a" || typeof href !== "string" || !href.startsWith(base + "/")) return
-    const to = redirects.get(slugOfUrl(href, base))
+    const slug = slugOfUrl(href, base)
+    const to = redirects.get(slug) ?? (cards.has(slug) ? slug : undefined)
     if (!to) return
-    properties.href = pageHref(to, base) + (href.match(/#.*/)?.[0] ?? "")
+    const card = cards.get(to)
+    properties.href = card
+      ? pageHref(card, base)
+      : pageHref(to, base) + (href.match(/#.*/)?.[0] ?? "")
     if (properties["data-slug"]) properties["data-slug"] = to
   })
 }
@@ -61,8 +66,11 @@ function followRedirects(tree: Hast, { redirects }: SiteIndex, base: string) {
 export function fillTree(tree: Hast, slug: string, ctx: PageContext): Set<Feature> {
   const { index, notes, base } = ctx
   const note = notes.get(slug)!
-  const features = new Set<Feature>()
-  if (note.features.includes("transclusion")) {
+  const locale = localeOf(note.frontmatter, note.translation, ctx.locale)
+  const features = new Set<Feature>(
+    note.features.includes("cards") ? fillCards(tree, { index, notes, base, locale }) : [],
+  )
+  if (note.features.includes("transclusion") || features.has("transclusion")) {
     const lookup = (target: string) => {
       const embedded = notes.get(index.redirects.get(target) ?? target)
       for (const feature of embedded?.features ?? []) features.add(feature)
@@ -70,7 +78,6 @@ export function fillTree(tree: Hast, slug: string, ctx: PageContext): Set<Featur
     }
     expandTransclusions(tree, slug, lookup, ctx.warn)
   }
-  const locale = localeOf(note.frontmatter, note.translation, ctx.locale)
   for (const feature of fillReferences(tree, index, locale)) features.add(feature)
   if (note.features.includes("references")) fillCitedBy(tree, index.citedBy, base, locale)
   followRedirects(tree, index, base)
@@ -88,7 +95,10 @@ export function renderPage(slug: string, ctx: PageContext): RenderedPage {
   return {
     tree,
     features: [...features].sort(),
-    broken: brokenLinks(note.tree, { files: index.files, base, addedPaths: ctx.addedPaths }),
+    broken: brokenLinks(note.tree, {
+      ...{ files: index.files, base, addedPaths: ctx.addedPaths },
+      isCard: (slug) => index.cards.has(index.redirects.get(slug) ?? slug),
+    }),
     missing: missingBlocks(note.tree, index),
     text: filled(note.text),
     description: filled(note.description),

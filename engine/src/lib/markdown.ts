@@ -36,6 +36,7 @@ import { rehypeCitations } from "./transformers/citations"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
 import { rehypeItems, type NoteItems } from "./transformers/items"
 import { rehypeLinkContexts } from "./transformers/linkContexts"
+import { remarkCards } from "./cards"
 import { rehypeLinks } from "./transformers/links"
 import { katexMacros, noMacros, rehypeNotation, type Macros } from "./transformers/macros"
 import { rehypeMath, remarkTypstFences, type MathEngine } from "./transformers/math"
@@ -146,6 +147,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(remarkDropTitleHeading)
       .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
       .use(remarkTabs)
+      .use(remarkCards)
       .use(remarkOfm)
       .use(remarkVideoEmbed)
       .use(remarkTheorems)

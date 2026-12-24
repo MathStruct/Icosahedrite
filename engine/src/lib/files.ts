@@ -28,7 +28,7 @@ export async function attachments(
     cwd: site.vault,
     // decks are published as `static/decks.json`
     ignore: [
-      "**/*.md",
+      "**/*.{md,card}",
       "decks/*.{yaml,yml}",
       ...ignoredEverywhere,
       ...site.ignorePatterns,
@@ -111,7 +111,11 @@ export async function searchIndex(
         content: unescapeHTML(note.content).trim() || note.title,
         language,
         meta: { title: note.title },
-        filters: note.tags.length ? { tag: note.tags } : {},
+        filters: {
+          ...(note.tags.length ? { tag: note.tags } : {}),
+          ...(note.kind ? { kind: [note.kind] } : {}),
+          ...(note.status ? { status: [note.status] } : {}),
+        },
       })
       fail(added.errors)
     }

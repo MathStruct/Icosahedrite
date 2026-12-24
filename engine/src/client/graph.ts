@@ -46,7 +46,11 @@ function colours(canvas: HTMLElement) {
 }
 
 /** draws the graph into `box`; returns what stops it */
-function draw(box: HTMLElement, { nodes: plain, edges }: GraphView, whole: boolean): () => void {
+function draw(
+  box: HTMLElement,
+  { nodes: plain, edges, labels }: GraphView,
+  whole: boolean,
+): () => void {
   const canvas = element("canvas", { role: "img", "aria-label": strings.graph })
   box.append(canvas)
   const context = canvas.getContext("2d")!
@@ -105,6 +109,17 @@ function draw(box: HTMLElement, { nodes: plain, edges }: GraphView, whole: boole
         context.lineWidth = 1.5
         context.strokeStyle = palette.tag
         context.stroke()
+      }
+    }
+    if (hovered && labels.size) {
+      context.font = `${10 / zoom}px ${font}`
+      context.textAlign = "center"
+      context.fillStyle = palette.tag
+      context.globalAlpha = 1
+      for (const [i, label] of labels) {
+        const { source, target } = links[i]
+        if (source === hovered || target === hovered)
+          context.fillText(label, (source.x + target.x) / 2, (source.y + target.y) / 2)
       }
     }
     // the names appear as the reader comes closer

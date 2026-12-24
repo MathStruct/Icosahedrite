@@ -16,7 +16,12 @@ export interface Health {
 }
 
 export function healthOf(
-  { links, backlinks, files }: Pick<SiteIndex, "links" | "backlinks" | "files">,
+  {
+    links,
+    backlinks,
+    files,
+    cards = new Map(),
+  }: Pick<SiteIndex, "links" | "backlinks" | "files"> & Partial<Pick<SiteIndex, "cards">>,
   broken: readonly string[],
   /** translations stand where their originals do, and are reached from there */
   isTranslation: (slug: string) => boolean,
@@ -31,7 +36,8 @@ export function healthOf(
       (slug) => !reached(slug) && !(backlinks.get(slug) ?? []).some(({ from }) => from !== slug),
     ),
     deadEnds: notes.filter(
-      (slug) => !links.get(slug)!.some((to) => to !== slug && isPublished(to, files)),
+      (slug) =>
+        !links.get(slug)!.some((to) => to !== slug && (cards.has(to) || isPublished(to, files))),
     ),
   }
 }

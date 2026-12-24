@@ -1,0 +1,72 @@
+/* cards and typed edges (lib/cards.ts, components/Relations.astro) */
+.card {
+  margin: 1rem 0;
+  padding: 0.8rem 1.2rem;
+  border: 1px solid var(--ms-line-strong);
+  border-radius: 14px;
+  scroll-margin-top: 1rem;
+  &:target {
+    border-color: var(--dark);
+  }
+  & > .card-title {
+    margin: 0;
+    font: 500 1.05rem var(--headerFont);
+    color: var(--dark);
+  }
+  & > .card-text > :first-child {
+    margin-top: 0.5rem;
+  }
+  & > .card-text > :last-child {
+    margin-bottom: 0.5rem;
+  }
+}
+details.card > summary {
+  cursor: pointer;
+}
+.card-tags {
+  margin: 0.5rem 0 0;
+  font: 0.72rem var(--codeFont);
+  & > a {
+    margin-right: 0.6rem;
+    font-weight: 400;
+    color: var(--tertiary);
+  }
+}
+.card-links > a {
+  display: block;
+}
+/* two cards and the edge between them */
+.cards:has(> .card-edge) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.8rem;
+  align-items: center;
+  margin: 1.5rem 0;
+  & > .card {
+    margin: 0;
+  }
+  & > .card-edge {
+    max-width: 9rem;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+    & > .card-edge {
+      max-width: none;
+      margin: 0;
+    }
+  }
+}
+.relations {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  line-height: 1.4rem;
+  & > dt {
+    margin-top: 0.4rem;
+    color: var(--tertiary);
+  }
+  & > dd {
+    margin: 0 0 0 0.8rem;
+  }
+}

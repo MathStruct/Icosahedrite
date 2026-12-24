@@ -33,6 +33,8 @@ Pages are named by their full slug (`a/index` for a folder's page).
 | `links` | what each note links to, pages and files, published or not, each once, aliases resolved | graph |
 | `backlinks` | the notes that link to a page, by title, translations left out; with each, the words around its link, as HTML (C6) | shell |
 | `targets` | each note's title, blocks by id, and theorems, proofs and the like by id (kind, number, name) (C1, C2) | pass 2 (links to blocks), `backlinks` |
+| `edges` | the typed edges of each note and card (D1, Q-ADR-0016) | the relations of a page, the graph |
+| `cards` | where each card is shown, `cards/<tag>#<id>` | pass 2 (links to cards) |
 | `files` | the files that the build publishes | pass 2 (broken links), C13's list of URLs |
 
 ### §3 What pass 2 fills in

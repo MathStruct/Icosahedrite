@@ -1,5 +1,6 @@
 /** the stylesheets of the features a page may use (Q-SPEC-001 §6), which items name too */
 import katexCss from "katex/dist/katex.min.css?url"
+import cardsCss from "./styles/cards.css?url"
 import calloutsCss from "./styles/callouts.css?url"
 import codeCss from "./styles/code.css?url"
 import mathCss from "./styles/math.css?url"
@@ -20,6 +21,7 @@ export const stylesheets: Record<string, string[]> = {
   mermaid: [mermaidCss],
   tabs: [tabsCss],
   callouts: [calloutsCss],
+  cards: [cardsCss],
   theorems: [theoremsCss],
   references: [referencesCss],
 }

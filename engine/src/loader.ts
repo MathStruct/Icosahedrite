@@ -1,4 +1,5 @@
 import path from "node:path"
+import type { Root as Hast } from "hast"
 import type { Loader } from "astro/loaders"
 import { readBibliography } from "./lib/bibliography"
 import { describeBroken } from "./lib/brokenLinks"
@@ -6,7 +7,7 @@ import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
 import { readingPaths } from "./lib/paths"
-import { renderPage, type PageContext } from "./lib/pages"
+import { fillTree, renderPage, type PageContext } from "./lib/pages"
 import { splitBaseUrl, type SiteConfig } from "./lib/site"
 import { buildSiteIndex } from "./lib/siteIndex"
 import type { Ambiguous } from "./lib/publishedUrls"
@@ -16,7 +17,10 @@ import { mathCharacters as mathCharactersOf } from "./lib/mathFonts"
 import { readMacros } from "./lib/transformers/macros"
 import { mathEngines } from "./lib/transformers/math"
 import { tikzFontsOf } from "./lib/transformers/tikz"
-import { pageHref } from "./lib/path"
+import { cardBox, cardLists } from "./lib/cards"
+import { readEdges } from "./lib/edges"
+import { pageHref, rootRelative } from "./lib/path"
+import { slugOfUrl } from "./lib/transformers/links"
 import { listFiles, readVault, type Note } from "./lib/vault"
 
 /**
@@ -74,7 +78,8 @@ export function vaultLoader(site: SiteConfig): Loader {
         const next: typeof rendered = new Map()
         let changed = 0
         let failed = 0
-        for (const note of vault.notes) {
+        for (const { file, problem } of vault.problems) logger.warn(`${file} ${problem}`)
+        for (const note of [...vault.notes, ...vault.cards]) {
           const source = sourceOf(note)
           const old = before.get(note.slug)
           if (sameSlugs && old?.source === source) {
@@ -100,13 +105,24 @@ export function vaultLoader(site: SiteConfig): Loader {
         const aliased = new Map(
           vault.notes.flatMap(({ slug, aliases }) => aliases.map((alias) => [alias, slug])),
         )
+        for (const { slug, aliases } of vault.cards)
+          for (const alias of aliases) aliased.set(alias, slug)
+        const noteOf = (slug: string) => (notes.has(slug) ? slug : aliased.get(slug))
+        const edges = new Map(
+          [...vault.notes, ...vault.cards].map((note) => {
+            const slugOf = (name: string) =>
+              noteOf(slugOfUrl(rootRelative(note.slug, name, vault.index, base), base))
+            const warn = (m: string) => logger.warn(`${note.file}: ${m}`)
+            return [note.slug, readEdges(note.frontmatter, slugOf, warn)] as const
+          }),
+        )
         const paths = new Map(
           vault.notes.map((note) => [
             note.slug,
             readingPaths(note, {
               index: vault.index,
               base,
-              noteOf: (slug) => (notes.has(slug) ? slug : aliased.get(slug)),
+              noteOf,
               warn: (m) => logger.warn(`${note.file}: ${m}`),
             }),
           ]),
@@ -121,6 +137,11 @@ export function vaultLoader(site: SiteConfig): Loader {
           site,
           base,
           process.env.ICOSAHEDRITE_OUT,
+          vault.cards.map(({ slug, file, aliases }) => {
+            const { tree: _, ...card } = notes.get(slug)!
+            return { ...card, slug, file, aliases }
+          }),
+          edges,
         )
         const context: PageContext = {
           index,
@@ -192,6 +213,51 @@ export function vaultLoader(site: SiteConfig): Loader {
             digest: generateDigest(note.body),
           })
         }
+        // cards have no page of their own: their lists are written here
+        const fontsOf = (features: readonly string[], tree: Hast, html: string) => {
+          mathCharactersOf(tree, mathCharacters)
+          if (features.includes("tikz")) for (const font of tikzFontsOf(html)) tikzFonts.add(font)
+        }
+        const boxes = new Map<string, { html: string; features: string[] }>()
+        live.cardNotes = []
+        for (const { slug, file } of vault.cards) {
+          const page = renderPage(slug, context)
+          if (page.broken.length) broken.push(describeBroken(file, page.broken, vault.index))
+          for (const target of page.missing) logger.warn(`${file}: there is no ${target}`)
+          const box = cardBox(slug, context)!
+          box.properties.id = slug.slice("cards/".length)
+          const tree: Hast = { type: "root", children: [box] }
+          const features = [
+            ...new Set([...page.features, ...fillTree(tree, slug, context), "cards"]),
+          ]
+          const html = toHtmlString(tree)
+          fontsOf(features, tree, html)
+          boxes.set(slug, { html, features })
+          const { title, tags } = notes.get(slug)!
+          live.cardNotes.push({
+            slug: index.cards.get(slug)!,
+            title,
+            tags,
+            content: page.text,
+            kind: "card",
+          })
+        }
+        const words = stringsFor(site.locale)
+        const lists = cardLists(
+          vault.cards.map(({ slug }) => {
+            const { title, tags } = notes.get(slug)!
+            return { slug, title, frontmatter: { title, tags } }
+          }),
+        )
+        live.cardPages = lists.map(({ slug, tag, cards }) => ({
+          slug,
+          title: tag === undefined ? words.cards : words.cardsWith(tag),
+          tags: tag === undefined ? lists.flatMap(({ tag }) => tag ?? []) : [],
+          html: cards.map((card) => boxes.get(card)!.html).join("\n"),
+          features: [...new Set(cards.flatMap((card) => boxes.get(card)!.features))],
+        }))
+        for (const { slug } of lists)
+          if (notes.has(slug)) logger.warn(`${slug} is a note and a list of cards`)
         itemPages.sort((a, b) => (a.page < b.page ? -1 : 1))
         const withItems = new Set(itemPages.map(({ page }) => page))
         const place = { siteUrl: site.siteUrl, index: vault.index, redirects: index.redirects }

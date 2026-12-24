@@ -80,12 +80,17 @@ export interface LinkCheck {
   files: ReadonlySet<string>
   base: string
   addedPaths?: readonly string[]
+  /** whether a slug is a card or a name of one, which leads to its place in a list */
+  isCard?: (slug: string) => boolean
 }
 
 const media = new Set(["img", "video", "audio", "iframe"])
 
 /** the target of an internal link or resource that is not published */
-function brokenTarget(node: Element, { files, base, addedPaths }: LinkCheck): string | undefined {
+function brokenTarget(
+  node: Element,
+  { files, base, addedPaths, isCard }: LinkCheck,
+): string | undefined {
   const url =
     node.tagName === "a"
       ? node.properties.href
@@ -95,7 +100,7 @@ function brokenTarget(node: Element, { files, base, addedPaths }: LinkCheck): st
   if (typeof url !== "string" || url.startsWith("#") || isAbsoluteUrl(url, { httpOnly: false }))
     return
   const target = pathOf(url, base)
-  return isPublished(target, files, addedPaths) ? undefined : target
+  return isPublished(target, files, addedPaths) || isCard?.(target) ? undefined : target
 }
 
 /** the targets of a note's links, images and embeds that are not published, each once */

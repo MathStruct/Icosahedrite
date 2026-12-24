@@ -7,6 +7,23 @@
 
 ## 2026-12-24
 
+D1: cards ([[Q-ADR-0016 Cards have ids and typed edges]], proposed). `.card` files are read beside the notes, listed at `cards/<tag>` and `cards/`, searched and linked to by name; `page: true` makes one a page. Cards and pages have typed `edges`; `mathstruct/format-cards.sh` gives ids.
+The graph's file `static/graph.json` has the typed edges (`typed`), so there is no second file.
+
+Checked: five tests; a small vault; the CT-ML Wiki's 533 files are the same but for asset names. No vault has a card yet. Not checked: Moonkale opening a `.card`; the other sites.
+
+D2: a `card` fence shows a card in a note, with its text, edges and tags; two names show both, with the edge between them (`fillCards` in `engine/src/lib/cards.ts`). `![[card]]` embeds one as it does a note.
+
+Checked: a small vault in Chromium. A page named in a fence is shown by its description.
+
+D3: a page and a card show their typed edges by type, from both ends ("Generalizes", "Generalized by"), and the backlinks leave these out. The graph has the cards, and shows what an edge says while the mouse is on one of its ends.
+
+Checked: tests; a small vault in Chromium, but not the labels in the graph, which were not looked at.
+
+C10: the search shows what its results can be narrowed to: cards, how finished a note is (C15), and the six most frequent tags, each with its count. Not in the index: the type of an edge, which the graph and the pages show.
+
+Measured on the CT-ML Wiki: 10 KB of filters, loaded with the first search. Checked: both sites in Chromium.
+
 C17: KaTeX's fonts are cut to the characters that a site's formulas show, one subset for all its pages (`engine/src/lib/mathFonts.ts`). The stylesheet names those characters, so that a preview of another site's page can load that site's fonts beside them.
 Typst's formulas are SVG and have no fonts; those of the TikZ diagrams were chosen by use in A16 and are not cut.
 
