@@ -7,7 +7,7 @@
 
 ## 2026-12-24
 
-F5, the engine's side: program cards ([[Program Cards]], [[Q-SPEC-003 Items, Decks and Events]] §8, which waits for acceptance). A flashcard with a fenced block `program <name>` runs the site's module `site/flashcards/<name>.ts` with the block's parameters; `engine/src/lib/programs.ts` makes each module into one file with esbuild, and `client/programs.ts` loads it when the card is opened. They are items of the kind `program`; Anki's file leaves them out.
+F5, the engine's side: program cards ([[Program Cards]], [[Q-SPEC-003 Items, Decks and Events]] §8). A flashcard with a fenced block `program <name>` runs the site's module `site/flashcards/<name>.ts` with the block's parameters; `engine/src/lib/programs.ts` makes each module into one file with esbuild, and `client/programs.ts` loads it when the card is opened. They are items of the kind `program`; Anki's file leaves them out.
 
 Two examples on this project's site: arrows to compose (1.8 KB) and an element to follow through maps (2.2 KB). Played by a script in Chromium, light and dark, 40 answers, right and wrong ones. The app does not run them yet (F11). Not checked: a screen reader, a phone, other browsers.
 

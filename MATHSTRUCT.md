@@ -101,7 +101,7 @@ with the notes, and copies `landing/public/`. Each stands in place of the note a
 installed in `landing/`; Astro itself is the engine's. The folder and the engine's checkout have to
 be below one common folder other than `/`.
 
-mathstruct.org builds its landing pages apart and copies them over the engine's. To change that:
+mathstruct.org does this since 2026-12-24. What it took, for a site whose pages were built apart:
 
 1. `pages: "../landing"` in `site/site.config.ts`.
 2. In `site/build.sh`, in place of the block from `LANDING=` to the end, only
