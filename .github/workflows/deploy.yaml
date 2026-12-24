@@ -37,9 +37,9 @@ jobs:
       - name: Build the site
         run: mathstruct/site.sh site vault
       # GitHub Pages has to be on for the repository, with the source "GitHub Actions"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/public
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
