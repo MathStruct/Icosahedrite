@@ -11,6 +11,7 @@ import { visit } from "unist-util-visit"
 import { toHtmlString } from "./markdown"
 import { fillTree, type PageContext } from "./pages"
 import { pageHref, rootRelative, type SlugIndex } from "./path"
+import type { SiteIndex } from "./siteIndex"
 import type { Feature } from "./transformers/data"
 import { digest, nodesOf, type Ask, type ItemKind } from "./transformers/items"
 import { slugOfUrl } from "./transformers/links"
@@ -52,12 +53,41 @@ export interface Deck {
   items: string[]
 }
 
+/** the pages that a page requires, by its slug; a card of the site by the page that lists it */
+export type Requirements = Record<string, { page: string; title: string }[]>
+
+/** what the pages with items require, step by step (Q-SPEC-003 §9) */
+export function requirementsOf(
+  pages: readonly string[],
+  { edges, targets, cards }: Pick<SiteIndex, "edges" | "targets" | "cards">,
+): Requirements {
+  const found: Requirements = {}
+  // pages are added to it as they are found
+  const seen = new Set(pages)
+  const placeOf = (slug: string) => cards.get(slug) ?? slug
+  for (const slug of seen) {
+    const needs = new Set(
+      (edges.get(slug) ?? [])
+        .filter(({ to, type }) => type === "requires" && to !== slug && targets.has(to))
+        .map(({ to }) => to),
+    )
+    if (!needs.size) continue
+    found[placeOf(slug)] = Array.from(needs, (to) => {
+      seen.add(to)
+      return { page: placeOf(to), title: targets.get(to)!.title }
+    })
+  }
+  return Object.fromEntries(Object.entries(found).sort(([a], [b]) => (a < b ? -1 : 1)))
+}
+
 /** what the loader leaves for `src/pages/static/` */
 export interface Learning {
   pages: ItemPage[]
   decks: Deck[]
   /** the pages' old slugs */
   moved: Record<string, string>
+  /** what the pages require (§9) */
+  requires: Requirements
   /** the decks' files for Anki, by the deck's name (`anki.ts`) */
   anki: Map<string, string>
 }
@@ -197,7 +227,7 @@ export const itemFile = (page: ItemPage): string => JSON.stringify(page)
 
 /** `static/items.json` */
 export function itemList(
-  { pages, moved }: Pick<Learning, "pages" | "moved">,
+  { pages, moved, requires }: Pick<Learning, "pages" | "moved" | "requires">,
   site: { siteUrl: string; pageTitle: string },
   styles: Readonly<Record<string, readonly string[]>>,
 ) {
@@ -210,6 +240,7 @@ export function itemList(
       [...used].sort().flatMap((name) => (styles[name] ? [[name, styles[name]]] : [])),
     ),
     moved,
+    ...(Object.keys(requires).length > 0 && { requires }),
     pages: pages.map((page) => {
       const file = itemFile(page)
       return {

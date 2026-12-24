@@ -9,7 +9,7 @@
 
 **Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C7, C8, C10–C12, C14, C15, C17–C20, C21, C23, D1–D5, D7, E1, E3–E6, F3, F5 and A12 are done; [[Q-ADR-0014 Macros are a file of the vault]], [[Q-ADR-0015 Citations as Pandoc writes them]], [[Q-ADR-0016 Cards have ids and typed edges]] and [[Q-ADR-0017 Code is read from its text]] are accepted.
 
-What is open and why: F5 is done in the engine ([[Program Cards]]), Q-SPEC-003 §8 is accepted, and the app does not run such cards yet (F11); F9 and F7 are the app's, F10 is Moonkale's; E2, E7 (which needs Julia) and D6 are put off by their own rows. All of this is merged (pull request 36), and mathstruct.org builds its landing pages with the engine. `wiki-template` is switched on its branch `claude/icosahedrite`, built with a commit of this branch, which has the options `statuses`, `sourceUrl` and `shortcuts`; neither is merged. No site has switched on `split`, `related`, `socialImages`, `code` or `SITE_BRANCHES` yet.
+What is open and why: F5 is done in the engine ([[Program Cards]]), Q-SPEC-003 §8 is accepted, and the app does not run such cards yet (F11); F9 is done and Q-SPEC-003 §9 accepted; no vault declares `requires` yet, the CT-ML Wiki would be the first; F7 is the app's, F10 is Moonkale's; E2, E7 (which needs Julia) and D6 are put off by their own rows. All of this is merged (pull request 36), and mathstruct.org builds its landing pages with the engine. `wiki-template` has switched too (options `statuses`, `sourceUrl`, `shortcuts`); its `site/build.sh` pins the engine to a commit. No site has switched on `split`, `related`, `socialImages`, `code` or `SITE_BRANCHES` yet.
 
 Checked with the branch at 2702189 against `main`: Moonkale, Sophia, LenticulumLM and mathstruct.github.io (no address missing, no link newly broken, no text changed; the 32 files that differ in name are bundles), Lenticulum.jl and the CT-ML Wiki at earlier commits of it, `tools/budget.sh` (at most 5.6 KB of script on a page). Not checked: FiniteFields, ModularEIT.jl, mage-game; Safari, Firefox, phones.
 
@@ -18,7 +18,7 @@ Checked with the branch at 2702189 against `main`: Moonkale, Sophia, LenticulumL
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | notes since pull request 36 |
+| `claude/sharp-cannon-8yw2cq` | F9 (Q-SPEC-003 §9) and notes since pull request 37; its counterpart is the branch of the same name in `MathStruct/Learning` |
 
 ## Done last
 
@@ -70,7 +70,7 @@ Checked with the branch at 2702189 against `main`: Moonkale, Sophia, LenticulumL
    Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); the CT-ML Wiki has 23 on its core definitions (2026-12-24). [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
    publishes its items and decks. The CT-ML Wiki offers its 461 exercises; its theorems need
    ids first. F4, F6 and F8 are done: the app is in `MathStruct/Learning` ([[Backlog Done 2026-12]]), for
-   `learning.mathstruct.org`. Open: whether phones keep the history over more than a week, on an iPhone above all (Firefox on Android 13 passed the first day; the trial is at `/trial.html` there, begun 2026-12-23); Next by use: F5, F9; F3 and F10 can start.
+   `learning.mathstruct.org`. Open: whether phones keep the history over more than a week, on an iPhone above all (Firefox on Android 13 passed the first day; the trial is at `/trial.html` there, begun 2026-12-23); F10 can start.
 
 ## How to rerun the comparisons
 

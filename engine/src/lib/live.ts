@@ -82,7 +82,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
     cards: new Map(),
     files: new Set(),
   },
-  learning: { pages: [], decks: [], moved: {}, anki: new Map() },
+  learning: { pages: [], decks: [], moved: {}, requires: {}, anki: new Map() },
   programs: new Map(),
   tikzFonts: new Set(),
   mathCharacters: new Set(),

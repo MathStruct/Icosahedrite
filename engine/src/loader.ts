@@ -4,7 +4,7 @@ import type { Loader } from "astro/loaders"
 import { ankiDeck } from "./lib/anki"
 import { readBibliography } from "./lib/bibliography"
 import { describeBroken } from "./lib/brokenLinks"
-import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
+import { itemPage, readDecks, requirementsOf, resolveDecks, type ItemPage } from "./lib/items"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
 import { readPrograms } from "./lib/programs"
@@ -337,6 +337,7 @@ export function vaultLoader(site: SiteConfig): Loader {
           anki,
           pages: itemPages,
           decks: resolved,
+          requires: requirementsOf([...withItems], index),
           moved: Object.fromEntries(
             [...index.redirects].filter(([, to]) => withItems.has(to)).sort(),
           ),
