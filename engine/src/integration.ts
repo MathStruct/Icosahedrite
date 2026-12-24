@@ -1,9 +1,10 @@
-import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
+import { appendFile, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import type { IndexedNote } from "./lib/feeds"
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "./lib/files"
+import { healthOf, healthReport } from "./lib/health"
 import { live } from "./lib/live"
 import {
   describeLost,
@@ -67,6 +68,13 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
             `links to nothing published, in ${live.brokenLinks.length} notes:\n` +
               live.brokenLinks.map((line) => `   ${line}`).join("\n"),
           )
+        const health = healthOf(live.index, live.brokenLinks, (slug) => live.translations.has(slug))
+        logger.info(
+          `of ${health.notes} notes, ${health.orphans.length} have no link to them and ` +
+            `${health.deadEnds.length} none to another`,
+        )
+        const summary = process.env.GITHUB_STEP_SUMMARY
+        if (summary) await appendFile(summary, healthReport(health, site.pageTitle) + "\n")
       },
     },
   }

@@ -1,4 +1,7 @@
-/** The preview of a link's page, beside the link while the mouse is on either. */
+/**
+ * The preview of what a link leads to, beside the link while the mouse is on either: a page, or the
+ * theorem, reference or other block of it that the link names.
+ */
 import previewCss from "../styles/preview.css?url"
 import { addStylesheet, element } from "./dom"
 import { pageContent } from "./pageContent"
@@ -21,6 +24,25 @@ document.addEventListener("pointerover", ({ target }) => {
 })
 document.addEventListener("keydown", ({ key }) => key === "Escape" && close())
 
+/** the block at `target` alone; nothing if it is a heading, which stands for all below it */
+function blockOf(target: HTMLElement, title?: string): HTMLElement | undefined {
+  if (/^H\d$/.test(target.tagName) || target.matches("article, section")) return undefined
+  const block = target.closest(".theorem, details") ?? target
+  const parts: Node[] = [block]
+  if (block instanceof HTMLLIElement) {
+    // a number or a style comes from its list
+    const list = block.parentElement!.cloneNode() as HTMLElement
+    if (list instanceof HTMLOListElement)
+      list.start =
+        [...block.parentElement!.children].indexOf(block) +
+        (block.parentElement as HTMLOListElement).start
+    list.append(block)
+    parts[0] = list
+  } else if (/^T[RDH]$/.test(block.tagName)) parts[0] = block.closest("table")!
+  if (title) parts.unshift(element("p", { class: "from" }, title))
+  return element("article", {}, ...parts)
+}
+
 /** the content of the box, or nothing where there is none to show */
 async function contentOf(
   url: URL,
@@ -31,7 +53,13 @@ async function contentOf(
     return image ? { content: image, target: null } : undefined
   }
   const page = await pageContent(url.origin + url.pathname, decodeURIComponent(url.hash.slice(1)))
-  return page.content.childElementCount ? page : undefined
+  if (!page.content.childElementCount) return undefined
+  const elsewhere = url.pathname !== location.pathname
+  const title = elsewhere && page.content.querySelector("h1.article-title")?.textContent
+  const block = page.target && blockOf(page.target, title || undefined)
+  if (!block) return page
+  page.target!.closest("details")?.setAttribute("open", "")
+  return { content: block, target: null }
 }
 
 export async function preview(link: HTMLAnchorElement, x: number, y: number) {

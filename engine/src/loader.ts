@@ -192,6 +192,9 @@ export function vaultLoader(site: SiteConfig): Loader {
         }
         live.tikzFonts = tikzFonts
         live.brokenLinks = broken
+        live.translations = new Set(
+          vault.notes.map(({ slug }) => slug).filter((slug) => notes.get(slug)!.translation),
+        )
         live.ambiguousLinks = ambiguous
         live.pages = vault.notes.flatMap(({ slug, aliases }) => [slug, ...aliases])
         logger.info(

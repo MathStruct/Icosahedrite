@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3, C5 and C4 are done; [[Q-ADR-0014 Macros are a file of the vault]] and [[Q-ADR-0015 Citations as Pandoc writes them]] wait for his acceptance.
+**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C12 and C19 are done; [[Q-ADR-0014 Macros are a file of the vault]] and [[Q-ADR-0015 Citations as Pandoc writes them]] wait for his acceptance.
 
 ## Branches
 
@@ -60,8 +60,7 @@
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
-2. C12 can start without anything else: it puts A15's list into CI's summary.
-3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. C19 (popovers) builds on A8's link previews.
+3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. 
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
    Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); the CT-ML Wiki has 23 on its core definitions (2026-12-24). [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site

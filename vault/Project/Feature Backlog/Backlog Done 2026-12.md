@@ -7,6 +7,15 @@
 
 ## 2026-12-24
 
+C12: in CI, a build adds a table to the job's summary: links to nothing published, notes that no note links to, notes without a link (`engine/src/lib/health.ts`). Elsewhere, a line in the log. Cards and symbols join it with D1 and E1.
+
+Checked: two tests; the CT-ML Wiki, which has none of the three. Not checked: the summary as GitHub shows it.
+
+C19: the preview of a link to a theorem, a citation, a list item or another block shows that block, under the title of its note, instead of the whole page. Links to headings and pages as before. It is one more function in
+`engine/src/client/preview.ts` (2.1 KB, loaded on use) and needs no fragments or anchor positioning: the page of the target is fetched, as it is anyway when it is followed. Symbols (C5) and later cards have it too.
+
+Checked: five kinds of links in Chromium. Not checked: Safari, Firefox. No preview for keyboard or touch, as before.
+
 C4: a bibliography from BibTeX or Hayagriva, citations in the text, the references below, and a note that lists all works with the notes that cite them ([[Q-ADR-0015 Citations as Pandoc writes them]], proposed;
 `engine/src/lib/bibliography.ts`, `transformers/citations.ts`). Previews of citations come with C19.
 

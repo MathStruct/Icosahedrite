@@ -13,6 +13,8 @@ import type { SiteIndex } from "./siteIndex"
 interface Live {
   /** the slugs of the notes and of their aliases */
   pages: string[]
+  /** the slugs of the translations */
+  translations: Set<string>
   /** the notes with links to nothing published, a line each */
   brokenLinks: string[]
   /** those of them by a name that several files have */
@@ -32,6 +34,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   Symbol.for("icosahedrite.live")
 ] ??= {
   pages: [],
+  translations: new Set(),
   brokenLinks: [],
   ambiguousLinks: [],
   index: {

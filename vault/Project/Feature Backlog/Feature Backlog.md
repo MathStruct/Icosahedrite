@@ -50,7 +50,7 @@ Sections C–F (A rows they need on the left; rows without dependencies left out
 graph LR
   C12[C12 link<br/>health]
   C20[C20 branch<br/>previews]
-  C12 --> C20
+
   D1 --> C10[C10 Pagefind<br/>facets]
   D1 --> D2[D2 card<br/>embeds]
   D1 --> D3[D3 typed<br/>backlinks]
