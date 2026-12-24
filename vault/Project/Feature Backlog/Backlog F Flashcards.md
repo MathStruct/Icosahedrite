@@ -51,7 +51,6 @@ a file synchronised between devices.
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
 | F7 | The app in Tauri for desktop and phone, if F6 proves too little: lasting storage, reminders, synchronising a file | proposed | — | low | none for the sites | only for what the browser cannot do |
-| F10 | Reviews in Moonkale, with the same decks and history (built there) | planned | — | low | none for the sites | Daniel, 2026-12-23: "Would be good" |
 | F11 | Program cards in the learning app (built there): a frame without access to the history and without the network, that gives back a grade; until then the app leaves them out | proposed | — | low | none for the sites | F5 for learners; the app's rule that nothing of a site runs in it has to be decided on first ([[Q-SPEC-003 Items, Decks and Events]] §8.7) |
 
 ## Decided
