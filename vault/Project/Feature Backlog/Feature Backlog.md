@@ -77,7 +77,7 @@ collections and a pass, not as template rewrites.
 | phase | rows | done when |
 |---|---|---|
 | 1 parity | C10 (C11 and C13 are done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
-| 2 index and math | (C1–C6, C12, C19, C18, C21 and C22 are done) C17 | subset fonts |
+| 2 index and math | (C1–C6, C12, C19, C18, C21 and C22 are done) | subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | C7, C9, C14, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |

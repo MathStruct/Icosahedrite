@@ -1,7 +1,9 @@
+import path from "node:path"
 import { defineConfig } from "astro/config"
 import { folderPages, livePreview, publishedUrls, siteFiles } from "./src/integration"
 import { live } from "./src/lib/live"
-import { readSite, setSite, sitesOtherThan, splitBaseUrl } from "./src/lib/site"
+import { subsetMathFonts } from "./src/lib/mathFonts"
+import { engineRoot, readSite, setSite, sitesOtherThan, splitBaseUrl } from "./src/lib/site"
 import { usedTikzFonts } from "./src/lib/transformers/tikz"
 
 /** KaTeX's stylesheet names each font as woff2, woff and ttf; every browser takes the first */
@@ -14,6 +16,17 @@ const woff2Only = () => ({
       : undefined,
 })
 
+/** a site gets the characters of KaTeX's fonts that its formulas show */
+const mathFonts = () => ({
+  name: "icosahedrite:math-fonts",
+  apply: "build" as const,
+  enforce: "pre" as const,
+  transform: (code: string, id: string) =>
+    /katex\.min\.css/.test(id) && live.mathCharacters.size
+      ? subsetMathFonts(code, id.split("?")[0], live.mathCharacters, fontCache)
+      : undefined,
+})
+
 /** a site gets the TikZ fonts its diagrams use; the notes are read before the styles */
 const tikzFonts = () => ({
   name: "icosahedrite:tikz-fonts",
@@ -22,6 +35,8 @@ const tikzFonts = () => ({
   transform: (code: string, id: string) =>
     /tikz-fonts\/fonts\.css/.test(id) ? usedTikzFonts(code, live.tikzFonts) : undefined,
 })
+
+const fontCache = path.join(engineRoot, "node_modules/.icosahedrite/fonts")
 
 const site = await readSite()
 setSite(site)
@@ -38,7 +53,7 @@ export default defineConfig({
   vite: {
     // a second server of the same checkout would overwrite the first one's notes
     server: { strictPort: true },
-    plugins: [woff2Only(), tikzFonts()],
+    plugins: [woff2Only(), mathFonts(), tikzFonts()],
     define: { __SEARCH_SITES__: JSON.stringify(sitesOtherThan(site.searchSites, site.baseUrl)) },
     // scripts are files, which the pages share; small images may be in the stylesheet
     build: { assetsInlineLimit: (file) => (file.endsWith(".svg") ? undefined : false) },

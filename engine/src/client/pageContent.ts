@@ -1,5 +1,5 @@
 /** The content of a page of this site or of another one, for a preview of it. */
-import { addStylesheet } from "./dom"
+import { addStylesheet, base } from "./dom"
 
 const cache = new Map<string, Promise<Document>>()
 
@@ -30,9 +30,11 @@ export async function pageContent(url: string, anchor = "") {
   const here = url === location.origin + location.pathname
   const page = here ? document : await load(url)
   const present = new Set([...document.styleSheets].map((sheet) => nameOf(sheet.href ?? "")))
+  // KaTeX's fonts have the characters of their own site only (`lib/mathFonts.ts`)
+  const ours = url.startsWith(location.origin + base)
   const missing = [...page.querySelectorAll('link[rel="stylesheet"]')]
     .map((link) => new URL(link.getAttribute("href")!, url).href)
-    .filter((href) => !present.has(nameOf(href)))
+    .filter((href) => !present.has(nameOf(href)) || (!ours && /^(katex|math)\b/.test(nameOf(href))))
   await Promise.all(missing.map(addStylesheet))
 
   const content = document.createDocumentFragment()

@@ -12,6 +12,7 @@ import { buildSiteIndex } from "./lib/siteIndex"
 import type { Ambiguous } from "./lib/publishedUrls"
 import { stringsFor } from "./lib/strings"
 import { datesOf, gitDates } from "./lib/transformers/dates"
+import { mathCharacters as mathCharactersOf } from "./lib/mathFonts"
 import { readMacros } from "./lib/transformers/macros"
 import { mathEngines } from "./lib/transformers/math"
 import { tikzFontsOf } from "./lib/transformers/tikz"
@@ -137,6 +138,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         const itemPages: ItemPage[] = []
 
         const tikzFonts = new Set<string>()
+        const mathCharacters = new Set<string>()
 
         store.clear()
         for (const note of vault.notes) {
@@ -162,6 +164,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             (m) => logger.warn(m),
           )
           const html = toHtmlString(page.tree)
+          mathCharactersOf(page.tree, mathCharacters)
           if (page.features.includes("tikz"))
             for (const font of tikzFontsOf(html)) tikzFonts.add(font)
           store.set({
@@ -210,6 +213,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             if (!live.brokenLinks.includes(line)) logger.warn(`links to nothing published: ${line}`)
         }
         live.tikzFonts = tikzFonts
+        live.mathCharacters = mathCharacters
         live.brokenLinks = broken
         live.translations = new Set(
           vault.notes.map(({ slug }) => slug).filter((slug) => notes.get(slug)!.translation),

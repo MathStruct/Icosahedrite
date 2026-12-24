@@ -7,6 +7,12 @@
 
 ## 2026-12-24
 
+C17: KaTeX's fonts are cut to the characters that a site's formulas show, one subset for all its pages (`engine/src/lib/mathFonts.ts`). The stylesheet names those characters, so that a preview of another site's page can load that site's fonts beside them.
+Typst's formulas are SVG and have no fonts; those of the TikZ diagrams were chosen by use in A16 and are not cut.
+
+Measured on the CT-ML Wiki: 260 KB of fonts become 203 KB, a page with formulas loads 60 KB in place of 86 KB (mean of 44), the stylesheet grows by 0.6 KB. The 44 pages are the same to the pixel in Chromium.
+A formula with a character new to the site gives the fonts new names, so readers load them again. Not checked: a preview across two sites; Safari, Firefox.
+
 C23: `<lean:CategoryTheory.yoneda>` in a text, for example at the end of a theorem, is a badge that leads to the declaration in Mathlib's documentation; `[text](lean:…)` is a link to it (`engine/src/lib/transformers/links.ts`). The documentation's search finds the file, so a note need not name it.
 
 Checked: a test. Not checked: that the address answers, since its host is not reachable from here. No note has one yet.

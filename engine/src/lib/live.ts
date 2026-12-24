@@ -25,6 +25,8 @@ interface Live {
   learning: Learning
   /** the fonts of the TikZ diagrams */
   tikzFonts: Set<string>
+  /** the characters in formulas by KaTeX */
+  mathCharacters: Set<string>
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -47,6 +49,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   },
   learning: { pages: [], decks: [], moved: {} },
   tikzFonts: new Set(),
+  mathCharacters: new Set(),
   version: 0,
   watchers: new Map(),
 }) as Live
