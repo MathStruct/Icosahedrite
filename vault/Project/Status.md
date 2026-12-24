@@ -66,9 +66,9 @@
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
    Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); no note uses it yet. [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
    publishes its items and decks. The CT-ML Wiki offers its 461 exercises; its theorems need
-   ids first. F4 and F6 are done: the app is in `MathStruct/Learning` ([[Backlog Done 2026-12]]), for
+   ids first. F4, F6 and F8 are done: the app is in `MathStruct/Learning` ([[Backlog Done 2026-12]]), for
    `learning.mathstruct.org`. Open: whether phones keep the history over more than a week, on an iPhone above all (Firefox on Android 13 passed the first day; the trial is at `/trial.html` there, begun 2026-12-23);
-   the fonts of TikZ drawings, which the engine should serve itself so that the app has them offline. Next by use: F8, F5, F9 (after D1); F3 and F10 can start.
+   the fonts of TikZ drawings, which the engine should serve itself so that the app has them offline. Next by use: F5, F9 (after D1); F3 and F10 can start.
 
 ## How to rerun the comparisons
 
