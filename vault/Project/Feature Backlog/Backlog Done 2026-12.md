@@ -9,7 +9,9 @@
 
 F9: learning paths. A note says what it requires by a typed edge, `edges: [{ to: "[[Functor]]", type: requires }]`; `static/items.json` has these of the pages with items, step by step, also through pages without items ([[Q-SPEC-003 Items, Decks and Events]] §9). The app (`MathStruct/Learning`) makes three things of it: new cards come after those of what their page requires; a chosen collection says what it builds on that is not chosen, with a button to add it; an open item lists what its page requires, with links and how many cards there are begun, before its solution (Q-ADR-0011 §2). So the goal is the collection a learner chooses, and nothing is locked. The app also leaves out items it cannot ask, such as program cards (§8.3).
 
-It is a rule that can be explained, not an estimate: nothing is recommended by how well a topic is known. No vault declares requirements yet, so no learner sees a difference until one does.
+It is a rule that can be explained, not an estimate: nothing is recommended by how well a topic is known. The CT-ML Wiki's 30 chapters of exercises declare theirs.
+
+Found by them: on a page with typed edges and long contents, *Related* ran into the backlinks, and with long contents alone the right column ended below the window (7S Chapter 3 at 1300 × 900: by 210 px). The edges now take the height they need, up to a third, and the contents shrink as far as needed.
 
 Checked: a test in each repository and the app's browser test; a small vault built by the engine and read by the app in Chromium; the CT-ML Wiki's files are as before.
 Not checked: other sites; Safari, Firefox, phones, screen readers.
