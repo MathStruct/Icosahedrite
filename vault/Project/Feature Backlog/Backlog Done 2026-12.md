@@ -7,6 +7,12 @@
 
 ## 2026-12-24
 
+A16: TikZ's fonts from the site (`engine/src/styles/tikz-fonts/`), so no page needs another host but for a comment thread. The 140 fonts of `node-tikzjax` are converted to woff2; a site gets those its diagrams name (the CT-ML Wiki: 21,
+372 KB), and a page loads those of its own. Items with a drawing are now `offline: true` ([[Q-SPEC-003 Items, Decks and Events]]). With it, the table of contents is hidden on narrow screens, as was meant.
+
+Checked: the wiki's 53 drawings on 51 pages, pixel for pixel as before in Chromium, without a request to another host; the size budget.
+Not checked: the other sites; Safari, Firefox; the learning app with a drawing and no network.
+
 F8: "don't know, keep it hidden", in the app (`MathStruct/Learning`). The answer and its pauses came with F6; now there is a list of what is open, with since when, how often tried and when it returns, and each can be
 tried before its day. An open item offers its hint before its solution. What an item requires is not offered yet: no note declares it (F9); until then the exercises' own links to the notes serve.
 

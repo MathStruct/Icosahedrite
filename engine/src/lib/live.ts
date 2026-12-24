@@ -21,6 +21,8 @@ interface Live {
   index: SiteIndex
   /** the items and decks (`items.ts`) */
   learning: Learning
+  /** the fonts of the TikZ diagrams */
+  tikzFonts: Set<string>
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -40,6 +42,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
     files: new Set(),
   },
   learning: { pages: [], decks: [], moved: {} },
+  tikzFonts: new Set(),
   version: 0,
   watchers: new Map(),
 }) as Live

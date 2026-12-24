@@ -6,7 +6,7 @@
  *
  * `tools/budget.sh` builds and weighs the sites and runs this. Every page is checked by the files
  * it references, the pages loaded in Chromium (`parity.ts weigh --browser kinds`) also by what they
- * request before anything is clicked. The files of other hosts (giscus, TikZ's fonts) are not counted.
+ * request before anything is clicked. The files of other hosts (giscus) are not counted.
  */
 import fs from "node:fs"
 import { pathToFileURL } from "node:url"

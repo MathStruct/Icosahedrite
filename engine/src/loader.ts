@@ -11,6 +11,7 @@ import type { Ambiguous } from "./lib/publishedUrls"
 import { stringsFor } from "./lib/strings"
 import { datesOf, gitDates } from "./lib/transformers/dates"
 import { mathEngines } from "./lib/transformers/math"
+import { tikzFontsOf } from "./lib/transformers/tikz"
 import { listFiles, readVault, type Note } from "./lib/vault"
 
 /**
@@ -100,6 +101,8 @@ export function vaultLoader(site: SiteConfig): Loader {
         const ambiguous: Ambiguous[] = []
         const itemPages: ItemPage[] = []
 
+        const tikzFonts = new Set<string>()
+
         store.clear()
         for (const note of vault.notes) {
           const r = notes.get(note.slug)!
@@ -123,6 +126,9 @@ export function vaultLoader(site: SiteConfig): Loader {
             git,
             (m) => logger.warn(m),
           )
+          const html = toHtmlString(page.tree)
+          if (page.features.includes("tikz"))
+            for (const font of tikzFontsOf(html)) tikzFonts.add(font)
           store.set({
             id: note.slug,
             data: {
@@ -143,7 +149,7 @@ export function vaultLoader(site: SiteConfig): Loader {
                 published: dates.published.toISOString(),
               },
             },
-            rendered: { html: toHtmlString(page.tree) },
+            rendered: { html },
             digest: generateDigest(note.body),
           })
         }
@@ -167,6 +173,7 @@ export function vaultLoader(site: SiteConfig): Loader {
           for (const line of broken)
             if (!live.brokenLinks.includes(line)) logger.warn(`links to nothing published: ${line}`)
         }
+        live.tikzFonts = tikzFonts
         live.brokenLinks = broken
         live.ambiguousLinks = ambiguous
         live.pages = vault.notes.flatMap(({ slug, aliases }) => [slug, ...aliases])

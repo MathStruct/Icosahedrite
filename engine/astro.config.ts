@@ -1,6 +1,8 @@
 import { defineConfig } from "astro/config"
 import { folderPages, livePreview, publishedUrls, siteFiles } from "./src/integration"
+import { live } from "./src/lib/live"
 import { readSite, setSite, sitesOtherThan, splitBaseUrl } from "./src/lib/site"
+import { usedTikzFonts } from "./src/lib/transformers/tikz"
 
 /** KaTeX's stylesheet names each font as woff2, woff and ttf; every browser takes the first */
 const woff2Only = () => ({
@@ -10,6 +12,15 @@ const woff2Only = () => ({
     /katex\.min\.css/.test(id)
       ? code.replace(/,url\([^)]*\.(?:woff|ttf)\) format\("[^"]*"\)/g, "")
       : undefined,
+})
+
+/** a site gets the TikZ fonts its diagrams use; the notes are read before the styles */
+const tikzFonts = () => ({
+  name: "icosahedrite:tikz-fonts",
+  apply: "build" as const,
+  enforce: "pre" as const,
+  transform: (code: string, id: string) =>
+    /tikz-fonts\/fonts\.css/.test(id) ? usedTikzFonts(code, live.tikzFonts) : undefined,
 })
 
 const site = await readSite()
@@ -27,7 +38,7 @@ export default defineConfig({
   vite: {
     // a second server of the same checkout would overwrite the first one's notes
     server: { strictPort: true },
-    plugins: [woff2Only()],
+    plugins: [woff2Only(), tikzFonts()],
     define: { __SEARCH_SITES__: JSON.stringify(sitesOtherThan(site.searchSites, site.baseUrl)) },
     // scripts are files, which the pages share; small images may be in the stylesheet
     build: { assetsInlineLimit: (file) => (file.endsWith(".svg") ? undefined : false) },

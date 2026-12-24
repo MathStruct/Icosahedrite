@@ -90,8 +90,7 @@ function forElsewhere(tree: Hast, page: string, { origin }: { origin: string }) 
     if (node.tagName === "script" || properties.role === "anchor") return false
     const classes = classesOf(node)
     for (const [feature, shows] of signs) if (shows(node, classes)) needs.add(feature)
-    // the labels of a TikZ diagram are in fonts of another host
-    if (classes.includes("tikz") || node.tagName === "iframe") offline = false
+    if (node.tagName === "iframe") offline = false
     const svg = inSvg || node.tagName === "svg"
     for (const name of Object.keys(properties)) if (/^on/i.test(name)) delete properties[name]
     if (!svg) delete properties.id
