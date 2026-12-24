@@ -10,6 +10,7 @@ import { buildSiteIndex } from "./lib/siteIndex"
 import type { Ambiguous } from "./lib/publishedUrls"
 import { stringsFor } from "./lib/strings"
 import { datesOf, gitDates } from "./lib/transformers/dates"
+import { readMacros } from "./lib/transformers/macros"
 import { mathEngines } from "./lib/transformers/math"
 import { tikzFontsOf } from "./lib/transformers/tikz"
 import { listFiles, readVault, type Note } from "./lib/vault"
@@ -30,6 +31,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         logger.warn(`${site.vault} is not in a git repository`)
 
       let slugs = ""
+      let macroText = ""
       let deckFiles = ""
       let pipeline: ReturnType<typeof createPipeline>
       let rendered = new Map<string, { source: string; note: RenderedNote }>()
@@ -38,7 +40,10 @@ export function vaultLoader(site: SiteConfig): Loader {
         const vault = await readVault(site.vault, site.ignorePatterns)
         const before = rendered
         const allSlugs = JSON.stringify(vault.slugs)
-        const sameSlugs = allSlugs === slugs
+        const macros = await readMacros(site.vault, (m) => logger.warn(m))
+        const allMacros = JSON.stringify(macros)
+        // every note is rendered with both
+        const sameSlugs = allSlugs === slugs && allMacros === macroText
         if (!sameSlugs) {
           for (const { slug, files } of vault.collisions) {
             logger.warn(`${files.join(", ")} share the slug ${slug}; only ${files[0]} is built`)
@@ -49,6 +54,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             slugs: new Set(vault.slugs),
             locale: site.locale,
             math: mathEngines(site.math),
+            macros,
             tikzCache: site.tikzCache,
           })
         }
@@ -70,6 +76,7 @@ export function vaultLoader(site: SiteConfig): Loader {
           next.set(note.slug, { source, note: r })
         }
         slugs = allSlugs
+        macroText = allMacros
         rendered = next
         const decks = await readDecks(site.vault, await listFiles(site.vault, site.ignorePatterns))
         const sameDecks = deckFiles === JSON.stringify([...decks])

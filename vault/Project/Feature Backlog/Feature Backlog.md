@@ -48,7 +48,6 @@ Sections C–F (A rows they need on the left; rows without dependencies left out
 
 ```mermaid
 graph LR
-  C3[C3 macro<br/>preamble] --> C5[C5 symbol<br/>glossary]
   C12[C12 link<br/>health]
   C20[C20 branch<br/>previews]
   C12 --> C20
@@ -78,7 +77,7 @@ collections and a pass, not as template rewrites.
 | phase | rows | done when |
 |---|---|---|
 | 1 parity | C10, C11 (C13 is done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
-| 2 index and math | (C1, C2, C6 and C22 are done) C3–C5, C12, C17–C19, C21 | macros and glossary, popovers, dual-format math and diagrams with copy, subset fonts |
+| 2 index and math | (C1–C3, C5, C6 and C22 are done) C4, C12, C17–C19, C21 | bibliography, popovers, dual-format math and diagrams with copy, subset fonts |
 | 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | C7–C9, C14, C15, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |

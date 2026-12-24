@@ -10,7 +10,7 @@
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
  *   links (root-relative, Q-SPEC-001 §4.5), translations, the count of theorems, items, the words around links, the
- *   description, math.
+ *   description, the list of the notation, math.
  *
  * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
  * rendered. Every internal link is resolved against the whole vault (`transformers/links.ts`).
@@ -35,6 +35,7 @@ import { useFeature, type Feature, type TocEntry } from "./transformers/data"
 import { rehypeItems, type NoteItems } from "./transformers/items"
 import { rehypeLinkContexts } from "./transformers/linkContexts"
 import { rehypeLinks } from "./transformers/links"
+import { katexMacros, noMacros, rehypeNotation, type Macros } from "./transformers/macros"
 import { rehypeMath, remarkTypstFences, type MathEngine } from "./transformers/math"
 import {
   headingAnchor,
@@ -72,6 +73,8 @@ export interface RenderContext {
   locale?: string
   /** the math engines, tried in order (default KaTeX) */
   math?: MathEngine[]
+  /** the vault's (default none) */
+  macros?: Macros
   /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
   tikzCache?: string
 }
@@ -127,6 +130,9 @@ function rehypeCodeFeature() {
 
 export function createPipeline(ctx: RenderContext): Processor<any, any, any, any, any> {
   const engines = ctx.math ?? ["katex"]
+  const { macros = noMacros, index, base } = ctx
+  const locale = ctx.locale ?? "en"
+  const plainMacros = katexMacros(macros.tex)
   const slugs = ctx.slugs ?? new Set([...ctx.index.values()].flat())
   return (
     unified()
@@ -157,13 +163,16 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
       .use(rehypeTranslations(slugs, ctx.base))
       .use(rehypeReferences)
-      .use(rehypeTheorems({ engines, locale: ctx.locale ?? "en" }))
+      .use(rehypeTheorems({ engines, locale, macros: plainMacros }))
       .use(rehypeItems)
-      .use(rehypeLinkContexts(engines))
+      .use(rehypeLinkContexts(engines, plainMacros))
       .use(rehypeDescription)
+      .use(rehypeNotation({ macros, engines, locale, index, base }))
       .use(
         rehypeMath({
           engines,
+          macros,
+          links: { index, base },
           katexOptions: { throwOnError: false, strict: false },
         }),
       )

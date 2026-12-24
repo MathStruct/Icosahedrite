@@ -177,31 +177,39 @@ function lettersThemselves(mathml: string): string {
   )
 }
 
+/** how a note's formulas are to be read */
+export interface MathReading {
+  /** may be Typst */
+  typst?: boolean
+  /** the vault's, for KaTeX */
+  macros?: Record<string, string>
+}
+
 /** as MathML; as its source where it is Typst's, or KaTeX cannot read it */
-function formula(source: string, typst: boolean): string {
+function formula(source: string, how: MathReading): string {
   if (source.length > maxFormula) return "…"
   // what is no LaTeX and has a name or a group may be Typst; `x + 1` is the same in both
-  const other = typst && !looksLikeLatex(source) && /[a-zA-Z]{2}|[_^]\(|"/.test(source)
+  const other = how.typst && !looksLikeLatex(source) && /[a-zA-Z]{2}|[_^]\(|"/.test(source)
   if (!other) {
     try {
       const html = katex.renderToString(source, {
         output: "mathml",
         strict: false,
-        macros: { "\\cloze": "#1" },
+        macros: { ...how.macros, "\\cloze": "#1" },
       })
       const math = html.match(/<semantics>(.*)<annotation/s)
       if (math) return `<math>${lettersThemselves(math[1])}</math>`
     } catch {
-      // a macro of the note, or an error that the note reports itself
+      // a macro the note itself defines, or an error that the note reports itself
     }
   }
   return `<code>${escapeHTML(source.trim())}</code>`
 }
 
-function toHtml(pieces: readonly Piece[], target: string, typst: boolean): string {
+function toHtml(pieces: readonly Piece[], target: string, how: MathReading): string {
   return pieces
     .map(({ text, math, code, link, ref }) => {
-      let html = math === undefined ? escapeHTML(text) : formula(math, typst)
+      let html = math === undefined ? escapeHTML(text) : formula(math, how)
       if (code) html = `<code>${html}</code>`
       if (ref) html = `<i data-ref="${escapeHTML(ref)}">${html}</i>`
       return link === target ? `<b>${html}</b>` : html
@@ -211,8 +219,8 @@ function toHtml(pieces: readonly Piece[], target: string, typst: boolean): strin
 }
 
 /** the name of a theorem or the like, as a context has it */
-export const inlineHtml = (nodes: ElementContent[], typst: boolean): string =>
-  toHtml(piecesOf({ type: "element", tagName: "p", properties: {}, children: nodes }), "", typst)
+export const inlineHtml = (nodes: ElementContent[], how: MathReading): string =>
+  toHtml(piecesOf({ type: "element", tagName: "p", properties: {}, children: nodes }), "", how)
 
 /** a context with the names of the theorems it links to, known once all notes are rendered */
 export const fillContext = (
@@ -225,7 +233,7 @@ export const fillContext = (
   )
 
 /** for each page linked to, the first context that says something, as HTML */
-export function linkContexts(tree: Hast, typst = false): Record<string, string> {
+export function linkContexts(tree: Hast, how: MathReading = {}): Record<string, string> {
   const contexts: Record<string, string> = {}
 
   const read = (pieces: readonly Piece[]) => {
@@ -238,7 +246,7 @@ export function linkContexts(tree: Hast, typst = false): Record<string, string> 
       let end = at
       for (let j = i + 1; pieces[j]?.link === link; j++) end += pieces[j].text.length
       const context = around(pieces, start, end)
-      if (saysSomething(context)) contexts[link] = toHtml(context, link, typst)
+      if (saysSomething(context)) contexts[link] = toHtml(context, link, how)
     }
   }
   const walk = (nodes: readonly (ElementContent | RootContent)[]) => {
@@ -269,11 +277,9 @@ export function linkContexts(tree: Hast, typst = false): Record<string, string> 
 }
 
 /** after the links are resolved and before math is rendered */
-export function rehypeLinkContexts(engines: MathEngine[]) {
+export function rehypeLinkContexts(engines: MathEngine[], macros?: Record<string, string>) {
   return () => (tree: Hast, file: VFile) => {
-    file.data.linkContexts = linkContexts(
-      tree,
-      chainFor(file.data.frontmatter, engines).includes("typst"),
-    )
+    const typst = chainFor(file.data.frontmatter, engines).includes("typst")
+    file.data.linkContexts = linkContexts(tree, { typst, macros })
   }
 }

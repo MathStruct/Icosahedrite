@@ -67,6 +67,7 @@ Notes are markdown with optional YAML frontmatter. The full counts per site are 
 | markdown links to notes `[a](b)`, images `![](…)` | five | |
 | block ids `^id` | LenticulumLM, Lenticulum.jl (292 uses) | link targets |
 | ` ```typst ` fences | mathstruct.org | Typst |
+| `macros.tex`, `macros.typ` in the vault's root; `notation: true` or `all` in frontmatter | none yet | [[Q-ADR-0014 Macros are a file of the vault]]: macros for every note, symbols that lead to their definitions, a list of them |
 | embeds `![[…]]` | Moonkale, CT-ML Wiki (6 uses) | Obsidian embeds |
 | comments `%%…%%` | mathstruct.org (5 uses) | removed from the output |
 | task lists | Moonkale (16 uses) | GFM |

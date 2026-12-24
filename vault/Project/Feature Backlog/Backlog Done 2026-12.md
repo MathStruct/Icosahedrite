@@ -7,6 +7,13 @@
 
 ## 2026-12-24
 
+C3: macros for every note of a vault, in `macros.tex` (KaTeX, MathJax) and `macros.typ` (Typst) in its root ([[Q-ADR-0014 Macros are a file of the vault]], proposed; `engine/src/lib/transformers/macros.ts`). With it C5, below. A vault without
+the files builds as before: the CT-ML Wiki's 533 files are the same but for the name of a stylesheet.
+
+Checked: five tests; a small vault with both files in Chromium. Not checked: a real vault with macros, since none has any; the other sites.
+
+C5: a symbol leads to its definition: the first link in the comment behind its macro. `notation: true` in a note lists what it uses, `notation: all` everything. In KaTeX's formulas only.
+
 A16: TikZ's fonts from the site (`engine/src/styles/tikz-fonts/`), so no page needs another host but for a comment thread. The 140 fonts of `node-tikzjax` are converted to woff2; a site gets those its diagrams name (the CT-ML Wiki: 21,
 372 KB), and a page loads those of its own. Items with a drawing are now `offline: true` ([[Q-SPEC-003 Items, Decks and Events]]). With it, the table of contents is hidden on narrow screens, as was meant.
 
