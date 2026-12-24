@@ -4,7 +4,7 @@
  * first, then those of the others, whose indices are asked for with the first search. `#tag words`
  * searches the notes with a tag.
  */
-import { stringsFor } from "../lib/strings"
+import { statusLabel, stringsFor } from "../lib/strings"
 import searchCss from "../styles/search.css?url"
 import { addStylesheet, base, element, modal } from "./dom"
 import { pageContent } from "./pageContent"
@@ -82,7 +82,9 @@ function showFacets(found: number) {
       .sort((a, b) => b[1] - a[1])
   choices.replaceChildren(
     ...values("kind").map(([value, n]) => button("kind", value, strings.cards, n)),
-    ...values("status").map(([value, n]) => button("status", value, strings.status[value], n)),
+    ...values("status").map(([value, n]) =>
+      button("status", value, statusLabel(strings, value), n),
+    ),
     ...values("tag")
       .slice(0, mostTags)
       .map(([value, n]) => button("tag", value, `#${value}`, n)),

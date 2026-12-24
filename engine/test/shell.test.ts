@@ -4,7 +4,7 @@ import { explorerItems, type ExplorerNode } from "../src/lib/explorer"
 import { authorsOf } from "../src/lib/people"
 import { buildShell, type ShellNote } from "../src/lib/shell"
 import { siteOptions, sitesOtherThan } from "../src/lib/site"
-import { formatDate, stringsFor } from "../src/lib/strings"
+import { formatDate, statusLabel, stringsFor } from "../src/lib/strings"
 
 const site = {
   ...siteOptions({ pageTitle: "Site", baseUrl: "mathstruct.org/Site" }),
@@ -145,4 +145,13 @@ test("the search leaves out the site it is on, also in a preview build of it", (
   assert.deepEqual(others("mathstruct.org/Sophia/preview/"), ["mathstruct.org"])
   assert.deepEqual(others("mathstruct.org/SophiaX"), ["mathstruct.org/Sophia"])
   assert.deepEqual(others("example.org"), ["mathstruct.org", "mathstruct.org/Sophia"])
+})
+
+test("a site's own words for how finished a note is, and where its files are", () => {
+  const minimal = { pageTitle: "Site", baseUrl: "x.org/S" }
+  const own = siteOptions({ ...minimal, statuses: ["planned", "draft", "reviewed"] })
+  assert.deepEqual(own.statuses, ["planned", "draft", "reviewed"])
+  assert.equal(statusLabel(stringsFor("en"), "reviewed"), "Reviewed")
+  assert.equal(statusLabel(stringsFor("de"), "growing"), "In Arbeit")
+  assert.throws(() => siteOptions({ ...minimal, sourceUrl: "https://x.org/wiki" }), /ends in \//)
 })

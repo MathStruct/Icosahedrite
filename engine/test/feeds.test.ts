@@ -9,6 +9,7 @@ import { rss, rssLimit, searchNotes, sitemap, type FeedNote } from "../src/lib/f
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "../src/lib/files"
 
 const site = {
+  statuses: ["stub", "growing", "evergreen"],
   baseUrl: "example.org/S",
   defaultDateType: "modified" as const,
   pageTitle: "A & B",
@@ -69,11 +70,14 @@ describe("feeds", () => {
   })
 
   test("the search has every note but translations", () => {
-    const notes = searchNotes([
-      note("a/index", 1, { text: "p &lt; q", tags: ["t"] }),
-      note("b", 1),
-      note("b-zh", 1, { translation: { lang: "zh" } }),
-    ])
+    const notes = searchNotes(
+      [
+        note("a/index", 1, { text: "p &lt; q", tags: ["t"] }),
+        note("b", 1),
+        note("b-zh", 1, { translation: { lang: "zh" } }),
+      ],
+      site,
+    )
     assert.deepEqual(notes, [
       { slug: "a/index", title: "a/index", tags: ["t"], content: "p &lt; q" },
       { slug: "b", title: "b", tags: [], content: "" },
@@ -150,7 +154,7 @@ describe("files beside the pages", () => {
 
   test("the search index has every note, and none of Pagefind's own pages", async () => {
     const { dir, read, list, done } = setup()
-    const notes = searchNotes([note("a/index", 1, { text: "one" }), note("b", 1)])
+    const notes = searchNotes([note("a/index", 1, { text: "one" }), note("b", 1)], site)
     await writeSearchIndex(notes, "en-GB", dir)
     const entry = JSON.parse(read("pagefind/pagefind-entry.json"))
     assert.deepEqual(

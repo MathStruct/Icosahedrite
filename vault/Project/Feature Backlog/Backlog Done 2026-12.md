@@ -7,7 +7,11 @@
 
 ## 2026-12-24
 
-F5, the engine's side: program cards ([[Program Cards]], [[Q-SPEC-003 Items, Decks and Events]] §8, which waits for acceptance). A flashcard with a fenced block `program <name>` runs the site's module `site/flashcards/<name>.ts` with the block's parameters; `engine/src/lib/programs.ts` makes each module into one file with esbuild, and `client/programs.ts` loads it when the card is opened. They are items of the kind `program`; Anki's file leaves them out.
+`wiki-template` on icosahedrite (on its branch `claude/icosahedrite`, not merged). What its own Quartz component showed are three options of the engine: `statuses`, a site's own words for a note's `status`; `sourceUrl`, for a link from each note to its Markdown; `shortcuts`, the headings a note leads to below its title. Without them pages are as before, but for the class of a note's status.
+
+Checked: its 13 addresses are kept, and the text of the pages is that of the live site but for one fold that is a `[!solution]` now; its own checks. Looked at in Chromium, light, and dark at a phone's width.
+
+F5, the engine's side: program cards ([[Program Cards]], [[Q-SPEC-003 Items, Decks and Events]] §8). A flashcard with a fenced block `program <name>` runs the site's module `site/flashcards/<name>.ts` with the block's parameters; `engine/src/lib/programs.ts` makes each module into one file with esbuild, and `client/programs.ts` loads it when the card is opened. They are items of the kind `program`; Anki's file leaves them out.
 
 Two examples on this project's site: arrows to compose (1.8 KB) and an element to follow through maps (2.2 KB). Played by a script in Chromium, light and dark, 40 answers, right and wrong ones. The app does not run them yet (F11). Not checked: a screen reader, a phone, other browsers.
 
