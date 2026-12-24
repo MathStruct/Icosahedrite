@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { ankiDeck } from "../src/lib/anki"
 import {
   deckList,
   itemFile,
@@ -41,7 +42,7 @@ async function site(
     (slug) => itemPage(slug, ctx, { origin: "https://example.org" }) ?? [],
   )
   const problems = [...notes.values()].flatMap((note) => note.items?.problems ?? [])
-  return { pages, problems, index, redirects, items: pages.flatMap((page) => page.items) }
+  return { ctx, pages, problems, index, redirects, items: pages.flatMap((page) => page.items) }
 }
 const all = { items: ["exercise", "theorem", "definition"] }
 const brief = ({ items }: { items: ItemPage["items"] }) =>
@@ -204,7 +205,7 @@ test("the hash is of what is written, not of how it is shown", async () => {
 test("the list names the pages with the hash of their file, and the styles in use", async () => {
   const { pages } = await site({ A: "> [!flashcard] $x$\n> y\n\n^c" })
   const list = itemList(
-    { pages, decks: [], moved: { Old: "A" } },
+    { pages, moved: { Old: "A" } },
     { siteUrl: "example.org/S", pageTitle: "S" },
     { katex: ["https://example.org/k.css"], tikz: ["t.css"] },
   )
@@ -242,7 +243,7 @@ test("decks: a card, a page, an old name, another site; what is not there is rep
     { siteUrl: "example.org/S", index, redirects },
     (m) => warnings.push(m),
   )
-  assert.deepEqual(deckList({ pages, decks, moved: {} }), {
+  assert.deepEqual(deckList({ decks }), {
     format: 1,
     decks: [
       {
@@ -261,4 +262,27 @@ test("decks: a card, a page, an old name, another site; what is not there is rep
   })
   assert.equal(warnings.length, 4)
   assert.equal(warnings[0], "decks/first.yaml: no items at Gone, A#^c3")
+})
+
+test("a deck for Anki has formulas for its MathJax and gaps as clozes", async () => {
+  const { ctx } = await site({
+    A:
+      "> [!flashcard] What is $x^{y^{2}}$?\n> $$\n> a :: b\n> $$\n>\n> > [!hint]\n> > Look.\n\n^c\n\n" +
+      "> [!flashcard]\n> A ==b== and $\\frac{\\cloze{c_{1}}}{2^{x_{1}}}$ and ==$d$==.\n\n^g",
+  })
+  const items = ["example.org/S/A#c", "example.org/S/A#g", "other.org/B#x"]
+  const { file, elsewhere } = await ankiDeck(
+    { id: "example.org/S/decks/d", title: "D", items },
+    ctx,
+    {
+      siteUrl: "example.org/S",
+      origin: "https://example.org",
+    },
+  )
+  assert.equal(elsewhere, 1)
+  assert.ok(file.includes("#deck:D\n"))
+  assert.ok(file.includes("What is \\(x^{y^{2}}\\)?<details><summary>Hint</summary>"))
+  assert.ok(file.includes("\\[a :: b\\]"))
+  const gapped = "A {{c1::b}} and \\(\\frac{{{c2::c_{1} }} }{2^{x_{1} } }\\) and {{c3::\\(d\\)}}."
+  assert.ok(file.includes(gapped), file)
 })

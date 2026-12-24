@@ -41,26 +41,7 @@ below, mark it done there or remove it.
 
 ```mermaid
 graph LR
-  A12[A12 landing pages<br/>into the engine]
-```
-
-Sections C–F (A rows they need on the left; rows without dependencies left out):
-
-```mermaid
-graph LR
-  C3[C3 macro<br/>preamble] --> C5[C5 symbol<br/>glossary]
-  C12[C12 link<br/>health]
-  C20[C20 branch<br/>previews]
-  C12 --> C20
-  D1 --> C10[C10 Pagefind<br/>facets]
-  D1 --> D2[D2 card<br/>embeds]
-  D1 --> D3[D3 typed<br/>backlinks]
-  D1 --> D5[D5 card rail]
-  D4[D4 split<br/>frame] --> D5
-  E1 --> E3[E3 anchored<br/>includes]
-  E1 --> E4[E4 symbols<br/>in graph]
-  D1 --> E4
-  D1 --> F9[F9 learning<br/>paths]
+  F9[F9 learning<br/>paths]
 ```
 
 ## Proposed order
@@ -77,14 +58,14 @@ collections and a pass, not as template rewrites.
 
 | phase | rows | done when |
 |---|---|---|
-| 1 parity | C10, C11 (C13 is done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
-| 2 index and math | (C1, C2, C6 and C22 are done) C3–C5, C12, C17–C19, C21 | macros and glossary, popovers, dual-format math and diagrams with copy, subset fonts |
-| 3 typed graph and split layout | D1 → D4 → D2, D3 → D5; C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
-| 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | C7–C9, C14, C15, D6, D7, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |
+| 1 parity | (C10, C11 and C13 are done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
+| 2 index and math | (C1–C6, C12, C19, C18, C21 and C22 are done) | subset fonts |
+| 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
+| 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
+| 5 polish and deferred | D6, E2, E7 | docking if needed, Documenter.jl replaced |
 
-Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1, F2, F4, F6 and F8 are done; the others can start, F9 after D1.
+Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1, F2, F4, F6 and F8 are done; the others can start.
 
-Daniel's highest by impact per byte: C1 and C6 (done), C10, C19, C21. C3 and C21 need nothing open and
+Daniel's highest by impact per byte: C1, C6, C10, C19 and C21, all done. C3 and C21 needed nothing open and
 could start beside phase 1. C16 is done with A8 (prefetching, no client router), and C19 builds on
 A8's link previews.

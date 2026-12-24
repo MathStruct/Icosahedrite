@@ -33,6 +33,8 @@ export interface Item {
   needs: Feature[]
   files: string[]
   offline: boolean
+  /** of a program card: its module's address and its parameters */
+  program?: { module: string; parameters: Record<string, unknown> }
 }
 
 export interface ItemPage {
@@ -56,6 +58,8 @@ export interface Learning {
   decks: Deck[]
   /** the pages' old slugs */
   moved: Record<string, string>
+  /** the decks' files for Anki, by the deck's name (`anki.ts`) */
+  anki: Map<string, string>
 }
 
 const classesOf = ({ properties: { className } }: Element) =>
@@ -70,6 +74,7 @@ const signs: [Feature, (node: Element, classes: string[]) => boolean][] = [
   ["mermaid", ({ tagName }, c) => tagName === "figure" && c.includes("diagram")],
   ["tabs", (_, c) => c.includes("tabs")],
   ["callouts", (_, c) => c.includes("callout")],
+  ["references", (_, c) => c.includes("references")],
   ["theorems", (_, c) => c.includes("theorem") || c.includes("fold")],
   ["code", ({ tagName }) => tagName === "pre"],
   ["highlighting", ({ properties }) => properties.dataLanguage !== undefined],
@@ -90,13 +95,14 @@ function forElsewhere(tree: Hast, page: string, { origin }: { origin: string }) 
     if (node.tagName === "script" || properties.role === "anchor") return false
     const classes = classesOf(node)
     for (const [feature, shows] of signs) if (shows(node, classes)) needs.add(feature)
-    // the labels of a TikZ diagram are in fonts of another host
-    if (classes.includes("tikz") || node.tagName === "iframe") offline = false
+    if (node.tagName === "iframe") offline = false
     const svg = inSvg || node.tagName === "svg"
     for (const name of Object.keys(properties)) if (/^on/i.test(name)) delete properties[name]
     if (!svg) delete properties.id
     for (const name of ["data-slug", "dataSlug", "data-no-popover", "dataNoPopover"])
       delete properties[name]
+    // a formula as it is written has what a gap in it hides
+    for (const name of ["dataTex", "dataTypst", "dataTikz"]) delete properties[name]
     if (typeof properties.href === "string" && !svg) properties.href = full(properties.href)
     for (const name of ["src", "poster"]) {
       const url = properties[name]
@@ -144,7 +150,7 @@ export function itemPage(
     page: slug,
     title: note.title,
     lang,
-    items: items.map(({ front, back, hints, ...item }) => {
+    items: items.map(({ front, back, hints, program, ...item }) => {
       const needs = new Set<Feature>()
       const files = new Set<string>()
       let offline = true
@@ -167,14 +173,20 @@ export function itemPage(
       const [first] = front
       const inline = "tagName" in first.of && /^(strong|h[1-6])$/.test(first.of.tagName)
       const shown = {
-        front: html(front, inline),
+        // a program's has the text beside it too
+        front: program ? html([first], true) + html(front.slice(1)) : html(front, inline),
         back: html(back),
         hints: hints.map((hint) => html([hint])),
       }
       const { id, kind, ask, title, hidden, hash } = item
+      const module = program && new URL(program.address, page).href
+      if (module) files.add(module)
       return {
         ...{ id, kind, ask, title, ...shown, gaps, hidden, hash },
         ...{ needs: [...needs].sort(), files: [...files].sort(), offline },
+        ...(program && {
+          program: { module: module!, parameters: JSON.parse(program.parameters) },
+        }),
       }
     }),
   }
@@ -185,7 +197,7 @@ export const itemFile = (page: ItemPage): string => JSON.stringify(page)
 
 /** `static/items.json` */
 export function itemList(
-  { pages, moved }: Learning,
+  { pages, moved }: Pick<Learning, "pages" | "moved">,
   site: { siteUrl: string; pageTitle: string },
   styles: Readonly<Record<string, readonly string[]>>,
 ) {
@@ -212,7 +224,7 @@ export function itemList(
 }
 
 /** `static/decks.json` */
-export const deckList = ({ decks }: Learning) => ({ format, decks })
+export const deckList = ({ decks }: Pick<Learning, "decks">) => ({ format, decks })
 
 export const isDeckFile = (file: string) => /^decks\/[^/]+\.ya?ml$/.test(file)
 

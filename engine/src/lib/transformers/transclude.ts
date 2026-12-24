@@ -20,6 +20,11 @@ export interface Transcludable {
   blocks: Record<string, Element>
 }
 
+const isOwnList = (el: Hast["children"][number]) =>
+  el.type === "element" &&
+  el.tagName === "section" &&
+  /references|notation/.test(String(el.properties.className))
+
 const headerRegex = /^h[1-6]$/
 
 function linkToOriginal(href: unknown): Element {
@@ -109,7 +114,8 @@ export function expandTransclusions(
           properties: {},
           children: [{ type: "text", value: page.title }],
         },
-        ...(structuredClone(page.tree.children) as ElementContent[]),
+        // its lists of references and notation stay on its own page, where the citations lead
+        ...(structuredClone(page.tree.children.filter((el) => !isOwnList(el))) as ElementContent[]),
         linkToOriginal(inner.properties?.href),
       ]
     }

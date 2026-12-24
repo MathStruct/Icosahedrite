@@ -212,16 +212,19 @@ describe("the size budget", () => {
   test("a feature's files are on the pages that use it, and only there", () => {
     const formula = '<article><span class="katex">x</span></article>'
     const site = weigh({
-      "good.html": style("katex.min.X.css") + formula,
-      "plain.html": style("katex.min.X.css") + "<article>x</article>",
+      "good.html": style("katex.min.X.css") + script("CopySource.X.js") + formula,
+      "plain.html": style("katex.min.X.css") + script("CopySource.X.js") + "<article>x</article>",
       "bare.html": formula,
       "inline.html": style("code.X.css") + "<article><code data-language='ts'>x</code></article>",
       "katex.min.X.css": "",
       "code.X.css": "",
+      "CopySource.X.js": "",
     })
     assert.deepStrictEqual(overBudget(site), [
       { url: "bare", what: "has KaTeX, but not its files" },
+      { url: "bare", what: "has copying formulas, but not its files" },
       { url: "plain", what: "has no KaTeX, but loads katex.min.X.css" },
+      { url: "plain", what: "has no copying formulas, but loads CopySource.X.js" },
     ])
     // a page of each kind: the largest of those with the same files
     assert.deepStrictEqual(

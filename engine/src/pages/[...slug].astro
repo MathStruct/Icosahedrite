@@ -1,9 +1,13 @@
 ---
 import { getCollection } from "astro:content"
 import Listing from "../components/Listing.astro"
+import TagLinks from "../components/TagLinks.astro"
+import Compare from "../components/Compare.astro"
 import Page from "../layouts/Page.astro"
 import { buildListings } from "../lib/listing"
-import { routeOf } from "../lib/route"
+import { live } from "../lib/live"
+import { pageHref } from "../lib/path"
+import { ownPageFiles, routeOf } from "../lib/route"
 import { loadSite, splitBaseUrl } from "../lib/site"
 
 export async function getStaticPaths() {
@@ -15,7 +19,9 @@ export async function getStaticPaths() {
   for (const warning of warnings) console.warn(warning)
 
   const listPages = [...new Map([...folderPages, ...tagPages].map((page) => [page.slug, page])).values()]
-  return [
+  // where the site has a page of its own, that one stands
+  const own = ownPageFiles(site.pages)
+  const pages = [
     ...noteSlugs.map((slug) => {
       const note = bySlug.get(slug)!
       return {
@@ -43,14 +49,35 @@ export async function getStaticPaths() {
         redirect: undefined,
       },
     })),
+    ...live.cardPages.map(({ slug, title, tags, html, features }) => ({
+      params: { slug: routeOf(slug) },
+      props: {
+        ...{ slug, title, note: undefined, listing: undefined, redirect: undefined },
+        cards: {
+          html,
+          features,
+          tags: tags.map((tag) => ({ title: tag, href: pageHref(`cards/${tag}`, base) })),
+        },
+      },
+    })),
+    ...live.comparisons.map(({ slug, title, halves, features }) => ({
+      params: { slug: routeOf(slug) },
+      props: {
+        ...{ slug, title, note: undefined, listing: undefined, redirect: undefined },
+        comparison: { halves, features },
+      },
+    })),
     ...redirects.map(({ slug, href }) => ({
       params: { slug: routeOf(slug) },
       props: { slug, title: href, note: undefined, listing: undefined, redirect: href },
     })),
   ]
+  return pages.filter(({ props }) => !own.has(props.slug))
 }
 
 const { note, slug, title, listing, redirect } = Astro.props
+const comparison = "comparison" in Astro.props ? Astro.props.comparison : undefined
+const cards = "cards" in Astro.props ? Astro.props.cards : undefined
 ---
 
 {
@@ -73,10 +100,18 @@ const { note, slug, title, listing, redirect } = Astro.props
       title={title}
       slug={slug}
       note={note}
-      isListing={listing !== undefined}
-      features={listing?.sections.flatMap(({ features }) => features)}
+      isListing={listing !== undefined || cards !== undefined || comparison !== undefined}
+      isWide={comparison !== undefined}
+      features={cards?.features ?? comparison?.features ?? listing?.sections.flatMap(({ features }) => features)}
     >
       <Fragment set:html={note?.rendered?.html} />
+      {comparison && <Compare slot="listing" halves={comparison.halves} />}
+      {cards && (
+        <article slot="listing" class="popover-hint">
+          <TagLinks tags={cards.tags} />
+          <Fragment set:html={cards.html} />
+        </article>
+      )}
       {listing && <Listing slot="listing" {...listing} />}
     </Page>
   )

@@ -1,0 +1,564 @@
+/*
+ * The fonts of TikZ's labels: node-tikzjax's (BaKoMa, see LICENCE), as woff2. A site gets those its
+ * diagrams use (`usedTikzFonts`).
+ */
+@font-face {
+  font-family: cmb10;
+  src: url("cmb10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbsy10;
+  src: url("cmbsy10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbsy6;
+  src: url("cmbsy6.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbsy7;
+  src: url("cmbsy7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbsy8;
+  src: url("cmbsy8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbsy9;
+  src: url("cmbsy9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbx10;
+  src: url("cmbx10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbx12;
+  src: url("cmbx12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbx5;
+  src: url("cmbx5.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbx6;
+  src: url("cmbx6.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbx7;
+  src: url("cmbx7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbx8;
+  src: url("cmbx8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbx9;
+  src: url("cmbx9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbxsl10;
+  src: url("cmbxsl10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmbxti10;
+  src: url("cmbxti10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmcsc10;
+  src: url("cmcsc10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmcsc8;
+  src: url("cmcsc8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmcsc9;
+  src: url("cmcsc9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmdunh10;
+  src: url("cmdunh10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmex10;
+  src: url("cmex10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmex7;
+  src: url("cmex7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmex8;
+  src: url("cmex8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmex9;
+  src: url("cmex9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmff10;
+  src: url("cmff10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmfi10;
+  src: url("cmfi10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmfib8;
+  src: url("cmfib8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cminch;
+  src: url("cminch.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmitt10;
+  src: url("cmitt10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmi10;
+  src: url("cmmi10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmi12;
+  src: url("cmmi12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmi5;
+  src: url("cmmi5.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmi6;
+  src: url("cmmi6.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmi7;
+  src: url("cmmi7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmi8;
+  src: url("cmmi8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmi9;
+  src: url("cmmi9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmib10;
+  src: url("cmmib10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmib6;
+  src: url("cmmib6.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmib7;
+  src: url("cmmib7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmib8;
+  src: url("cmmib8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmmib9;
+  src: url("cmmib9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr10;
+  src: url("cmr10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr12;
+  src: url("cmr12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr17;
+  src: url("cmr17.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr5;
+  src: url("cmr5.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr6;
+  src: url("cmr6.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr7;
+  src: url("cmr7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr8;
+  src: url("cmr8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmr9;
+  src: url("cmr9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsl10;
+  src: url("cmsl10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsl12;
+  src: url("cmsl12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsl8;
+  src: url("cmsl8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsl9;
+  src: url("cmsl9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsltt10;
+  src: url("cmsltt10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmss10;
+  src: url("cmss10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmss12;
+  src: url("cmss12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmss17;
+  src: url("cmss17.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmss8;
+  src: url("cmss8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmss9;
+  src: url("cmss9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssbx10;
+  src: url("cmssbx10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssdc10;
+  src: url("cmssdc10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssi10;
+  src: url("cmssi10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssi12;
+  src: url("cmssi12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssi17;
+  src: url("cmssi17.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssi8;
+  src: url("cmssi8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssi9;
+  src: url("cmssi9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssq8;
+  src: url("cmssq8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmssqi8;
+  src: url("cmssqi8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsy10;
+  src: url("cmsy10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsy5;
+  src: url("cmsy5.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsy6;
+  src: url("cmsy6.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsy7;
+  src: url("cmsy7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsy8;
+  src: url("cmsy8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmsy9;
+  src: url("cmsy9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtcsc10;
+  src: url("cmtcsc10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtex10;
+  src: url("cmtex10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtex8;
+  src: url("cmtex8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtex9;
+  src: url("cmtex9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmti10;
+  src: url("cmti10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmti12;
+  src: url("cmti12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmti7;
+  src: url("cmti7.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmti8;
+  src: url("cmti8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmti9;
+  src: url("cmti9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtt10;
+  src: url("cmtt10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtt12;
+  src: url("cmtt12.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtt8;
+  src: url("cmtt8.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmtt9;
+  src: url("cmtt9.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmu10;
+  src: url("cmu10.woff2") format("woff2");
+}
+@font-face {
+  font-family: cmvtt10;
+  src: url("cmvtt10.woff2") format("woff2");
+}
+@font-face {
+  font-family: euex10;
+  src: url("euex10.woff2") format("woff2");
+}
+@font-face {
+  font-family: euex7;
+  src: url("euex7.woff2") format("woff2");
+}
+@font-face {
+  font-family: euex8;
+  src: url("euex8.woff2") format("woff2");
+}
+@font-face {
+  font-family: euex9;
+  src: url("euex9.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufb10;
+  src: url("eufb10.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufb5;
+  src: url("eufb5.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufb6;
+  src: url("eufb6.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufb7;
+  src: url("eufb7.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufb8;
+  src: url("eufb8.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufb9;
+  src: url("eufb9.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufm10;
+  src: url("eufm10.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufm5;
+  src: url("eufm5.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufm6;
+  src: url("eufm6.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufm7;
+  src: url("eufm7.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufm8;
+  src: url("eufm8.woff2") format("woff2");
+}
+@font-face {
+  font-family: eufm9;
+  src: url("eufm9.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurb10;
+  src: url("eurb10.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurb5;
+  src: url("eurb5.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurb6;
+  src: url("eurb6.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurb7;
+  src: url("eurb7.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurb8;
+  src: url("eurb8.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurb9;
+  src: url("eurb9.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurm10;
+  src: url("eurm10.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurm5;
+  src: url("eurm5.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurm6;
+  src: url("eurm6.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurm7;
+  src: url("eurm7.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurm8;
+  src: url("eurm8.woff2") format("woff2");
+}
+@font-face {
+  font-family: eurm9;
+  src: url("eurm9.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusb10;
+  src: url("eusb10.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusb5;
+  src: url("eusb5.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusb6;
+  src: url("eusb6.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusb7;
+  src: url("eusb7.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusb8;
+  src: url("eusb8.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusb9;
+  src: url("eusb9.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusm10;
+  src: url("eusm10.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusm5;
+  src: url("eusm5.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusm6;
+  src: url("eusm6.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusm7;
+  src: url("eusm7.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusm8;
+  src: url("eusm8.woff2") format("woff2");
+}
+@font-face {
+  font-family: eusm9;
+  src: url("eusm9.woff2") format("woff2");
+}
+@font-face {
+  font-family: msam10;
+  src: url("msam10.woff2") format("woff2");
+}
+@font-face {
+  font-family: msam5;
+  src: url("msam5.woff2") format("woff2");
+}
+@font-face {
+  font-family: msam6;
+  src: url("msam6.woff2") format("woff2");
+}
+@font-face {
+  font-family: msam7;
+  src: url("msam7.woff2") format("woff2");
+}
+@font-face {
+  font-family: msam8;
+  src: url("msam8.woff2") format("woff2");
+}
+@font-face {
+  font-family: msam9;
+  src: url("msam9.woff2") format("woff2");
+}
+@font-face {
+  font-family: msbm10;
+  src: url("msbm10.woff2") format("woff2");
+}
+@font-face {
+  font-family: msbm5;
+  src: url("msbm5.woff2") format("woff2");
+}
+@font-face {
+  font-family: msbm6;
+  src: url("msbm6.woff2") format("woff2");
+}
+@font-face {
+  font-family: msbm7;
+  src: url("msbm7.woff2") format("woff2");
+}
+@font-face {
+  font-family: msbm8;
+  src: url("msbm8.woff2") format("woff2");
+}
+@font-face {
+  font-family: msbm9;
+  src: url("msbm9.woff2") format("woff2");
+}

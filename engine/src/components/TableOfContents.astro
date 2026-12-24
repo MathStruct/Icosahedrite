@@ -31,8 +31,11 @@ const strings = stringsFor(Astro.props.locale)
 <style is:global>
   .toc {
     flex: 0 0.5 auto;
-    @media (max-width: 1200px) {
-      display: none;
+    /* over .panel, whichever stylesheet comes last */
+    &.panel {
+      @media (max-width: 1200px) {
+        display: none;
+      }
     }
     li > a {
       font-weight: 400;

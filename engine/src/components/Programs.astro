@@ -1,0 +1,16 @@
+---
+/** the button below a program card that asks the next question (`client/programs.ts`) */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+}
+
+const strings = stringsFor(Astro.props.locale)
+---
+
+<template id="program-again"><button type="button" class="program-again">{strings.onceMore}</button></template>
+
+<script>
+  import "../client/programs"
+</script>

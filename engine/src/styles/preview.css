@@ -18,6 +18,18 @@
     font-size: 1.5rem;
     letter-spacing: -0.03em;
   }
+  /* one block of a page */
+  & > article > :first-child {
+    margin-top: 1rem;
+  }
+  .from {
+    margin-bottom: 0;
+    color: var(--gray);
+  }
+  .theorem {
+    padding: 0;
+    border: 0;
+  }
   & > img {
     display: block;
     max-width: 100%;

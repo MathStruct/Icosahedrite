@@ -6,11 +6,11 @@
  *
  * - before parsing: comments, callout titles, wikilinks (`ofmText`);
  * - markdown: the title heading, TikZ, tabs, wikilinks and embeds, highlights, arrows, tags,
- *   video embeds, theorems, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
+ *   video embeds, theorems, program cards, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
- *   links (root-relative, Q-SPEC-001 §4.5), translations, the count of theorems, items, the words around links, the
- *   description, math.
+ *   links (root-relative, Q-SPEC-001 §4.5), translations, citations, the count of theorems, items, the words around links, the
+ *   description, the list of the notation, math.
  *
  * Embeds of notes are expanded afterwards (`transformers/transclude.ts`), once every note is
  * rendered. Every internal link is resolved against the whole vault (`transformers/links.ts`).
@@ -29,12 +29,17 @@ import remarkSmartypants from "remark-smartypants"
 import { unified, type Processor } from "unified"
 import { visit } from "unist-util-visit"
 import { VFile } from "vfile"
+import type { Bibliography } from "./bibliography"
 import { slugIndex, type SlugIndex } from "./path"
+import type { Programs } from "./programs"
 import { rehypeReferences } from "./references"
+import { rehypeCitations } from "./transformers/citations"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
 import { rehypeItems, type NoteItems } from "./transformers/items"
 import { rehypeLinkContexts } from "./transformers/linkContexts"
+import { remarkCards } from "./cards"
 import { rehypeLinks } from "./transformers/links"
+import { katexMacros, noMacros, rehypeNotation, type Macros } from "./transformers/macros"
 import { rehypeMath, remarkTypstFences, type MathEngine } from "./transformers/math"
 import {
   headingAnchor,
@@ -52,6 +57,7 @@ import {
   remarkVideoEmbed,
 } from "./transformers/ofm"
 import { rehypeMermaid, remarkMermaid } from "./transformers/mermaid"
+import { remarkPrograms } from "./transformers/programs"
 import { remarkTabs } from "./transformers/tabs"
 import {
   rehypeTheoremNames,
@@ -72,6 +78,12 @@ export interface RenderContext {
   locale?: string
   /** the math engines, tried in order (default KaTeX) */
   math?: MathEngine[]
+  /** the vault's (default none) */
+  macros?: Macros
+  /** the works that notes cite (default none) */
+  bibliography?: Bibliography
+  /** the modules for program cards (default none) */
+  programs?: Programs
   /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
   tikzCache?: string
 }
@@ -101,6 +113,8 @@ export interface RenderedNote {
   blocks: Record<string, Element>
   /** the theorems with an id, by it */
   theorems: Record<string, Theorem>
+  /** the keys of the works it cites */
+  citations: string[]
   /** what a learner can be asked */
   items?: NoteItems
   features: Feature[]
@@ -127,6 +141,9 @@ function rehypeCodeFeature() {
 
 export function createPipeline(ctx: RenderContext): Processor<any, any, any, any, any> {
   const engines = ctx.math ?? ["katex"]
+  const { macros = noMacros, index, base } = ctx
+  const locale = ctx.locale ?? "en"
+  const plainMacros = katexMacros(macros.tex)
   const slugs = ctx.slugs ?? new Set([...ctx.index.values()].flat())
   return (
     unified()
@@ -134,9 +151,11 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(remarkDropTitleHeading)
       .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
       .use(remarkTabs)
+      .use(remarkCards)
       .use(remarkOfm)
       .use(remarkVideoEmbed)
       .use(remarkTheorems)
+      .use(remarkPrograms({ programs: ctx.programs ?? new Map(), base }))
       .use(remarkCallouts)
       .use(remarkMermaid)
       .use(remarkGfm)
@@ -156,14 +175,18 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(rehypeAutolinkHeadings, headingAnchor)
       .use(rehypeLinks({ index: ctx.index, base: ctx.base }))
       .use(rehypeTranslations(slugs, ctx.base))
+      .use(rehypeCitations({ bibliography: ctx.bibliography ?? new Map(), locale, base }))
       .use(rehypeReferences)
-      .use(rehypeTheorems({ engines, locale: ctx.locale ?? "en" }))
+      .use(rehypeTheorems({ engines, locale, macros: plainMacros }))
       .use(rehypeItems)
-      .use(rehypeLinkContexts(engines))
+      .use(rehypeLinkContexts(engines, plainMacros))
       .use(rehypeDescription)
+      .use(rehypeNotation({ macros, engines, locale, index, base }))
       .use(
         rehypeMath({
           engines,
+          macros,
+          links: { index, base },
           katexOptions: { throwOnError: false, strict: false },
         }),
       )
@@ -198,6 +221,7 @@ export async function renderNote(
     linkContexts: file.data.linkContexts ?? {},
     blocks: file.data.blocks ?? {},
     theorems: file.data.theorems ?? {},
+    citations: file.data.citations ?? [],
     items: file.data.items,
     features: [...(file.data.features ?? [])].sort(),
     translation: file.data.translation,

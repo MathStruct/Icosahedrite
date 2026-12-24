@@ -7,12 +7,40 @@
 import { watch, type FSWatcher } from "node:fs"
 import path from "node:path"
 import type { Ambiguous } from "./publishedUrls"
+import type { IndexedNote } from "./feeds"
+import type { SocialImage } from "./socialImage"
 import type { Learning } from "./items"
+import type { Programs } from "./programs"
 import type { SiteIndex } from "./siteIndex"
+
+/** a page with cards */
+export interface CardPage {
+  slug: string
+  title: string
+  /** the pages of tags, on the page of all cards */
+  tags: string[]
+  html: string
+  features: string[]
+}
+
+export interface Comparison {
+  slug: string
+  title: string
+  halves: { slug: string; title: string; href: string; html: string }[]
+  features: string[]
+}
 
 interface Live {
   /** the slugs of the notes and of their aliases */
   pages: string[]
+  /** the lists of cards, as HTML */
+  cardPages: CardPage[]
+  /** pairs of pages side by side (`compare.ts`) */
+  comparisons: Comparison[]
+  /** the cards for the search */
+  cardNotes: IndexedNote[]
+  /** the slugs of the translations */
+  translations: Set<string>
   /** the notes with links to nothing published, a line each */
   brokenLinks: string[]
   /** those of them by a name that several files have */
@@ -21,6 +49,14 @@ interface Live {
   index: SiteIndex
   /** the items and decks (`items.ts`) */
   learning: Learning
+  /** the modules for program cards */
+  programs: Programs
+  /** the fonts of the TikZ diagrams */
+  tikzFonts: Set<string>
+  /** the characters in formulas by KaTeX */
+  mathCharacters: Set<string>
+  /** what the pictures of the pages show, by slug (`socialImage.ts`) */
+  pictures: Map<string, Omit<SocialImage, "site">>
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -30,6 +66,10 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   Symbol.for("icosahedrite.live")
 ] ??= {
   pages: [],
+  translations: new Set(),
+  cardPages: [],
+  cardNotes: [],
+  comparisons: [],
   brokenLinks: [],
   ambiguousLinks: [],
   index: {
@@ -37,9 +77,16 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
     links: new Map(),
     backlinks: new Map(),
     targets: new Map(),
+    citedBy: new Map(),
+    edges: new Map(),
+    cards: new Map(),
     files: new Set(),
   },
-  learning: { pages: [], decks: [], moved: {} },
+  learning: { pages: [], decks: [], moved: {}, anki: new Map() },
+  programs: new Map(),
+  tikzFonts: new Set(),
+  mathCharacters: new Set(),
+  pictures: new Map(),
   version: 0,
   watchers: new Map(),
 }) as Live

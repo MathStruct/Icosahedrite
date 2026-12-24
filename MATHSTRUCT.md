@@ -22,18 +22,32 @@ Two sites outside the organisation build with it too, from `main`:
 
 ## What a note can use
 
-|                   | what it does                                                                                                                                                                                                                                                                     |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Links             | `[[Note]]`, `[[Note#Heading]]`, `[[Note\|label]]`, where a label may have math or code, `![[embeds]]`, block ids, and markdown links                                                                                                                                             |
-| Typst and LaTeX   | math with Typst, KaTeX or MathJax, chosen per formula: a chain like `["typst", "katex"]` lets one note mix both. A page pins itself with `math: typst` or `math: latex` in its frontmatter; a ` ```typst ` fence always renders with Typst                                       |
-| TikZ              | ` ```tikz ` fences (the Obsidian TikZJax format), compiled to SVG at build time and cached by content hash. Each diagram also gets a dark-mode variant with its colours remapped                                                                                                 |
-| Mermaid           | ` ```mermaid ` fences, drawn at build time                                                                                                                                                                                                                                       |
-| Tabs              | ` ```tabs ` blocks, e.g. the same code in Julia, Lean and Haskell. Text between the code is markdown                                                                                                                                                                             |
-| Callouts          | `> [!note]` and the other types                                                                                                                                                                                                                                                  |
-| Theorems          | `> [!theorem] Name`, then `^thm-name` on a line of its own after it; also `lemma`, `proposition`, `corollary`, `conjecture`, `definition`, `example`, `remark`. A number before the name is kept, else they are counted. `[[Note#^thm-name]]` reads "Theorem 3 (Name) in _Note_" |
-| Proofs, exercises | `> [!proof]`, `> [!hint]` and `> [!solution]` fold; a proof is open at first (`-` closes, `+` opens). `> [!exercise] 3.9` is written as a theorem is and may hold them as quotes in its quote (`> > [!solution]`). Ids and links as for theorems                                 |
-| Bylines           | `authors:` in the frontmatter shows "by …", linked to the person's page on mathstruct.org/people                                                                                                                                                                                 |
-| Translations      | a note `Note.md` may have a translation `Note.zh.md` beside it. Each links to the other under its title. Translations are reached only through that link: they are left out of the search, the graph, the explorer, listings, backlinks, the sitemap and RSS                     |
+|                   | what it does                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Links             | `[[Note]]`, `[[Note#Heading]]`, `[[Note\|label]]`, where a label may have math or code, `![[embeds]]`, block ids, and markdown links                                                                                                                                                                                                                                                      |
+| Typst and LaTeX   | math with Typst, KaTeX or MathJax, chosen per formula: a chain like `["typst", "katex"]` lets one note mix both. A page pins itself with `math: typst` or `math: latex` in its frontmatter; a ` ```typst ` fence always renders with Typst                                                                                                                                                |
+| Macros            | `macros.tex` (`\newcommand`, for KaTeX) and `macros.typ` (`#let`, for Typst) in the vault's root hold in every note. `\newcommand{\Cat}{\mathcal{C}} % [[Category]]`: the symbol leads to that note. `notation: true` in the frontmatter lists what a note uses, `notation: all` everything                                                                                               |
+| Bibliography      | `[@key, §3]` and `@key` cite a work of `bibliography.bib` (BibTeX) or `bibliography.yaml` (Hayagriva) in the vault's root, or of the files the option `bibliography` names. A note ends with what it cites; one with `bibliography: all` in the frontmatter lists every work                                                                                                              |
+| Cards             | a `.card` file (`id`, `title`, `tags`, `edges`, then Markdown) is a short text that `cards/<tag>` lists and `[[its title]]` links to; a `card` fence shows it in a note. `mathstruct/format-cards.sh <vault>` gives it an id                                                                                                                                                              |
+| Typed edges       | `edges:` in the frontmatter of a card or page, each with `to`, `type` (`generalizes`, `contrasts`, `example`, `requires`, …) and `note`                                                                                                                                                                                                                                                   |
+| Split pages       | `layout: split` in the frontmatter shows what the page has typed edges with beside it, to be opened there; the option `split: true` does so on every page that has some. `compare: ["[[b]]"]` makes a page with the two side by side                                                                                                                                                      |
+| Program cards     | `> [!flashcard] Title` with a fenced block ` ```program <name> `: a card that is a small program, `site/flashcards/<name>.ts`, with the block's parameters (`vault/Project/Program Cards.md`)                                                                                                                                                                                             |
+| Decks             | `decks/<name>.yaml` in the vault lists flashcards, exercises and theorems to learn (Q-SPEC-003 §5): for the learning app, and as `static/anki/<name>.txt` for Anki                                                                                                                                                                                                                        |
+| Code              | with the option `code: { repo: "https://github.com/…", dir: "../..", sources: ["src/**/*.jl"] }`: ``[`lens`](@ref)``, `[[Module.lens]]` and `` `Module.lens` `` lead to a page with the docstring, `` `src/lens.jl:42` `` to the line on GitHub, and a ` ```@file src/lens.jl#lens ` fence shows the definition as it is (Julia, Lean; Q-ADR-0017). Without `dir` the build fetches `ref` |
+| Reading paths     | `path: ["[[Set]]", "[[Function]]"]` in the frontmatter, or several such lists by name: the note lists them, and each of them links to the one before and after                                                                                                                                                                                                                            |
+| Status            | `status: stub`, `growing` or `evergreen` in the frontmatter shows a badge                                                                                                                                                                                                                                                                                                                 |
+| Lean              | `<lean:Nat.add_comm>` is a badge that leads to the declaration in Mathlib's documentation; `[text](lean:…)` a link to it                                                                                                                                                                                                                                                                  |
+| Feeds             | the option `feeds: ["blog/", "#topology"]` gives a folder or a tag a feed of its own, with the whole text                                                                                                                                                                                                                                                                                 |
+| Shared links      | the option `socialImages: true` makes a picture for each page: its title with its first diagram or formula                                                                                                                                                                                                                                                                                |
+| See also          | the option `related: 5` names notes that belong with a page by the links and tags they share                                                                                                                                                                                                                                                                                              |
+| TikZ              | ` ```tikz ` fences (the Obsidian TikZJax format), compiled to SVG at build time and cached by content hash. Each diagram also gets a dark-mode variant with its colours remapped                                                                                                                                                                                                          |
+| Mermaid           | ` ```mermaid ` fences, drawn at build time                                                                                                                                                                                                                                                                                                                                                |
+| Tabs              | ` ```tabs ` blocks, e.g. the same code in Julia, Lean and Haskell. Text between the code is markdown                                                                                                                                                                                                                                                                                      |
+| Callouts          | `> [!note]` and the other types                                                                                                                                                                                                                                                                                                                                                           |
+| Theorems          | `> [!theorem] Name`, then `^thm-name` on a line of its own after it; also `lemma`, `proposition`, `corollary`, `conjecture`, `definition`, `example`, `remark`. A number before the name is kept, else they are counted. `[[Note#^thm-name]]` reads "Theorem 3 (Name) in _Note_"                                                                                                          |
+| Proofs, exercises | `> [!proof]`, `> [!hint]` and `> [!solution]` fold; a proof is open at first (`-` closes, `+` opens). `> [!exercise] 3.9` is written as a theorem is and may hold them as quotes in its quote (`> > [!solution]`). Ids and links as for theorems                                                                                                                                          |
+| Bylines           | `authors:` in the frontmatter shows "by …", linked to the person's page on mathstruct.org/people                                                                                                                                                                                                                                                                                          |
+| Translations      | a note `Note.md` may have a translation `Note.zh.md` beside it. Each links to the other under its title. Translations are reached only through that link: they are left out of the search, the graph, the explorer, listings, backlinks, the sitemap and RSS                                                                                                                              |
 
 The full contract, with the URLs a site keeps, is `vault/Project/Specifications/Q-SPEC-001 What a Site Relies On.md`.
 
@@ -47,6 +61,7 @@ site/
   site.config.ts    the site's options
   .tikz-cache/      rendered diagrams, committed so CI only renders new ones
   static/           optional: replaces files in engine/static/ (e.g. the site's icon.png)
+  flashcards/       optional: the modules of program cards
 ```
 
 ```ts
@@ -77,6 +92,57 @@ below it). The message lists what is lost.
 It needs Node 22.18 or newer. `site/build.sh` moves its checkout to `ICOSAHEDRITE_REF` (default
 `main`) before every build. To hold a site at a version, set `ICOSAHEDRITE_REF` in its `build.sh` to a
 commit.
+
+### A site's own pages
+
+With the option `pages: "../landing"`, the engine builds the Astro files in `landing/src/pages/`
+with the notes, and copies `landing/public/`. Each stands in place of the note at its address, so
+`people/index.astro` is `/people/`. They keep their own layout and styles. Packages they import are
+installed in `landing/`; Astro itself is the engine's. The folder and the engine's checkout have to
+be below one common folder other than `/`.
+
+mathstruct.org builds its landing pages apart and copies them over the engine's. To change that:
+
+1. `pages: "../landing"` in `site/site.config.ts`.
+2. In `site/build.sh`, in place of the block from `LANDING=` to the end, only
+   `[[ -d "$HERE/../landing/node_modules" ]] || npm ci --prefix "$HERE/../landing"`, before the call
+   of `site.sh`.
+3. In `landing/src/lib/blog.ts`, `const BLOG = join(process.env.ICOSAHEDRITE_VAULT!, "blog")`: a
+   path from `import.meta.url` leads elsewhere when the engine builds the file.
+4. `astro` out of `landing/package.json`, and `landing/astro.config.mjs` gone.
+
+### Previews of branches
+
+With `SITE_BRANCHES="wip/* draft/*"` in the environment, `site/build.sh` also builds the branches
+of `origin` that fit and are not merged, each to `/b/<branch>/` of the site
+(`mathstruct/branches.sh`). Such a page says which branch it is of, leads to the same page on the
+site or another branch, and asks search engines to stay away. A branch that does not build is left
+out. To have this on a site:
+
+1. In the workflow that deploys the site, set `SITE_BRANCHES` for the build step. Its checkout needs
+   `fetch-depth: 0`, which fetches all branches.
+2. GitHub deploys Pages from the default branch only, so a push to another branch has to start that
+   workflow there. Add `.github/workflows/previews.yaml`, with the name of the site's own workflow
+   and default branch:
+
+```yaml
+name: Previews
+on:
+  push:
+    branches: ["wip/**", "draft/**"]
+permissions:
+  actions: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy.yaml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+```
+
+Branches of forks are not built: a site's configuration is a program and would run with the rights
+of the deployment. Whoever can push a branch can already do that.
 
 ## Changing it
 

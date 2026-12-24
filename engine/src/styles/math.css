@@ -41,3 +41,16 @@ article {
 .typst-error {
   font-family: var(--codeFont);
 }
+
+/* a symbol that leads to its definition (lib/transformers/macros.ts) looks like the others */
+.katex .katex-html a.enclosing {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  background: none;
+  &:hover {
+    color: var(--secondary);
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+}

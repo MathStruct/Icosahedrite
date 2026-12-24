@@ -1,0 +1,19 @@
+---
+/** two pages side by side (D7) */
+interface Props {
+  halves: { title: string; href: string; html: string }[]
+}
+---
+
+<div class="compare">
+  {
+    Astro.props.halves.map(({ title, href, html }) => (
+      <article class="popover-hint">
+        <h2>
+          <a href={href}>{title}</a>
+        </h2>
+        <Fragment set:html={html} />
+      </article>
+    ))
+  }
+</div>

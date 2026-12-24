@@ -7,14 +7,18 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-23: C2 (proofs, hints, solutions and exercises) is merged; its decision is accepted. Before it: Quartz is retired (A13); every site that follows `main` builds with icosahedrite. A15 and C13 are merged; C22, the two-pass build, and C6, contextual backlinks, and C1, theorems, are merged. The theorems of the CT-ML Wiki and Lenticulum.jl are in the new form.
+**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C7, C8, C10–C12, C14, C15, C17–C20, C21, C23, D1–D5, D7, E1, E3–E6, F3, F5 and A12 are done; [[Q-ADR-0014 Macros are a file of the vault]], [[Q-ADR-0015 Citations as Pandoc writes them]], [[Q-ADR-0016 Cards have ids and typed edges]] and [[Q-ADR-0017 Code is read from its text]] are accepted.
+
+What is open and why: F5 is done in the engine ([[Program Cards]]), Q-SPEC-003 §8 waits for Daniel's acceptance, and the app does not run such cards yet (F11); F9 and F7 are the app's, F10 is Moonkale's; E2, E7 (which needs Julia) and D6 are put off by their own rows. mathstruct.org's four steps for A12 are on `claude/sharp-cannon-8yw2cq` of its repository, to be merged after the engine's pull request 36. No site has switched on `split`, `related`, `socialImages`, `code` or `SITE_BRANCHES` yet.
+
+Checked with the branch at 2702189 against `main`: Moonkale, Sophia, LenticulumLM and mathstruct.github.io (no address missing, no link newly broken, no text changed; the 32 files that differ in name are bundles), Lenticulum.jl and the CT-ML Wiki at earlier commits of it, `tools/budget.sh` (at most 5.6 KB of script on a page). Not checked: FiniteFields, ModularEIT.jl, mage-game; Safari, Firefox, phones.
 
 ## Branches
 
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | merged; restarted from `main` |
+| `claude/sharp-cannon-8yw2cq` | the rows since 2026-12-24, not merged |
 
 ## Done last
 
@@ -60,15 +64,13 @@
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
-2. C12 can start without anything else: it puts A15's list into CI's summary.
-3. Sections C–E (Daniel's specification v2, added 2026-12-17): C22 is done, and so are C1, C2 and C6. C19 (popovers) builds on A8's link previews.
+3. Sections C–E (Daniel's specification v2, added 2026-12-17): what is open is in the [[Feature Backlog]]. Q-ADR-0014 to Q-ADR-0017 are accepted.
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
-   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); no note uses it yet. [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
+   Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); the CT-ML Wiki has 23 on its core definitions (2026-12-24). [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site
    publishes its items and decks. The CT-ML Wiki offers its 461 exercises; its theorems need
    ids first. F4, F6 and F8 are done: the app is in `MathStruct/Learning` ([[Backlog Done 2026-12]]), for
-   `learning.mathstruct.org`. Open: whether phones keep the history over more than a week, on an iPhone above all (Firefox on Android 13 passed the first day; the trial is at `/trial.html` there, begun 2026-12-23);
-   the fonts of TikZ drawings, which the engine should serve itself so that the app has them offline. Next by use: F5, F9 (after D1); F3 and F10 can start.
+   `learning.mathstruct.org`. Open: whether phones keep the history over more than a week, on an iPhone above all (Firefox on Android 13 passed the first day; the trial is at `/trial.html` there, begun 2026-12-23); Next by use: F5, F9; F3 and F10 can start.
 
 ## How to rerun the comparisons
 
@@ -100,8 +102,6 @@ at a time for each checkout: builds and the dev server share
   has to look at the setting.
 - mathstruct.org's `projects/sophialang` links to a note of Sophia that moved from `vault/Design/` to
   `vault/Research/` (Minimal Binaries).
-- The table of contents shows below the note on narrow screens, though `TableOfContents.astro` hides it there: `.panel`
-  comes later in the stylesheet. Hide it or drop the rule.
 - Comments were not seen working on any switched site: giscus cannot be reached from the container.
 - FiniteFields shows the date of the build on every note: its `build.sh` copies the notes out of the
   repository first.

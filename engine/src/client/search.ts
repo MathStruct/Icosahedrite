@@ -9,13 +9,16 @@ import searchCss from "../styles/search.css?url"
 import { addStylesheet, base, element, modal } from "./dom"
 import { pageContent } from "./pageContent"
 
+/** how many results have each value of `tag`, `status`, `kind` */
+type Facets = Record<string, Record<string, number>>
+
 /** what is used of Pagefind's reader */
 interface Index {
   search(
     words: string | null,
-    options: { filters?: { tag: { any: string[] } } },
-  ): Promise<{ results: { data(): Promise<Page> }[] }>
-  filters(): Promise<{ tag?: Record<string, number> }>
+    options: { filters?: Record<string, { any: string[] } | string> },
+  ): Promise<{ results: { data(): Promise<Page> }[]; filters: Facets }>
+  filters(): Promise<Facets>
 }
 interface Page {
   url: string
@@ -46,7 +49,45 @@ const input = element("input", {
 })
 const list = element("div", { class: "results", id: "results", role: "listbox" })
 const page = element("div", { class: "result-page" })
-const dialog = modal("search", strings.close, input, element("div", { class: "found" }, list, page))
+const choices = element("div", { class: "facets", role: "group" })
+const dialog = modal(
+  "search",
+  strings.close,
+  input,
+  choices,
+  element("div", { class: "found" }, list, page),
+)
+
+/** what the results are narrowed to, and what there is to choose from */
+const chosen: Record<string, string> = {}
+let facets: Facets = {}
+let total = 0
+const mostTags = 6
+
+/** a button for each status, kind and frequent tag of the results found, if it tells them apart */
+function showFacets(found: number) {
+  const button = (name: string, value: string, text: string, n: number) => {
+    const node = element("button", { type: "button" }, `${text} `, element("small", {}, String(n)))
+    node.setAttribute("aria-pressed", String(chosen[name] === value))
+    node.onclick = () => {
+      if (chosen[name] === value) delete chosen[name]
+      else chosen[name] = value
+      run()
+    }
+    return node
+  }
+  const values = (name: string) =>
+    Object.entries(facets[name] ?? {})
+      .filter(([value, n]) => chosen[name] === value || (n > 0 && n < found))
+      .sort((a, b) => b[1] - a[1])
+  choices.replaceChildren(
+    ...values("kind").map(([value, n]) => button("kind", value, strings.cards, n)),
+    ...values("status").map(([value, n]) => button("status", value, strings.status[value], n)),
+    ...values("tag")
+      .slice(0, mostTags)
+      .map(([value, n]) => button("tag", value, `#${value}`, n)),
+  )
+}
 
 const indices = new Map<string, Promise<Index | undefined>>()
 /** a site's index; none if it cannot be fetched (offline, or a site without one) */
@@ -80,7 +121,14 @@ async function searchIndex(
   const [, tag, words] = query.match(/^#(\S*)\s*(.*)$/) ?? [, undefined, query]
   const any = tag === undefined ? undefined : await tagsOf(index, tag, words)
   if (any && !any.length) return []
-  const { results } = await index.search(words || null, any ? { filters: { tag: { any } } } : {})
+  const filters: Record<string, { any: string[] } | string> = { ...chosen }
+  // Pagefind counts the results by filter only once it has read the filters
+  if (!site) await index.filters()
+  // a tag that is typed and one that is chosen: the one chosen
+  if (any && !chosen.tag) filters.tag = { any }
+  const { results, filters: counts } = await index.search(words || null, { filters })
+  if (!site) facets = counts
+  if (!site) total = results.length
   const pages = await Promise.all(results.slice(0, limit).map((result) => result.data()))
   // the note that is called what was typed comes first
   const isNamed = ({ meta }: Page) => meta.title.toLowerCase() === words.trim().toLowerCase()
@@ -186,11 +234,17 @@ async function run() {
   const query = input.value.trim()
   const turn = ++latest
   dialog.classList.toggle("has-query", query !== "")
-  if (!query) return show([], [], false)
-  const others = searchOthers(query)
+  if (!query) {
+    for (const name of Object.keys(chosen)) delete chosen[name]
+    choices.replaceChildren()
+    return show([], [], false)
+  }
+  // other sites may not have what is chosen
+  const others = Object.keys(chosen).length ? Promise.resolve([]) : searchOthers(query)
   const own = await searchIndex(base, query, ownResults)
   if (turn !== latest) return
   selected = undefined
+  showFacets(total)
   show(own, [], query.startsWith("#"))
   const further = await others
   if (turn === latest && further.length) show(own, further, query.startsWith("#"))

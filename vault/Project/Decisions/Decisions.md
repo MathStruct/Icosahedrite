@@ -24,3 +24,7 @@ their status line.
 | [[Q-ADR-0011 Learning data is a list of events]] | The learning app records every answer as an event and computes the rest; IndexedDB in the app, SQLite in Moonkale; "don't know, keep it hidden" is no grade | accepted 2026-12-23 |
 | [[Q-ADR-0012 The learning app stands apart from the websites]] | A static, offline web app on a host and in a repository of its own; the websites store nothing for it; native later | accepted 2026-12-23 |
 | [[Q-ADR-0013 Flashcards are callouts and decks are lists]] | Flashcards are callouts, exercises and theorems are items when a note asks, a deck is a file that lists items | accepted 2026-12-23 |
+| [[Q-ADR-0014 Macros are a file of the vault]] | `macros.tex` and `macros.typ` in the vault's root; the comment behind a macro names its definition, where the symbol leads | accepted 2026-12-24 |
+| [[Q-ADR-0015 Citations as Pandoc writes them]] | `[@key]` from BibTeX or Hayagriva, by author and year; each note ends with its references, one note can list all | accepted 2026-12-24 |
+| [[Q-ADR-0016 Cards have ids and typed edges]] | `.card` files are listed by tag, linked by name, and related to cards and pages by edges of any type | accepted 2026-12-24 |
+| [[Q-ADR-0017 Code is read from its text]] | names of symbols in a note lead to pages with their docstrings, read from Julia's and Lean's source files | accepted 2026-12-24 |

@@ -25,7 +25,15 @@ export interface TikzOptions {
   palette: DarkPalette
 }
 
-export const tikzFontCss = "https://cdn.jsdelivr.net/npm/node-tikzjax@1.0.5/css/fonts.css"
+/** the fonts the diagrams in `html` name */
+export const tikzFontsOf = (html: string): string[] =>
+  [...html.matchAll(/<text\b[^>]*\sfont-family="([^"]+)"/g)].map(([, name]) => name)
+
+/** `styles/tikz-fonts/fonts.css` with the rules of the fonts `used` alone */
+export const usedTikzFonts = (css: string, used: ReadonlySet<string>): string =>
+  css.replace(/@font-face\s*\{\s*font-family:\s*([^;\s]+);[^}]*\}\n?/g, (rule, name) =>
+    used.has(name) ? rule : "",
+  )
 
 // node-tikzjax must not run concurrently within one process
 let queue: Promise<unknown> = Promise.resolve()
@@ -66,7 +74,6 @@ async function render(src: string, cacheDir: string): Promise<string> {
       texPackages: { amssymb: "", amstext: "" },
       addToPreamble: preamble,
       embedFontCss: false,
-      fontCssUrl: tikzFontCss,
     }),
   )
   fs.mkdirSync(cacheDir, { recursive: true })
@@ -87,7 +94,7 @@ export function remarkTikz(opts: TikzOptions) {
           parent.children[index] = {
             type: "html",
             value:
-              `<figure class="tikz">` +
+              `<figure class="tikz" data-tikz="${escape(node.value).replace(/"/g, "&quot;").replace(/\n/g, "&#10;")}">` +
               svg.replace(/<svg\b/, '<svg class="tikz-light"') +
               darkVariant(svg, opts.palette).replace(/<svg\b/, '<svg class="tikz-dark"') +
               `</figure>`,

@@ -24,6 +24,9 @@ export type Feature =
   | "tabs"
   | "callouts"
   | "theorems"
+  | "references"
+  | "programs"
+  | "cards"
   | "code"
   | "highlighting"
   | "transclusion"
@@ -43,6 +46,8 @@ declare module "vfile" {
     statements: Statement[]
     /** what a learner can be asked (`items.ts`) */
     items: NoteItems
+    /** the keys of the works it cites */
+    citations: string[]
     /** the note's tree, kept for heading and page transclusion */
     htmlAst: Hast
     toc: TocEntry[]

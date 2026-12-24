@@ -1,0 +1,28 @@
+/* the buttons that copy a formula or a diagram (client/copyButtons.ts) */
+.copy-source {
+  position: absolute;
+  display: flex;
+  border: 1px solid var(--ms-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--light);
+  button {
+    padding: 0.2rem 0.6rem;
+    border: none;
+    font: 0.72rem var(--codeFont);
+    color: var(--tertiary);
+    background: none;
+    cursor: pointer;
+    &.preferred,
+    &:hover {
+      color: var(--dark);
+    }
+    &.done::after {
+      content: " ✓";
+    }
+    &:disabled {
+      text-decoration: line-through;
+      cursor: default;
+    }
+  }
+}

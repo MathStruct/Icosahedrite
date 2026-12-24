@@ -1,0 +1,19 @@
+---
+/**
+ * Formulas and diagrams are copied as they are written: in a selection, and with a button on those
+ * that stand alone, as LaTeX or Typst (`client/copySource.ts`)
+ */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+}
+
+const strings = stringsFor(Astro.props.locale)
+---
+
+<template id="copy-source" data-label={strings.copySource}></template>
+
+<script>
+  import "../client/copySource"
+</script>

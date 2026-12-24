@@ -1,0 +1,355 @@
+/**
+ * The definitions in source files (E1), read from their text: a site's build needs neither Julia nor
+ * Lean for it. Julia's docstrings, functions, types, macros and constants, by the modules that
+ * `include` the files; Lean's declarations with their doc comments, by namespace. What a macro
+ * makes is not seen.
+ */
+import path from "node:path"
+
+export interface Definition {
+  /** `Lenticulum.GaussianFactor` */
+  name: string
+  kind: string
+  /** as given to `scan` */
+  file: string
+  /** the first and last line, from 1, without the docstring */
+  line: number
+  end: number
+  signature: string
+  /** as markdown the language's tools read; empty if there is none */
+  doc: string
+  language: "julia" | "lean"
+}
+
+const lineOf = (text: string, at: number) => {
+  let line = 1
+  for (let i = text.indexOf("\n"); i >= 0 && i < at; i = text.indexOf("\n", i + 1)) line++
+  return line
+}
+const blank = (text: string) => text.replace(/[^\n]/g, " ")
+
+interface Literal {
+  start: number
+  end: number
+  text: string
+}
+
+/** Julia's text with blanks for strings and comments, and its strings */
+export function maskJulia(source: string): { code: string; strings: Literal[] } {
+  const strings: Literal[] = []
+  let code = ""
+  let at = 0
+  /** the end of the string that starts at `from` */
+  const stringEnd = (from: number, quote: string, raw: boolean): number => {
+    let i = from + quote.length
+    while (i < source.length) {
+      if (source[i] === "\\") i += 2
+      else if (source.startsWith(quote, i)) return i + quote.length
+      else if (!raw && source[i] === "$" && source[i + 1] === "(") {
+        let depth = 0
+        for (i++; i < source.length; i++) {
+          if (source[i] === "(") depth++
+          else if (source[i] === ")" && --depth === 0) break
+          else if (source[i] === '"') {
+            i = stringEnd(i, source.startsWith('"""', i) ? '"""' : '"', false) - 1
+          }
+        }
+        i++
+      } else i++
+    }
+    return source.length
+  }
+  while (at < source.length) {
+    const char = source[at]
+    let end = at
+    if (source.startsWith("#=", at)) {
+      let depth = 0
+      do {
+        if (source.startsWith("#=", end)) [depth, end] = [depth + 1, end + 2]
+        else if (source.startsWith("=#", end)) [depth, end] = [depth - 1, end + 2]
+        else end++
+      } while (depth && end < source.length)
+    } else if (char === "#") {
+      end = source.indexOf("\n", at)
+      if (end < 0) end = source.length
+    } else if (char === '"' || char === "`") {
+      const quote = source.startsWith(char.repeat(3), at) ? char.repeat(3) : char
+      const raw = /[\p{L}\d_]$/u.test(code)
+      end = stringEnd(at, quote, raw)
+      const text = source.slice(at + quote.length, end - quote.length)
+      if (char === '"') strings.push({ start: at, end, text })
+    } else if (char === "'" && !/[\p{L}\p{N}_)\]}'.!]$/u.test(code)) {
+      const found = source.slice(at).match(/^'(\\[^\n']+|\\'|[^\\\n])'/u)
+      if (found) end = at + found[0].length
+    }
+    if (end === at) code += source[at++]
+    else {
+      code += blank(source.slice(at, end))
+      at = end
+    }
+  }
+  return { code, strings }
+}
+
+const word = "[\\p{L}_][\\p{L}\\p{N}\\p{M}_!′₀-₉ᵢₙ]*"
+const opens = new Set(
+  "function struct macro module baremodule begin let for while if do try quote abstract primitive".split(
+    " ",
+  ),
+)
+
+interface JuliaBlock {
+  word: string
+  start: number
+  end: number
+  /** the blocks around it */
+  within: JuliaBlock[]
+}
+
+/** the blocks of masked Julia; whether each `end` has its beginning */
+export function juliaBlocks(code: string): { blocks: JuliaBlock[]; balanced: boolean } {
+  const blocks: JuliaBlock[] = []
+  const stack: (JuliaBlock | string)[] = []
+  let balanced = true
+  const tokens = new RegExp(`${word}|[()\\[\\]{}]`, "gu")
+  for (const { 0: token, index } of code.matchAll(tokens)) {
+    const top = stack.at(-1)
+    if (/^[([{]$/.test(token)) stack.push(token)
+    else if (/^[)\]}]$/.test(token)) {
+      if (typeof top === "string") stack.pop()
+      else balanced = false
+    } else if (token === "end" || opens.has(token)) {
+      // `:end`, `x.end`; a keyword argument `if = …` is none
+      if (/(^|[^:]):$|\.$|@$/.test(code.slice(Math.max(0, index - 2), index))) continue
+      if (token === "end") {
+        // the last index
+        if (typeof top === "string") continue
+        if (!top) balanced = false
+        else {
+          top.end = index + 3
+          stack.pop()
+        }
+        continue
+      }
+      // in a comprehension, and `a[begin]`
+      if (typeof top === "string" && (/^(for|if)$/.test(token) || top === "[")) continue
+      const within = stack.filter((entry) => typeof entry !== "string")
+      const block = { word: token, start: index, end: code.length, within }
+      blocks.push(block)
+      stack.push(block)
+    }
+  }
+  return { blocks, balanced: balanced && stack.length === 0 }
+}
+
+interface JuliaFile {
+  source: string
+  code: string
+  strings: Literal[]
+  blocks: JuliaBlock[]
+}
+
+/** the end of a statement that starts at `at`: a line's end outside of brackets and after no operator */
+function statementEnd(code: string, at: number, blocks: readonly JuliaBlock[]): number {
+  let depth = 0
+  for (let i = at; i < code.length; i++) {
+    const block = blocks.find(({ start }) => start === i)
+    if (block) i = block.end - 1
+    else if (/[([{]/.test(code[i])) depth++
+    else if (/[)\]}]/.test(code[i])) depth--
+    else if (code[i] === "\n" && depth <= 0) {
+      const line = code.slice(at, i).trimEnd()
+      if (!/([=,+\-*/|&<>?:~∘⊗]|\bwhere|\bin)$/u.test(line)) return at + line.length
+    }
+  }
+  return code.length
+}
+
+/** the place after the bracket that closes the one at `at` */
+function bracketEnd(code: string, at: number): number {
+  let depth = 0
+  for (let i = at; i < code.length; i++) {
+    if (/[([{]/.test(code[i])) depth++
+    else if (/[)\]}]/.test(code[i]) && --depth === 0) return i + 1
+  }
+  return code.length
+}
+
+/** a docstring as it reads: `\\alpha` is written for `\alpha`, and lines are indented alike */
+function docText({ text }: Literal, raw: boolean): string {
+  const lines = (raw ? text : text.replace(/\\([\\$"])/g, "$1")).replace(/^\n/, "").split("\n")
+  const indents = lines.filter((l) => l.trim()).map((l) => l.match(/^ */)![0].length)
+  // the first line is not indented when it follows the quotes
+  const indent = Math.min(...(text.startsWith("\n") ? indents : indents.slice(1)), 80)
+  return lines
+    .map((line) => (line.startsWith(" ".repeat(indent)) ? line.slice(indent) : line))
+    .join("\n")
+    .trimEnd()
+}
+
+function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
+  const parsed = new Map<string, JuliaFile>()
+  for (const [file, source] of files) {
+    const { code, strings } = maskJulia(source)
+    parsed.set(file, { source, code, strings, blocks: juliaBlocks(code).blocks })
+  }
+  const found: Definition[] = []
+  const seen = new Set<string>()
+
+  const read = (file: string, prefix: string[]) => {
+    const { source, code, strings, blocks } = parsed.get(file)!
+    seen.add(file)
+    const modules = blocks.filter(({ word }) => /module$/.test(word))
+    const moduleName = (block: JuliaBlock) =>
+      code.slice(block.start).match(new RegExp(`^\\w+\\s+(${word})`, "u"))?.[1] ?? ""
+    /** the modules around a place, or nothing if it is within another block */
+    const scopeAt = (at: number): string[] | undefined => {
+      const around = blocks.filter(({ start, end }) => start < at && at < end)
+      if (around.some((block) => !modules.includes(block))) return undefined
+      return [...prefix, ...around.map(moduleName)]
+    }
+
+    for (const literal of strings) {
+      const before = code.slice(0, literal.start).match(/\binclude\(\s*$/)
+      const scope = before && scopeAt(literal.start)
+      const included = path.posix.join(path.posix.dirname(file), literal.text)
+      if (scope?.length && parsed.has(included) && !seen.has(included)) read(included, scope)
+    }
+
+    for (const block of modules) {
+      const scope = scopeAt(block.start)
+      const literal = strings.findLast((s) => s.end <= block.start)
+      if (!scope || !literal || code.slice(literal.end, block.start).trim()) continue
+      const raw = /raw$/.test(code.slice(0, literal.start))
+      found.push({
+        ...{ name: [...scope, moduleName(block)].join("."), kind: "module", file },
+        ...{ line: lineOf(source, block.start), end: lineOf(source, block.end - 1) },
+        ...{
+          signature: `module ${moduleName(block)}`,
+          doc: docText(literal, raw),
+          language: "julia",
+        },
+      })
+    }
+
+    const starts = new RegExp(
+      `^[ \\t]*(?:(?:Base\\.)?@(?:inline|noinline|generated|kwdef|propagate_inbounds|concrete)\\s+)*` +
+        `(?:(function|macro|mutable\\s+struct|struct|abstract\\s+type|primitive\\s+type|const|@enum)\\s+)?` +
+        `((?:${word}\\.)*${word})(?=\\s*(.))`,
+      "gmu",
+    )
+    for (const match of code.matchAll(starts)) {
+      const [whole, keyword, written, next] = match
+      const nameAt = match.index + whole.length - written.length
+      const start = match.index + whole.match(/^\s*/)![0].length
+      const scope = scopeAt(start)
+      if (!scope?.length) continue
+      const kind = keyword?.replace(/\s+/g, " ")
+      let end: number
+      let signature: string
+      if (kind === "function" || kind === "macro" || /struct$|type$/.test(kind ?? "")) {
+        const block = blocks.find(
+          (b) =>
+            b.start >= start && b.start < nameAt && opens.has(b.word) && !/module/.test(b.word),
+        )
+        if (!block) continue
+        end = block.end
+        const open = code[nameAt + written.length] === "(" ? nameAt + written.length : -1
+        const headEnd =
+          open >= 0
+            ? statementEnd(code, bracketEnd(code, open), blocks)
+            : statementEnd(code, nameAt, [])
+        signature = source.slice(start, Math.min(headEnd, end))
+      } else if (kind === "const" || kind === "@enum") {
+        end = statementEnd(code, start, blocks)
+        signature = source.slice(start, end).split("\n")[0]
+      } else {
+        // `f(x) = …`
+        if (next !== "(" && next !== "{") continue
+        if (opens.has(written) || /^(end|else|elseif|return|using|import|export)$/.test(written))
+          continue
+        const open = code.indexOf(next, nameAt + written.length)
+        let close = bracketEnd(code, open)
+        if (next === "{" && code[close] === "(") close = bracketEnd(code, close)
+        const rest = code.slice(close).match(/^(?:\s*::[^=\n]+)?(?:\s*where\s[^=\n]+)?\s*=(?!=)/)
+        if (!rest) continue
+        end = statementEnd(code, start, blocks)
+        signature = source.slice(start, close + rest[0].length - 1).trim()
+      }
+      // a method of another module's function is that module's
+      const parts = written.split(".")
+      const own = parts.length === 1
+      const name = [...(own ? scope : []), ...parts].join(".")
+      const literal = strings.findLast((s) => s.end <= start)
+      const documents =
+        literal &&
+        // a comment may stand between, an empty line may not
+        !/\n[ \t]*\n/.test(source.slice(literal.end, start)) &&
+        !code.slice(literal.end, start).trim() &&
+        /(^|\n)[ \t]*(?:raw|@doc\s+(?:raw)?)?$/.test(code.slice(0, literal.start))
+      const raw = literal !== undefined && /raw$/.test(code.slice(0, literal.start))
+      found.push({
+        name: kind === "macro" ? name.replace(/([^.]+)$/, "@$1") : name,
+        kind: kind ?? "function",
+        file,
+        line: lineOf(source, start),
+        end: lineOf(source, end - 1),
+        signature: signature.trim(),
+        doc: documents ? docText(literal, raw) : "",
+        language: "julia",
+      })
+    }
+  }
+  // files that no other includes, first those with a module
+  for (const [file, { code }] of parsed)
+    if (/^\s*(bare)?module\s/m.test(code) && !seen.has(file)) read(file, [])
+  return found
+}
+
+function leanDefinitions(file: string, source: string): Definition[] {
+  const found: Definition[] = []
+  // strings are rare enough in Lean's declarations; doc comments are kept by their place
+  const docs: Literal[] = []
+  let code = source.replace(/\/-([-!]?)[\s\S]*?-\//g, (all, kind: string, start: number) => {
+    if (kind === "-")
+      docs.push({ start, end: start + all.length, text: all.slice(3, -2).replace(/\n {2}/g, "\n") })
+    return blank(all)
+  })
+  code = code.replace(/--[^\n]*/g, blank)
+  const scopes: { name: string; isNamespace: boolean }[] = []
+  const lines =
+    /^(?:(namespace|section|end)\b[ \t]*([^\s]*)|((?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial|unsafe|nonrec)\s+)*)(theorem|lemma|def|abbrev|structure|class|inductive|instance|axiom|opaque)\s+(?:inductive\s+)?([^\s:({\[]+))/gm
+  const matches = [...code.matchAll(lines)]
+  matches.forEach((match, i) => {
+    const [, scope, scopeName, , kind, name] = match
+    if (scope === "end") scopes.pop()
+    else if (scope) scopes.push({ name: scopeName, isNamespace: scope === "namespace" })
+    if (scope || !name) return
+    const start = match.index
+    const next = matches[i + 1]?.index ?? code.length
+    // up to the next declaration, without what precedes that one
+    const doc = docs.findLast((d) => d.end <= start && !code.slice(d.end, start).trim())
+    const nextDoc = docs.find((d) => d.start > start && d.end <= next)
+    const end = start + code.slice(start, nextDoc?.start ?? next).trimEnd().length
+    const body = source.slice(start, end)
+    const spaces = scopes.filter(({ isNamespace }) => isNamespace).map(({ name }) => name)
+    found.push({
+      name: [...spaces, name].join("."),
+      kind,
+      file,
+      line: lineOf(source, start),
+      end: lineOf(source, end),
+      signature: body.split(/\s:=|\swhere\b|\n\s*\|/)[0].trim(),
+      doc: doc?.text.trim() ?? "",
+      language: "lean",
+    })
+  })
+  return found
+}
+
+/** all definitions in the files given by path; a function's methods are one each */
+export function definitionsIn(files: ReadonlyMap<string, string>): Definition[] {
+  const julia = new Map([...files].filter(([file]) => file.endsWith(".jl")))
+  const lean = [...files].filter(([file]) => file.endsWith(".lean"))
+  return [...juliaDefinitions(julia), ...lean.flatMap(([f, source]) => leanDefinitions(f, source))]
+}

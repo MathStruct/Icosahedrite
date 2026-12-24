@@ -91,3 +91,61 @@ h1.article-title {
   line-height: 1.04;
   margin: 1.1rem 0 1rem;
 }
+
+/* a page as lecture notes: the text alone, light; a fold prints as it stands, open or closed */
+@media print {
+  :root[saved-theme],
+  :root {
+    color-scheme: light;
+    --light: #fff;
+  }
+  body::before,
+  .sidebar,
+  .page > footer,
+  .giscus,
+  .breadcrumbs,
+  .reading-path.place,
+  .language-switch,
+  .external-icon,
+  .page [role="anchor"],
+  .copy {
+    display: none;
+  }
+  .page {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+  .center > header {
+    margin-top: 0;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  summary {
+    break-after: avoid;
+  }
+  .theorem,
+  .callout,
+  .katex-display,
+  figure,
+  img,
+  pre,
+  tr {
+    break-inside: avoid;
+  }
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+  article pre > code {
+    white-space: pre-wrap;
+    & > [data-line]::before {
+      white-space: pre;
+    }
+  }
+}

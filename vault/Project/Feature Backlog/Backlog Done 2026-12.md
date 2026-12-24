@@ -7,6 +7,140 @@
 
 ## 2026-12-24
 
+F5, the engine's side: program cards ([[Program Cards]], [[Q-SPEC-003 Items, Decks and Events]] §8, which waits for acceptance). A flashcard with a fenced block `program <name>` runs the site's module `site/flashcards/<name>.ts` with the block's parameters; `engine/src/lib/programs.ts` makes each module into one file with esbuild, and `client/programs.ts` loads it when the card is opened. They are items of the kind `program`; Anki's file leaves them out.
+
+Two examples on this project's site: arrows to compose (1.8 KB) and an element to follow through maps (2.2 KB). Played by a script in Chromium, light and dark, 40 answers, right and wrong ones. The app does not run them yet (F11). Not checked: a screen reader, a phone, other browsers.
+
+A12, the engine's side: with the option `pages`, a site's own Astro pages are built with the notes (`ownPages` in `engine/src/integration.ts`), each in place of the note at its address. `MATHSTRUCT.md` has the four steps for mathstruct.org, whose repository is not changed yet.
+
+Tried on a copy of mathstruct.github.io with these steps: 3.6 s for the site in place of 8 s, no address missing, and 15 of its landing pages and 6 of its other pages look the same in Chromium pixel for pixel, but for the animation of the front pages and two labels on Sophia's page ("DEFINITIONA" now has its space). The addresses of `[slug].astro` pages are not in the list that C13 compares; the notes behind them are.
+
+E6: the option `code.ref` names the branch, tag or commit of the code that a build fetches. A branch of the vault can set another one, and its preview (C20) shows that. Checked: fetching a branch from GitHub; not a preview with it.
+
+E5: `@file` fences work in the tabs that exist, each with the link to its source; Julia and Lean by symbol, other languages by region or lines. Checked on a small vault.
+
+E3: ```` ```@file src/lens.jl#lens ```` shows a definition, a region or lines of a file, with a link to its place on GitHub. Of lines the build says when they are not those they were, by a hash written behind them.
+
+E4: see E1; `edges: [{ to: "[[Lenticulum.lens]]", type: implements }]` in a card or a page leads to the symbol, which lists it under "Implemented by".
+
+E1, E4: with the option `code`, names of symbols in the notes lead to pages with their signatures and docstrings, `code/<module>/<name>`, and names of files to GitHub (`engine/src/lib/code.ts`, `sources.ts`; Q-ADR-0017). The definitions are read from the text of the Julia and Lean files, so a site's CI needs neither. The pages are notes to the engine: they have backlinks, previews, typed edges and a place in the graph.
+
+Tried on Lenticulum.jl: 115 files read in 0.3 s, 3,700 definitions, every block closed where it should; 87 symbols that the vault names got pages, 232 notes got 712 links, and no note's text changed otherwise. The site itself has not switched it on. Not found: what macros define.
+
+C20: with `SITE_BRANCHES="wip/* draft/*"`, a site's build publishes its unmerged branches at `/b/<branch>/` too (`mathstruct/branches.sh`), each with its own notes, configuration and search. Their pages have a banner that leads to the same page on the site or another branch, and `noindex`; the pages of the site itself carry nothing for it. A branch that does not build is left out and named. `MATHSTRUCT.md` has the workflow a site needs.
+
+Otherwise than planned: open pull requests are not built, as a fork's configuration would run with the deployment's rights; their branches are if they are the repository's own and fit a pattern. Every deployment builds all branches again (the CT-ML Wiki takes 30 s for each); a cache can follow if a site has many. C13 does not look at previews.
+Checked: a small repository with a branch that builds, one that does not, one merged and one that fits no pattern; the banner in Chromium. Not checked: on GitHub, no site uses it yet.
+
+F3: a site publishes each deck as `static/anki/<deck>.txt` too, which Anki imports (`engine/src/lib/anki.ts`). Formulas go to Anki's MathJax, gaps become its clozes (one card for each), diagrams are drawn in the card, hints fold, and each card links to its page. An item keeps its address as Anki's `guid`, so that importing again changes cards and leaves their dates.
+Items of other sites are not in the file; the build says how many. The file names Anki's own note types, "Basic" and "Cloze": Anki in another language calls them otherwise, and they are chosen in the import dialog then.
+
+Checked: a test; a deck of four items with Anki 26.11 (the Python package): imported, imported again (all four found as duplicates), and the seven sides rendered with MathJax in Chromium. Not checked: AnkiDroid, AnkiMobile, dark mode.
+
+C9, not built: the local graph as SVG in every page. Since A8 the panel is closed until a reader opens it, and loads nothing before. The SVG would add 0.5 KB to a page of the CT-ML Wiki (median, gzipped; a tenth of the pages 1 KB and more) to save one load of 24 KB (script and `graph.json`) for those who open it.
+
+C14: with the option `socialImages: true`, each page has a picture for where its link is shared: the title with the first diagram, or the first formula (`engine/src/lib/socialImage.ts`). Letters are outlines from the site's font, MathJax's and TikZ's, so the picture is the same on every machine. Off by default.
+A title in a script that the font lacks, such as Chinese, keeps the site's own picture.
+
+Measured on the CT-ML Wiki: 445 pictures, 7 MB on the server, about 10 s of the build; nothing for a page. 53 of its 54 diagrams can be drawn, the other page shows its formula. Not checked: how another service shows them.
+
+C7: with the option `related: 5`, a page names up to five notes that belong with it and have no link to it, under "See also": those that the same notes link to, that link to the same notes, or that share its tags, each counted by how rare it is (`engine/src/lib/related.ts`). Off by default.
+
+Tried on the CT-ML Wiki: Lens gets Backprop as Functor, Para Construction, Bayesian Updates Compose Optically; Monad gets Day Convolution, but also Functor and a page of exercises. 0.1 KB a page. Whether a site wants it is for its author to judge.
+
+D7: `compare/a/b` shows two pages side by side: pairs that a page names (`compare: ["[[b]]"]`) and pages with a `contrasts` edge, which link there from their relations (`engine/src/lib/compare.ts`). Static, no script.
+
+Not built, as nothing asks for them yet: pairs that a reader chooses, `[[a]] vs [[b]]` in a text, a note in two branches. Checked: two tests, a small vault.
+
+D5: the right column of a split page has what the page has a typed edge with, by type: each closed, with its title; open, with its text, edges and tags. The cards that the text in view links to are marked (`IntersectionObserver`).
+
+Checked: a small vault in Chromium. No site is split yet.
+
+D4: a page with `layout: split` in its frontmatter, or any on a site with `split: true` that has typed edges, has a wide right column. The line between it and the text can be moved with the mouse or the arrow keys, and stays where it was for that page.
+On a tablet and a phone the column is below the text, as before. No library; 1.6 KB of script, only on split pages.
+
+Checked: a small vault in Chromium. The two columns scroll apart from each other. Not checked: dragging with the mouse (the keys were); Safari, Firefox.
+
+D1: cards ([[Q-ADR-0016 Cards have ids and typed edges]]). `.card` files are read beside the notes, listed at `cards/<tag>` and `cards/`, searched and linked to by name; `page: true` makes one a page. Cards and pages have typed `edges`; `mathstruct/format-cards.sh` gives ids.
+The graph's file `static/graph.json` has the typed edges (`typed`), so there is no second file.
+
+Checked: five tests; a small vault; the CT-ML Wiki's 533 files are the same but for asset names. No vault has a card yet. Not checked: Moonkale opening a `.card`; the other sites.
+
+D2: a `card` fence shows a card in a note, with its text, edges and tags; two names show both, with the edge between them (`fillCards` in `engine/src/lib/cards.ts`). `![[card]]` embeds one as it does a note.
+
+Checked: a small vault in Chromium. A page named in a fence is shown by its description.
+
+D3: a page and a card show their typed edges by type, from both ends ("Generalizes", "Generalized by"), and the backlinks leave these out. The graph has the cards, and shows what an edge says while the mouse is on one of its ends.
+
+Checked: tests; a small vault in Chromium, the graph with its labels too.
+
+C10: the search shows what its results can be narrowed to: cards, how finished a note is (C15), and the six most frequent tags, each with its count. Not in the index: the type of an edge, which the graph and the pages show.
+
+Measured on the CT-ML Wiki: 10 KB of filters, loaded with the first search. Checked: both sites in Chromium.
+
+C17: KaTeX's fonts are cut to the characters that a site's formulas show, one subset for all its pages (`engine/src/lib/mathFonts.ts`). The stylesheet names those characters, so that a preview of another site's page can load that site's fonts beside them.
+Typst's formulas are SVG and have no fonts; those of the TikZ diagrams were chosen by use in A16 and are not cut.
+
+Measured on the CT-ML Wiki: 260 KB of fonts become 203 KB, a page with formulas loads 60 KB in place of 86 KB (mean of 44), the stylesheet grows by 0.6 KB. The 44 pages are the same to the pixel in Chromium.
+A formula with a character new to the site gives the fonts new names, so readers load them again. Not checked: a preview across two sites; Safari, Firefox.
+
+C23: `<lean:CategoryTheory.yoneda>` in a text, for example at the end of a theorem, is a badge that leads to the declaration in Mathlib's documentation; `[text](lean:…)` is a link to it (`engine/src/lib/transformers/links.ts`). The documentation's search finds the file, so a note need not name it.
+
+Checked: a test. Not checked: that the address answers, since its host is not reachable from here. No note has one yet.
+
+C18: a page prints as its text alone, light, without columns, comments and paths; theorems, diagrams, formulas and code are kept on one page where they fit, and long lines of code are broken. A fold prints as it stands: a reader opens the hints and solutions wanted, then prints.
+0.3 KB of CSS in `engine/src/styles/layout.css`.
+
+Checked: the wiki's Adjunction as PDF from Chromium with the dark theme on. Of tabs only the one open is printed. Not checked: Safari, Firefox.
+
+C15: `status: stub`, `growing` or `evergreen` in frontmatter is a badge beside the date; other values, which decisions and problem notes use, show nothing. The filter in the search comes with C10.
+
+Checked: a small vault in Chromium. No site's note has one of the three yet.
+
+C11: a site names the folders and tags that have a feed of their own, `feeds: ["blog/", "#topology"]`: `blog/index.xml` and `tags/topology/index.xml`, with the whole text of the ten newest notes. Formulas are MathML, a diagram is a link to the page, addresses have their host
+(`engine/src/lib/feedContent.ts`). Asked for by name, since every folder and tag of a site would be hundreds of files. The site's own `index.xml` is as before.
+
+Checked: tests; a small vault. Not checked: in a feed reader.
+
+C8: a note declares reading paths in its frontmatter, `path: ["[[Set]]", "[[Function]]"]`, or several by name. It lists their notes in order, and each of these has links to the one before and after, with its place in the path
+(`engine/src/lib/paths.ts`, `components/ReadingPaths.astro`). The parts count as links of the note that declares the path; a name that is no note is reported. No script; the style is loaded by the notes in a path.
+
+Checked: two tests and a small vault in Chromium. No site has a path yet; the stages and tracks of the wiki's Start Here could become some.
+
+C21: formulas and diagrams are copied as they are written. A selection has `$…$` in place of each formula; a formula that stands alone or a diagram shows a button for LaTeX and Typst, or TikZ, while the mouse is on it. The vault's macros (C3)
+are written out in the copy. The page has the language a formula is written in; `tex2typst` (20 KB) is loaded for the other one when asked (`engine/src/client/copySource.ts`, `copyButtons.ts`).
+
+Measured on the CT-ML Wiki: 0.9 KB of script on pages with formulas; the sources add 0.3 KB to a page (median, gzipped) and 3 % in all, at most 4.7 KB. CeTZ is not drawn: no note uses it, and Typst would fetch its package from another host.
+Checked: a selection, a formula in both languages and a diagram in Chromium. The translation is not always right: `\xrightarrow` came out as no Typst. Not checked: pasting into other programs; Safari, Firefox; touch.
+
+C12: in CI, a build adds a table to the job's summary: links to nothing published, notes that no note links to, notes without a link (`engine/src/lib/health.ts`). Elsewhere, a line in the log. Cards and symbols join it with D1 and E1.
+
+Checked: two tests; the CT-ML Wiki, which has none of the three. Not checked: the summary as GitHub shows it.
+
+C19: the preview of a link to a theorem, a citation, a list item or another block shows that block, under the title of its note, instead of the whole page. Links to headings and pages as before. It is one more function in
+`engine/src/client/preview.ts` (2.1 KB, loaded on use) and needs no fragments or anchor positioning: the page of the target is fetched, as it is anyway when it is followed. Symbols (C5) and later cards have it too.
+
+Checked: five kinds of links in Chromium. Not checked: Safari, Firefox. No preview for keyboard or touch, as before.
+
+C4: a bibliography from BibTeX or Hayagriva, citations in the text, the references below, and a note that lists all works with the notes that cite them ([[Q-ADR-0015 Citations as Pandoc writes them]], proposed;
+`engine/src/lib/bibliography.ts`, `transformers/citations.ts`). Previews of citations come with C19.
+
+Checked: five tests; Lenticulum.jl's `refs.bib` in a small vault: all 269 works, the names and titles of the 263 with authors as its own script writes them; the CT-ML Wiki as before. Not checked: a Hayagriva file of any size;
+the other sites. Lenticulum.jl goes on with its script until it is switched.
+
+C3: macros for every note of a vault, in `macros.tex` (KaTeX, MathJax) and `macros.typ` (Typst) in its root ([[Q-ADR-0014 Macros are a file of the vault]], proposed; `engine/src/lib/transformers/macros.ts`). With it C5, below. A vault without
+the files builds as before: the CT-ML Wiki's 533 files are the same but for the name of a stylesheet.
+
+Checked: five tests; a small vault with both files in Chromium. Not checked: a real vault with macros, since none has any; the other sites.
+
+C5: a symbol leads to its definition: the first link in the comment behind its macro. `notation: true` in a note lists what it uses, `notation: all` everything. In KaTeX's formulas only.
+
+A16: TikZ's fonts from the site (`engine/src/styles/tikz-fonts/`), so no page needs another host but for a comment thread. The 140 fonts of `node-tikzjax` are converted to woff2; a site gets those its diagrams name (the CT-ML Wiki: 21,
+372 KB), and a page loads those of its own. Items with a drawing are now `offline: true` ([[Q-SPEC-003 Items, Decks and Events]]). With it, the table of contents is hidden on narrow screens, as was meant.
+
+Checked: the wiki's 53 drawings on 51 pages, pixel for pixel as before in Chromium, without a request to another host; the size budget.
+Not checked: the other sites; Safari, Firefox; the learning app with a drawing and no network.
+
 F8: "don't know, keep it hidden", in the app (`MathStruct/Learning`). The answer and its pauses came with F6; now there is a list of what is open, with since when, how often tried and when it returns, and each can be
 tried before its day. An open item offers its hint before its solution. What an item requires is not offered yet: no note declares it (F9); until then the exercises' own links to the notes serve.
 

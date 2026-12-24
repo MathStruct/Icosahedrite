@@ -1,9 +1,11 @@
-import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
+import { appendFile, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AstroIntegration } from "astro"
 import type { IndexedNote } from "./lib/feeds"
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "./lib/files"
+import { healthOf, healthReport } from "./lib/health"
+import { writeSocialImages } from "./lib/socialImage"
 import { live } from "./lib/live"
 import {
   describeLost,
@@ -14,9 +16,10 @@ import {
   urlsOf,
   type Previous,
 } from "./lib/publishedUrls"
-import { indexStandIn } from "./lib/route"
+import { programFiles } from "./lib/programs"
+import { indexStandIn, ownPageFiles, routeOf } from "./lib/route"
 import { previewHandler } from "./lib/preview"
-import { siteFilesFromEnv, type SiteConfig } from "./lib/site"
+import { engineRoot, siteFilesFromEnv, type SiteConfig } from "./lib/site"
 
 async function* walk(dir: string): AsyncGenerator<string> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -44,6 +47,25 @@ export function folderPages(): AstroIntegration {
   }
 }
 
+/** the site's own pages (`pages`), built with the engine's Astro and served as its pages are */
+export function ownPages(site: SiteConfig): AstroIntegration {
+  return {
+    name: "icosahedrite:own-pages",
+    hooks: {
+      "astro:config:setup": async ({ injectRoute, updateConfig, logger }) => {
+        if (!site.pages) return
+        const pages = ownPageFiles(site.pages)
+        for (const [slug, file] of pages)
+          injectRoute({ pattern: `/${routeOf(slug) ?? ""}`, entrypoint: file, prerender: true })
+        updateConfig({
+          vite: { server: { fs: { allow: [engineRoot, site.pages, site.vault] } } },
+        })
+        logger.info(`${pages.size} pages of the site's own`)
+      },
+    },
+  }
+}
+
 /** writes what stands beside the pages (`src/lib/files.ts`); after `folderPages` */
 export function siteFiles(site: SiteConfig): AstroIntegration {
   return {
@@ -53,6 +75,12 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
         const out = fileURLToPath(dir)
         const attachments = await copyAttachments(site, out, (m) => logger.warn(m))
         await writeSiteFiles(site, out)
+        if (live.pictures.size) {
+          const bytes = await writeSocialImages(live.pictures, site.pageTitle, out)
+          logger.info(
+            `${live.pictures.size} pictures for shared links, ${Math.round(bytes / 1024)} KB`,
+          )
+        }
         // written by `src/pages/static/searchNotes.json.ts` for the index alone
         const source = path.join(out, "static/searchNotes.json")
         const notes = JSON.parse(await readFile(source, "utf8")) as IndexedNote[]
@@ -67,6 +95,13 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
             `links to nothing published, in ${live.brokenLinks.length} notes:\n` +
               live.brokenLinks.map((line) => `   ${line}`).join("\n"),
           )
+        const health = healthOf(live.index, live.brokenLinks, (slug) => live.translations.has(slug))
+        logger.info(
+          `of ${health.notes} notes, ${health.orphans.length} have no link to them and ` +
+            `${health.deadEnds.length} none to another`,
+        )
+        const summary = process.env.GITHUB_STEP_SUMMARY
+        if (summary) await appendFile(summary, healthReport(health, site.pageTitle) + "\n")
       },
     },
   }
@@ -117,8 +152,12 @@ export function livePreview(site: SiteConfig): AstroIntegration {
   return {
     name: "icosahedrite:live-preview",
     hooks: {
-      // a changed configuration restarts the server
-      "astro:config:setup": ({ addWatchFile }) => addWatchFile(siteFilesFromEnv().config),
+      // a changed configuration, or a module for program cards, restarts the server
+      "astro:config:setup": async ({ addWatchFile }) => {
+        addWatchFile(siteFilesFromEnv().config)
+        for (const file of await programFiles(site.flashcards))
+          addWatchFile(path.join(site.flashcards, file))
+      },
       "astro:server:setup": ({ server }) => {
         server.watcher.add(siteFilesFromEnv().config)
         server.middlewares.use(previewHandler(site))

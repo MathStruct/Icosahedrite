@@ -38,7 +38,7 @@ it):
 - **site:** `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
   e.g. `mathstruct.org/Sophia`), `locale`, `ignorePatterns` (added to `private`, `.obsidian`,
   `.tikz-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
-  or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `peoplePages`,
+  or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `feeds`, `peoplePages`,
   `addedPaths` (what the site's own script adds after the build, so that links there count as working),
   `removedPaths` (published URLs that are to go);
 - **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark`,
@@ -67,6 +67,8 @@ Notes are markdown with optional YAML frontmatter. The full counts per site are 
 | markdown links to notes `[a](b)`, images `![](…)` | five | |
 | block ids `^id` | LenticulumLM, Lenticulum.jl (292 uses) | link targets |
 | ` ```typst ` fences | mathstruct.org | Typst |
+| `macros.tex`, `macros.typ` in the vault's root; `notation: true` or `all` in frontmatter | none yet | [[Q-ADR-0014 Macros are a file of the vault]]: macros for every note, symbols that lead to their definitions, a list of them |
+| `[@key]`, `@key` for a work of the site's bibliography (option `bibliography`, `bibliography.bib` in the vault); `bibliography: all` in frontmatter | none yet | [[Q-ADR-0015 Citations as Pandoc writes them]] |
 | embeds `![[…]]` | Moonkale, CT-ML Wiki (6 uses) | Obsidian embeds |
 | comments `%%…%%` | mathstruct.org (5 uses) | removed from the output |
 | task lists | Moonkale (16 uses) | GFM |
@@ -106,7 +108,7 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 
 ### §5 Emitted files besides pages
 
-`sitemap.xml`; `index.xml` (RSS, unless `rss: false`); `CNAME` (if `cname`); `favicon.ico`;
+`sitemap.xml`; `index.xml` (RSS, unless `rss: false`) and one per folder or tag in `feeds`; `CNAME` (if `cname`); `favicon.ico`;
 `static/` (the engine's and the site's); the vault's attachments (images, PDFs) at their paths;
 `pagefind/` (the search index, which the other sites' search reads too); `static/graph.json` and
 `static/explorer.json`; `static/urls.json`, which the next build reads (C13);

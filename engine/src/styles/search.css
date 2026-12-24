@@ -33,6 +33,32 @@
     }
   }
 
+  & > .facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0 1.2rem 0.7rem;
+    &:empty {
+      display: none;
+    }
+    & > button {
+      padding: 0.15rem 0.6rem;
+      border: 1px solid var(--ms-line-strong);
+      border-radius: 999px;
+      font: 0.72rem var(--codeFont);
+      color: var(--tertiary);
+      background: none;
+      cursor: pointer;
+      &:hover,
+      &[aria-pressed="true"] {
+        border-color: var(--dark);
+        color: var(--dark);
+      }
+      &[aria-pressed="true"] {
+        background: var(--highlight);
+      }
+    }
+  }
   .results {
     overflow-y: auto;
     overscroll-behavior: contain;

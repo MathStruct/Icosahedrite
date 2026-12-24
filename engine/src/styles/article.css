@@ -39,6 +39,12 @@ article {
     text-decoration: underline 1px dotted var(--tertiary);
     text-underline-offset: 0.22em;
   }
+  a.lean {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--ms-line-strong);
+    border-radius: 999px;
+    font: 0.72rem var(--codeFont);
+  }
   .external-icon {
     height: 1ex;
     margin: 0 0.15em;

@@ -19,6 +19,15 @@ import rehypeMathjax from "rehype-mathjax/svg"
 import { SKIP, visit } from "unist-util-visit"
 import { VFile } from "vfile"
 import { useFeature } from "./data"
+import type { LinkContext } from "./links"
+import {
+  expandMacros,
+  katexMacros,
+  linkDefinitions,
+  mathjaxMacros,
+  noMacros,
+  type Macros,
+} from "./macros"
 
 export type MathEngine = "katex" | "mathjax" | "typst"
 
@@ -26,6 +35,9 @@ export interface MathOptions {
   /** the engines tried in order (default KaTeX) */
   engines: MathEngine[]
   katexOptions?: Omit<KatexOptions, "macros" | "output">
+  /** the vault's own (default none); symbols link to their definitions if `links` is given */
+  macros?: Macros
+  links?: LinkContext
   /** log each note that uses more than one engine */
   warnOnMixed?: boolean
 }
@@ -159,8 +171,14 @@ function replaceScope(target: MathTarget, replacement: ElementContent[]) {
 async function renderWithTypst(
   target: MathTarget,
   transform: Transformer,
+  preamble: string,
 ): Promise<ElementContent[] | null> {
-  const isolated: Root = { type: "root", children: [target.scope] }
+  const scope = preamble ? structuredClone(target.scope) : target.scope
+  if (preamble)
+    visit(scope, "text", (node) => {
+      node.value = `${preamble}\n${node.value}`
+    })
+  const isolated: Root = { type: "root", children: [scope] }
   // a rejected compile is routine here (it identifies LaTeX), but the compiler prints it
   const consoleError = console.error
   console.error = () => {}
@@ -172,11 +190,39 @@ async function renderWithTypst(
     console.error = consoleError
   }
   const rendered = isolated.children as ElementContent[]
-  if (rendered.length === 1 && rendered[0] === target.scope) return null
+  if (rendered.length === 1 && rendered[0] === scope) return null
   if (rendered.some((n) => n.type === "element" && classesOf(n).includes("typst-error"))) {
     return null
   }
   return rendered
+}
+
+/** a formula with its gaps, which its page does not say (`../anki.ts`) */
+export const gappedSource = (node: Element) =>
+  (node.data as { gapped?: string } | undefined)?.gapped
+
+/** the formulas in holders that have what they were written as, for copying (`client/copySource.ts`) */
+function withSource(targets: MathTarget[], sourceOfTarget: (target: MathTarget) => string) {
+  const holders = targets.map((target) => {
+    const gapped = sourceOfTarget(target)
+    const dataTex = gapped.replace(/\\cloze(?![a-zA-Z])\s*/g, "")
+    const holder: Element = {
+      ...{ type: "element", tagName: "span", properties: {} },
+      children: [target.scope],
+    }
+    replaceScope(target, [holder])
+    return { holder, dataTex, gapped, parent: target.parent }
+  })
+  return () => {
+    for (const { holder, dataTex, gapped, parent } of holders) {
+      const [first] = holder.children
+      if (first?.type === "element" && !classesOf(first).includes("katex-error")) {
+        first.properties.dataTex = dataTex
+        if (gapped !== dataTex) first.data = { ...first.data, gapped } as Element["data"]
+      }
+      parent.children.splice(parent.children.indexOf(holder), 1, ...holder.children)
+    }
+  }
 }
 
 function mathError(target: MathTarget, source: string): ElementContent {
@@ -210,6 +256,8 @@ function hasClass(tree: Root, name: string): boolean {
 
 export function rehypeMath(opts: MathOptions) {
   const warnOnMixed = opts.warnOnMixed ?? true
+  const { tex, typst: preamble } = opts.macros ?? noMacros
+  const texMacros = katexMacros(tex, Boolean(opts.links))
   // built on first use: the Typst compiler is expensive and most pages never need it
   const renderers: Partial<Record<MathEngine, Transformer>> = {}
   const rendererFor = (engine: MathEngine): Transformer =>
@@ -221,7 +269,7 @@ export function rehypeMath(opts: MathOptions) {
         (
           rehypeKatex({
             output: "html",
-            macros: { ...clozeMacro },
+            macros: { ...texMacros, ...clozeMacro },
             trust,
             ...(opts.katexOptions ?? {}),
           }) as Transformer
@@ -230,7 +278,7 @@ export function rehypeMath(opts: MathOptions) {
       mathjax: () =>
         // the types leave out MathJax's own option
         rehypeMathjax({
-          tex: { macros: { cloze: ["\\class{gap}{#1}", 1] } } as object,
+          tex: { macros: { ...mathjaxMacros(tex), cloze: ["\\class{gap}{#1}", 1] } } as object,
         }) as Transformer,
     }[engine]())
 
@@ -251,8 +299,10 @@ export function rehypeMath(opts: MathOptions) {
           lastResortCount++
           continue
         }
-        const rendered = await renderWithTypst(target, transform)
+        const rendered = await renderWithTypst(target, transform, preamble)
         if (rendered) {
+          const [svg] = rendered
+          if (svg.type === "element") svg.properties.dataTypst = source.trim()
           replaceScope(target, rendered)
           typstCount++
         } else if (target.fence || !lastResort) {
@@ -266,7 +316,13 @@ export function rehypeMath(opts: MathOptions) {
     }
 
     if (lastResort) {
+      const rest = targets.filter(({ parent, scope }) =>
+        (parent.children as ElementContent[]).includes(scope),
+      )
+      const keepSource = withSource(rest, ({ code }) => expandMacros(sourceOf(code).trim(), tex))
       await rendererFor(lastResort)(tree, file)
+      keepSource()
+      if (opts.links) linkDefinitions(tree, file.data.slug ?? "", tex, opts.links)
       if (typstCount < targets.length) useFeature(file.data, lastResort)
     }
     if (hasClass(tree, "katex-error")) file.message("KaTeX could not render a formula")

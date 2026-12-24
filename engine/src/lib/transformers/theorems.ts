@@ -217,7 +217,15 @@ export const localeOf = (
  * The count, and the label before the text. After the block ids and the links, before math: the
  * formulas in a name are rendered with the rest, in the tree and in `file.data.theorems` alike.
  */
-export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; locale: string }) {
+export function rehypeTheorems({
+  engines,
+  locale,
+  macros,
+}: {
+  engines: MathEngine[]
+  locale: string
+  macros?: Record<string, string>
+}) {
   return () => (tree: Hast, file: VFile) => {
     const found: Element[] = []
     visit(tree, "element", (node) => {
@@ -319,7 +327,7 @@ export function rehypeTheorems({ engines, locale }: { engines: MathEngine[]; loc
         file.message(`the id ^${id} is used twice`)
       content.properties.id = id
       blocks[id] = node
-      const html = inlineHtml(theoremLabel({ kind, number, name }, own), typst)
+      const html = inlineHtml(theoremLabel({ kind, number, name }, own), { typst, macros })
       theorems[id] = { kind, number, name: label.children, label: html }
     }
     file.data.blocks = blocks

@@ -8,27 +8,38 @@ import type { CollectionEntry } from "astro:content"
 import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url"
 import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
 import Backlinks from "../components/Backlinks.astro"
+import BranchBanner from "../components/BranchBanner.astro"
 import Breadcrumbs from "../components/Breadcrumbs.astro"
 import Comments from "../components/Comments.astro"
 import ContentMeta from "../components/ContentMeta.astro"
 import Controls from "../components/Controls.astro"
 import CopyButtons from "../components/CopyButtons.astro"
+import CopySource from "../components/CopySource.astro"
 import Diagrams from "../components/Diagrams.astro"
 import Explorer from "../components/Explorer.astro"
 import Footer from "../components/Footer.astro"
 import Graph from "../components/Graph.astro"
 import LanguageSwitch from "../components/LanguageSwitch.astro"
 import PageTitle from "../components/PageTitle.astro"
+import Programs from "../components/Programs.astro"
+import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
+import Relations from "../components/Relations.astro"
+import SeeAlso from "../components/SeeAlso.astro"
+import SplitPane from "../components/SplitPane.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import TagList from "../components/TagList.astro"
 import Tabs from "../components/Tabs.astro"
 import { unescapeHTML } from "../lib/escape"
-import { absoluteUrl } from "../lib/feeds"
+import { absoluteUrl, extraFeeds } from "../lib/feeds"
+import { live } from "../lib/live"
 import { loadSite, splitBaseUrl } from "../lib/site"
+import { stringsFor } from "../lib/strings"
 import { translationLocales } from "../lib/transformers/translations"
 import { siteShell } from "../siteShell"
 import { stylesheets } from "../styles"
+import pathsCss from "../styles/paths.css?url"
+import splitCss from "../styles/split.css?url"
 import listingCss from "../styles/listing.css?url"
 import "../styles/base.css"
 import "../styles/article.css"
@@ -43,9 +54,11 @@ interface Props {
   features?: readonly string[]
   /** a folder or tag page, whose slot `listing` has the entries */
   isListing?: boolean
+  /** needs the width of the right column */
+  isWide?: boolean
 }
 
-const { title, slug, note, isListing = false } = Astro.props
+const { title, slug, note, isListing = false, isWide = false } = Astro.props
 const site = loadSite()
 const { base } = splitBaseUrl(site.baseUrl)
 const shell = await siteShell()
@@ -61,9 +74,16 @@ if (translation && crumbs.length) crumbs[crumbs.length - 1].title = title
 const features = [...(note?.data.features ?? []), ...(Astro.props.features ?? [])]
 const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? []))
 if (isListing) styles.add(listingCss)
+const rail = isNote ? note?.data.rail : undefined
+if (rail || isWide) styles.add(splitCss)
+const relations = isNote ? shell.relations(slug) : []
+if (relations.length) for (const href of stylesheets.cards) styles.add(href)
+const paths = shell.paths(slug)
+if (paths.places.length) styles.add(pathsCss)
 
 // a translation has its own words and dates around it too
 const locale = translation ? translationLocales[translation.lang] : site.locale
+const strings = stringsFor(locale)
 const lang = typeof frontmatter.lang === "string" ? frontmatter.lang : site.locale.split("-")[0]
 const classes = Array.isArray(frontmatter.cssclasses) ? frontmatter.cssclasses : []
 // the frontmatter's description as written, else the one the pipeline found
@@ -89,6 +109,8 @@ const prefetch = JSON.stringify({
     },
   ],
 })
+const feed = extraFeeds(site.feeds).find((feed) => feed.page === slug)
+const ogImage = live.pictures.has(slug) ? `static/og/${slug}.png` : "static/og-image.png"
 const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
 ---
 
@@ -104,13 +126,24 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     <meta property="og:type" content="website" />
     {ogDescription && <meta property="og:description" content={ogDescription} />}
     {slug !== "404" && <meta property="og:url" content={absoluteUrl(slug, site.baseUrl)} />}
-    <meta property="og:image" content={absoluteUrl("static/og-image.png", site.baseUrl)} />
+    <meta property="og:image" content={absoluteUrl(ogImage, site.baseUrl)} />
     <meta name="twitter:card" content="summary_large_image" />
+    {site.branch && <meta name="robots" content="noindex" />}
     <meta name="generator" content="icosahedrite" />
     <link rel="icon" href={`${base}/static/icon.png`} />
     {
       site.rss && (
         <link rel="alternate" type="application/rss+xml" title="RSS Feed" href={`${base}/index.xml`} />
+      )
+    }
+    {
+      feed && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={strings.feedOf(title)}
+          href={`${base}/${feed.file}`}
+        />
       )
     }
     {[inter, interTight].map((font) => (
@@ -128,7 +161,17 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     </script>
   </head>
   <body data-slug={slug}>
-    <div class="page">
+    {
+      site.branch && (
+        <BranchBanner
+          branch={site.branch.name}
+          home={splitBaseUrl(site.branch.home).base}
+          slug={slug}
+          locale={locale}
+        />
+      )
+    }
+    <div class:list={["page", { split: rail, compares: isWide }]}>
       <div class="left sidebar">
         <PageTitle />
         <Controls locale={locale} />
@@ -149,6 +192,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
             </article>
           )
         }
+        <ReadingPaths {...paths} locale={locale} />
         <slot name="listing" />
         {
           site.comments &&
@@ -159,6 +203,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
         }
       </main>
       <div class="right sidebar">
+        {rail && <SplitPane locale={locale} />}
         {
           isNote && (
             <>
@@ -166,7 +211,15 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
               {/* a translation is not in the graph */}
               {note && !translation && <Graph locale={locale} />}
               <TableOfContents toc={note?.data.toc} locale={locale} />
+              {rail ? (
+                <section class="rail" aria-label={strings.relations}>
+                  <Fragment set:html={rail} />
+                </section>
+              ) : (
+                <Relations relations={relations} locale={locale} />
+              )}
               <Backlinks notes={shell.backlinks(slug)} locale={locale} />
+              <SeeAlso notes={shell.seeAlso(slug)} locale={locale} />
             </>
           )
         }
@@ -174,6 +227,8 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
       <Footer locale={locale} />
     </div>
     {features.includes("code") && <CopyButtons locale={locale} />}
+    {features.some((f) => /^(katex|typst|mathjax|tikz)$/.test(f)) && <CopySource locale={locale} />}
+    {features.includes("programs") && <Programs locale={locale} />}
     {features.includes("tabs") && <Tabs />}
     {features.includes("mermaid") && <Diagrams locale={locale} />}
   </body>

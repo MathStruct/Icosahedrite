@@ -76,7 +76,7 @@ document.addEventListener("pointerover", ({ target, pointerType, clientX, client
   clearTimeout(timer)
   if (pointerType !== "mouse" || !(target instanceof Element)) return
   const link = target.closest<HTMLAnchorElement>(
-    ".center a.internal, .section-ul h3 > a, .backlinks a, .recent-notes li > a",
+    ".center a.internal, a.citation, .section-ul h3 > a, .backlinks a, .recent-notes li > a",
   )
   if (link)
     timer = window.setTimeout(

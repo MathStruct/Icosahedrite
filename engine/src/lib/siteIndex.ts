@@ -4,6 +4,8 @@
  * (`a/index` for a folder's page).
  */
 import { publishedFiles } from "./brokenLinks"
+import { cardLists, placeOf } from "./cards"
+import type { Edge } from "./edges"
 import { buildListings } from "./listing"
 import { resolve, type LinkTarget } from "./references"
 import type { SiteConfig } from "./site"
@@ -21,6 +23,8 @@ export interface IndexInput extends Partial<LinkTarget> {
   links: readonly string[]
   /** the words around its links, as HTML, by the slug linked to */
   linkContexts?: Readonly<Record<string, string>>
+  /** the keys of the works it cites */
+  citations?: readonly string[]
   translation?: unknown
 }
 
@@ -40,6 +44,12 @@ export interface SiteIndex {
   readonly backlinks: ReadonlyMap<string, readonly Backlink[]>
   /** each note's title, blocks and theorems, for the links to them (`references.ts`) */
   readonly targets: ReadonlyMap<string, LinkTarget>
+  /** the notes that cite a work, by its key and by title */
+  readonly citedBy: ReadonlyMap<string, readonly { slug: string; title: string }[]>
+  /** the typed edges, by the page or card that has them (`edges.ts`) */
+  readonly edges: ReadonlyMap<string, readonly Edge[]>
+  /** where each card is shown, `cards/<tag>#<id>`, by its slug `cards/<id>` */
+  readonly cards: ReadonlyMap<string, string>
   /** the files that the build publishes (`brokenLinks.ts`) */
   readonly files: ReadonlySet<string>
 }
@@ -49,6 +59,7 @@ export function linkIndex(
   notes: readonly IndexInput[],
   redirects: ReadonlyMap<string, string>,
   base: string,
+  edges: SiteIndex["edges"] = new Map(),
 ): Omit<SiteIndex, "files"> {
   const targets = new Map(
     notes.map(({ slug, title, blocks = {}, theorems = {}, features = [] }) => [
@@ -69,6 +80,7 @@ export function linkIndex(
       const context = note.linkContexts?.[slug]
       if (context && !contexts.has(target)) contexts.set(target, fillContext(context, labelOf))
     }
+    for (const { to } of edges.get(note.slug) ?? []) targets.add(to)
     links.set(note.slug, [...targets])
     if (note.translation) continue
     for (const target of targets) {
@@ -87,24 +99,50 @@ export function linkIndex(
         .map(({ from, context }) => (context ? { from, context } : { from })),
     ]),
   )
-  return { redirects, links, backlinks, targets }
+  const citedBy = new Map<string, { slug: string; title: string }[]>()
+  for (const { slug, title, citations = [], translation } of notes) {
+    if (translation) continue
+    for (const key of citations) {
+      const others = citedBy.get(key)
+      if (others) others.push({ slug, title })
+      else citedBy.set(key, [{ slug, title }])
+    }
+  }
+  for (const those of citedBy.values()) those.sort((a, b) => compare(a.title, b.title))
+  return { redirects, links, backlinks, targets, citedBy, edges, cards: new Map() }
 }
 
 export async function buildSiteIndex(
   notes: readonly IndexInput[],
-  site: Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths">,
+  site: Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths"> &
+    Partial<Pick<SiteConfig, "feeds">>,
   base: string,
   out?: string,
+  cards: readonly IndexInput[] = [],
+  edges: SiteIndex["edges"] = new Map(),
+  /** the slugs of further pages */
+  more: readonly string[] = [],
 ): Promise<SiteIndex> {
   const listings = buildListings(
     notes.map(({ slug: id, ...data }) => ({ id, data })),
     base,
   )
-  const redirects = new Map(
-    listings.redirects.map(({ slug, href }) => [slug, slugOfUrl(href, base)]),
+  const redirects = new Map([
+    ...listings.redirects.map(({ slug, href }) => [slug, slugOfUrl(href, base)] as const),
+    ...cards.flatMap(({ slug, aliases }) => aliases.map((alias) => [alias, slug] as const)),
+  ])
+  const files = await publishedFiles(listings, site, out)
+  const lists = cardLists(
+    cards.map(({ slug, title, tags }) => ({
+      ...{ slug, title },
+      frontmatter: { title, tags: [...tags] },
+    })),
   )
+  for (const slug of more) files.add(`${slug}.html`)
+  for (const { slug } of lists) files.add(`${slug}.html`)
   return {
-    ...linkIndex(notes, redirects, base),
-    files: await publishedFiles(listings, site, out),
+    ...linkIndex([...notes, ...cards], redirects, base, edges),
+    cards: new Map(cards.map(({ slug, tags }) => [slug, placeOf(slug, tags)])),
+    files,
   }
 }

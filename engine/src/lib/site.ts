@@ -29,12 +29,33 @@ interface Options {
   ignorePatterns: string[]
   /** the math engines, tried in order per formula: `katex`, `typst`, `mathjax` (default KaTeX) */
   math: string | string[]
+  /** BibTeX (`.bib`) or Hayagriva (`.yaml`) files of the works that notes cite, relative to the site's
+   * directory (default `bibliography.bib` and `bibliography.yaml` in the vault, if they exist) */
+  bibliography?: string[]
   /** where a page's dates come from, in order (default frontmatter, git, filesystem) */
   dateSources: DateSource[]
   /** the date a note is listed and fed by (default `modified`; a blog wants `created`) */
   defaultDateType: keyof Dates
   /** write an RSS feed, `index.xml` (default true) */
   rss: boolean
+  /** folders (`blog/`) and tags (`#topology`) with a feed of their own beside the site's, with the
+   * whole text of the notes: `blog/index.xml`, `tags/topology/index.xml` (default none) */
+  feeds: string[]
+  /** show the cards and pages that a page has a typed edge to beside it, wide enough to read, and
+   * not only their names; a page says so itself with `layout: split` or `layout: plain` (default false) */
+  split: boolean
+  /** how many notes a page names that belong with it by the links and tags they share, and have no
+   * link to it (default 0) */
+  related: number
+  /** make a picture for each page, which is shown where the page is shared: its title with its first
+   * diagram or formula; else all pages have `static/og-image.png` (default false) */
+  socialImages: boolean
+  /** the code that the notes are about: names of symbols and files in it become links, and symbols
+   * get pages with their docstrings (`code.ts`) */
+  code?: CodeOptions
+  /** the site's own pages, a folder with `src/pages/` of Astro files and `public/`, from
+   * `site.config.ts`: each stands in place of the note at its address */
+  pages?: string
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
@@ -90,12 +111,16 @@ export interface SitePaths {
   /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon):
    * `static` of the site's directory, which need not exist */
   static: string
+  /** its modules for program cards, `flashcards` of the site's directory, which need not exist */
+  flashcards: string
 }
 
 export type SiteConfig = Options &
   SitePaths & {
     /** the configured `baseUrl`, also in a preview build: what the ids of items begin with */
     siteUrl: string
+    /** set in the preview of a branch: its name and the address of the site itself */
+    branch?: { name: string; home: string }
   }
 
 /** the MathStruct sites whose search index is that of this engine */
@@ -124,6 +149,10 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   dateSources: ["frontmatter", "git", "filesystem"],
   defaultDateType: "modified",
   rss: true,
+  feeds: [],
+  split: false,
+  related: 0,
+  socialImages: false,
   cname: false,
   peoplePages: defaultPeoplePages,
   footerLinks: {},
@@ -135,6 +164,17 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   searchSites: mathstructSites,
   addedPaths: [],
   removedPaths: [],
+}
+
+export interface CodeOptions {
+  /** the repository's address, e.g. `https://github.com/MathStruct/Lenticulum.jl` */
+  repo: string
+  /** where it is checked out, from `site.config.ts`; without it the build fetches `ref` */
+  dir?: string
+  /** the branch, tag or commit to fetch (default the repository's own branch) */
+  ref?: string
+  /** the files read, as patterns: `lib/*\/src/**\/*.jl` */
+  sources: string[]
 }
 
 type Check = [expected: string, holds: (value: unknown) => boolean]
@@ -168,9 +208,30 @@ const checks: Record<keyof Options, Check> = {
     `${engine[0]}, or a list of them`,
     (v) => engine[1](v) || (Array.isArray(v) && v.length > 0 && v.every(engine[1])),
   ],
+  bibliography: texts,
   dateSources: listOf(oneOf("frontmatter", "git", "filesystem")),
   defaultDateType: oneOf("created", "modified", "published"),
   rss: flag,
+  feeds: [
+    "a list of folders (`blog/`) and tags (`#topology`)",
+    (v) =>
+      Array.isArray(v) && v.every((f) => typeof f === "string" && /^#[^/#].*|^[^/#].*\/$/.test(f)),
+  ],
+  split: flag,
+  related: [
+    "a number from 0 to 20",
+    (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 20,
+  ],
+  socialImages: flag,
+  code: [
+    "an object with a `repo`, a list `sources`, and maybe `dir` and `ref`",
+    (v) =>
+      fields("repo")[1](v) &&
+      isObject(v) &&
+      texts[1](v.sources) &&
+      [v.dir, v.ref].every((given) => given === undefined || typeof given === "string"),
+  ],
+  pages: text,
   cname: flag,
   peoplePages: text,
   footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],
@@ -212,6 +273,15 @@ export function siteFilesFromEnv(env = process.env) {
   }
 }
 
+/** a site's options for the preview of a branch, at `b/<branch>` of the site (`mathstruct/branches.sh`) */
+export const onBranch = <T extends Pick<Options, "baseUrl">>(options: T, branch: string) => ({
+  ...options,
+  baseUrl: `${options.baseUrl.replace(/\/+$/, "")}/b/${branch.replace(/[^A-Za-z0-9._-]/g, "-")}`,
+  commentsEnabled: false,
+  socialImages: false,
+  cname: false,
+})
+
 /** reads a site's configuration; a preview build is published at `SITE_BASEURL` instead */
 export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> {
   const { dir, vault, config } = files
@@ -219,11 +289,29 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
   // read anew each time: the dev server reads it again when it has changed
   const module = await import(/* @vite-ignore */ `${pathToFileURL(config)}?${Date.now()}`)
   try {
-    const options = siteOptions(module.default)
+    let options = siteOptions(module.default)
     const siteUrl = options.baseUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")
     if (process.env.SITE_BASEURL) options.baseUrl = process.env.SITE_BASEURL
+    const branch = process.env.SITE_BRANCH
+    const home = options.baseUrl
+    if (branch) options = onBranch(options, branch)
     const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
-    return { ...options, siteUrl, vault, tikzCache, static: own }
+    const { code, pages } = options
+    if (pages) options.pages = path.resolve(dir, pages)
+    if (code?.dir) options.code = { ...code, dir: path.resolve(dir, code.dir) }
+    const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
+    for (const file of bibliography ?? [])
+      if (!existsSync(file)) throw new Error(`there is no bibliography ${file}`)
+    return {
+      ...options,
+      branch: branch ? { name: branch, home } : undefined,
+      bibliography,
+      siteUrl,
+      vault,
+      tikzCache,
+      static: own,
+      flashcards: path.join(dir, "flashcards"),
+    }
   } catch (error) {
     throw new Error(`${config}: ${(error as Error).message}`)
   }

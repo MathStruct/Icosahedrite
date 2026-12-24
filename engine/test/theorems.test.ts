@@ -52,7 +52,7 @@ test("a theorem begins with its label and is one element with its id", async () 
     html,
     /<div class="theorem" id="lem-1">\s*<p><strong>Lemma 2\.<\/strong> Text\. ?<\/p>\s*<\/div>/,
   )
-  assert.doesNotMatch(html, /\^|callout|data-/)
+  assert.doesNotMatch(html, /\^|callout|data-(?!tex)/)
   assert.deepEqual(features, ["katex", "theorems"])
 })
 
@@ -96,11 +96,14 @@ test("a link without a text of its own is named after the theorem, from anywhere
   )
   assert.match(
     page("A").html,
-    /y <a href="#thm-X"[^>]*>Theorem 2 \(On <span class="katex">.*<\/span> and B\)<\/a>/,
+    /y <a href="#thm-X"[^>]*>Theorem 2 \(On <span class="katex"[^>]*>.*<\/span> and B\)<\/a>/,
   )
   const { html, features } = page("B")
   const [first, second, mine] = linksIn(html)
-  assert.match(first, /^\/S\/A#thm-X Theorem 2 \(On <span class="katex">.*and B\) in <em>A<\/em>$/)
+  assert.match(
+    first,
+    /^\/S\/A#thm-X Theorem 2 \(On <span class="katex"[^>]*>.*and B\) in <em>A<\/em>$/,
+  )
   assert.equal(second, first)
   assert.equal(mine, "/S/A#thm-X mine")
   // the formula in the name needs its stylesheet here
@@ -166,7 +169,7 @@ test("proofs, hints and solutions fold; only a proof is open unless told otherwi
     ),
     ["Proof open", "Proof of (1)", "Hint", "Solution 3.3 open"],
   )
-  assert.doesNotMatch(html, /callout|data-/)
+  assert.doesNotMatch(html, /callout|data-(?!tex)/)
   assert.deepEqual(features, ["katex", "theorems"])
 })
 
@@ -199,7 +202,7 @@ test("a fold's id is on its text, which a browser opens it for", async () => {
   })
   assert.match(page("A").html, /<\/summary><div id="s">.*<\/summary><div id="p">\s*<p>b ?<\/p>/s)
   const [solution, proof] = linksIn(page("B").html)
-  assert.match(solution, /^\/S\/A#s Lösung of <span class="katex">.* in <em>A<\/em>$/)
+  assert.match(solution, /^\/S\/A#s Lösung of <span class="katex"[^>]*>.* in <em>A<\/em>$/)
   assert.equal(proof, "/S/A#p Beweis in <em>A</em>")
 })
 
@@ -220,7 +223,7 @@ test("a flashcard with a title folds under it; its hint is outside the back", as
   const { html, features } = page("A")
   assert.match(
     html,
-    /^<details class="fold"><summary><strong>3 laws of <span class="katex">.*\?<\/strong><\/summary><div id="c">\s*<p>Back\.<\/p>\s*<\/div><\/details>/s,
+    /^<details class="fold"><summary><strong>3 laws of <span class="katex"[^>]*>.*\?<\/strong><\/summary><div id="c">\s*<p>Back\.<\/p>\s*<\/div><\/details>/s,
   )
   const withHint =
     /<div class="flashcard"><details class="fold" open><summary><strong>Front<\/strong><\/summary><div id="d">\s*<p>Back\.<\/p>\s*<\/div><\/details><details class="fold"><summary><strong>Hint<\/strong>/
@@ -229,7 +232,7 @@ test("a flashcard with a title folds under it; its hint is outside the back", as
   const b = page("B").html
   assert.match(b, withHint)
   const [front, second] = linksIn(b)
-  assert.match(front, /^\/S\/A#c 3 laws of <span class="katex">.*\? in <em>A<\/em>$/)
+  assert.match(front, /^\/S\/A#c 3 laws of <span class="katex"[^>]*>.*\? in <em>A<\/em>$/)
   assert.equal(second, "/S/A#d Front in <em>A</em>")
   assert.deepEqual(notes.get("A")!.messages, [])
 })

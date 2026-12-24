@@ -1,0 +1,57 @@
+---
+/** on a preview of a branch (C20): what it is, and the same page on the site or another branch */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  branch: string
+  /** the path of the site itself */
+  home: string
+  slug: string
+  locale: string
+}
+const { branch, home, slug, locale } = Astro.props
+const strings = stringsFor(locale)
+---
+
+<div class="branch-banner" data-home={home} data-page={slug === "404" ? "index" : slug}>
+  <label>
+    {strings.previewOf}
+    <select>
+      <option value="">{strings.publishedSite}</option>
+      <option selected>{branch}</option>
+    </select>
+  </label>
+</div>
+
+<script>
+  import "../client/branches"
+</script>
+
+<style is:global>
+  .branch-banner {
+    position: fixed;
+    inset: auto 0 1rem;
+    z-index: 5;
+    width: fit-content;
+    max-width: calc(100vw - 2rem);
+    margin: 0 auto;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--ms-line-strong);
+    border-radius: 2rem;
+    background: var(--light);
+    font-size: 0.85rem;
+    & select {
+      max-width: 14rem;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: 0.8rem var(--codeFont);
+    }
+    & option {
+      background: var(--light);
+    }
+    @media print {
+      display: none;
+    }
+  }
+</style>

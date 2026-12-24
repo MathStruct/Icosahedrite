@@ -1,0 +1,37 @@
+---
+/** the typed edges of a page, by type (`lib/edges.ts`) */
+import type { Relation } from "../lib/edges"
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+  relations: Relation[]
+}
+
+const { relations } = Astro.props
+const strings = stringsFor(Astro.props.locale)
+---
+
+{
+  relations.length > 0 && (
+    <nav class="backlinks panel related" aria-labelledby="related">
+      <h2 class="panel-title" id="related">
+        {strings.relations}
+      </h2>
+      <dl class="relations">
+        {relations.map(({ type, label, items }) => (
+          <>
+            <dt data-type={type}>{label}</dt>
+            {items.map(({ title, href, note, compare }) => (
+              <dd>
+                <a href={href}>{title}</a>
+                {note && <span> – {note}</span>}
+                {compare && <a class="compare-link" href={compare}>{strings.compare}</a>}
+              </dd>
+            ))}
+          </>
+        ))}
+      </dl>
+    </nav>
+  )
+}

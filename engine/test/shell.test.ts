@@ -11,6 +11,7 @@ const site = {
   vault: "",
   static: "",
   tikzCache: "",
+  flashcards: "",
   siteUrl: "mathstruct.org/Site",
 }
 const none = { backlinks: new Map() }

@@ -9,12 +9,14 @@ import { globby } from "globby"
 import isAbsoluteUrl from "is-absolute-url"
 import path from "node:path"
 import { visit } from "unist-util-visit"
+import { extraFeeds } from "./feeds"
 import { attachments, engineStatic } from "./files"
 import type { buildListings } from "./listing"
 import type { SlugIndex } from "./path"
 import type { SiteConfig } from "./site"
 
-type Site = Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths">
+type Site = Pick<SiteConfig, "vault" | "ignorePatterns" | "static" | "rss" | "addedPaths"> &
+  Partial<Pick<SiteConfig, "feeds">>
 
 /** the files of the built site that a note can link to, pages as `<slug>.html` */
 export async function publishedFiles(
@@ -43,6 +45,7 @@ export async function publishedFiles(
     "favicon.ico",
     "sitemap.xml",
     ...(site.rss ? ["index.xml"] : []),
+    ...extraFeeds(site.feeds ?? []).map(({ file }) => file),
   ])
 }
 
@@ -77,12 +80,17 @@ export interface LinkCheck {
   files: ReadonlySet<string>
   base: string
   addedPaths?: readonly string[]
+  /** whether a slug is a card or a name of one, which leads to its place in a list */
+  isCard?: (slug: string) => boolean
 }
 
 const media = new Set(["img", "video", "audio", "iframe"])
 
 /** the target of an internal link or resource that is not published */
-function brokenTarget(node: Element, { files, base, addedPaths }: LinkCheck): string | undefined {
+function brokenTarget(
+  node: Element,
+  { files, base, addedPaths, isCard }: LinkCheck,
+): string | undefined {
   const url =
     node.tagName === "a"
       ? node.properties.href
@@ -92,7 +100,7 @@ function brokenTarget(node: Element, { files, base, addedPaths }: LinkCheck): st
   if (typeof url !== "string" || url.startsWith("#") || isAbsoluteUrl(url, { httpOnly: false }))
     return
   const target = pathOf(url, base)
-  return isPublished(target, files, addedPaths) ? undefined : target
+  return isPublished(target, files, addedPaths) || isCard?.(target) ? undefined : target
 }
 
 /** the targets of a note's links, images and embeds that are not published, each once */
