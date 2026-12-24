@@ -8,6 +8,7 @@ import { watch, type FSWatcher } from "node:fs"
 import path from "node:path"
 import type { Ambiguous } from "./publishedUrls"
 import type { IndexedNote } from "./feeds"
+import type { SocialImage } from "./socialImage"
 import type { Learning } from "./items"
 import type { SiteIndex } from "./siteIndex"
 
@@ -51,6 +52,8 @@ interface Live {
   tikzFonts: Set<string>
   /** the characters in formulas by KaTeX */
   mathCharacters: Set<string>
+  /** what the pictures of the pages show, by slug (`socialImage.ts`) */
+  pictures: Map<string, Omit<SocialImage, "site">>
   /** counts the changes in the vault, those of attachments too */
   version: number
   watchers: Map<string, FSWatcher>
@@ -79,6 +82,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   learning: { pages: [], decks: [], moved: {} },
   tikzFonts: new Set(),
   mathCharacters: new Set(),
+  pictures: new Map(),
   version: 0,
   watchers: new Map(),
 }) as Live

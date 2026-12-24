@@ -44,6 +44,12 @@ interface Options {
   /** show the cards and pages that a page has a typed edge to beside it, wide enough to read, and
    * not only their names; a page says so itself with `layout: split` or `layout: plain` (default false) */
   split: boolean
+  /** how many notes a page names that belong with it by the links and tags they share, and have no
+   * link to it (default 0) */
+  related: number
+  /** make a picture for each page, which is shown where the page is shared: its title with its first
+   * diagram or formula; else all pages have `static/og-image.png` (default false) */
+  socialImages: boolean
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
@@ -135,6 +141,8 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   rss: true,
   feeds: [],
   split: false,
+  related: 0,
+  socialImages: false,
   cname: false,
   peoplePages: defaultPeoplePages,
   footerLinks: {},
@@ -189,6 +197,11 @@ const checks: Record<keyof Options, Check> = {
       Array.isArray(v) && v.every((f) => typeof f === "string" && /^#[^/#].*|^[^/#].*\/$/.test(f)),
   ],
   split: flag,
+  related: [
+    "a number from 0 to 20",
+    (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 20,
+  ],
+  socialImages: flag,
   cname: flag,
   peoplePages: text,
   footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],

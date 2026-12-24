@@ -1,0 +1,30 @@
+---
+/** notes that belong with the page and are not linked to it (`lib/related.ts`) */
+import { stringsFor } from "../lib/strings"
+import type { Crumb } from "../lib/tree"
+
+interface Props {
+  locale: string
+  notes: Crumb[]
+}
+
+const { notes } = Astro.props
+const strings = stringsFor(Astro.props.locale)
+---
+
+{
+  notes.length > 0 && (
+    <nav class="backlinks see-also panel" aria-labelledby="see-also">
+      <h2 class="panel-title" id="see-also">
+        {strings.seeAlso}
+      </h2>
+      <ul>
+        {notes.map(({ title, href }) => (
+          <li>
+            <a href={href}>{title}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

@@ -5,6 +5,7 @@ import type { AstroIntegration } from "astro"
 import type { IndexedNote } from "./lib/feeds"
 import { copyAttachments, writeSearchIndex, writeSiteFiles } from "./lib/files"
 import { healthOf, healthReport } from "./lib/health"
+import { writeSocialImages } from "./lib/socialImage"
 import { live } from "./lib/live"
 import {
   describeLost,
@@ -54,6 +55,12 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
         const out = fileURLToPath(dir)
         const attachments = await copyAttachments(site, out, (m) => logger.warn(m))
         await writeSiteFiles(site, out)
+        if (live.pictures.size) {
+          const bytes = await writeSocialImages(live.pictures, site.pageTitle, out)
+          logger.info(
+            `${live.pictures.size} pictures for shared links, ${Math.round(bytes / 1024)} KB`,
+          )
+        }
         // written by `src/pages/static/searchNotes.json.ts` for the index alone
         const source = path.join(out, "static/searchNotes.json")
         const notes = JSON.parse(await readFile(source, "utf8")) as IndexedNote[]

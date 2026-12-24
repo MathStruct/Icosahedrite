@@ -73,7 +73,7 @@ collections and a pass, not as template rewrites.
 | 2 index and math | (C1–C6, C12, C19, C18, C21 and C22 are done) | subset fonts |
 | 3 typed graph and split layout | (D1–D5 are done) C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | C7, C9, C14, D6, E2, E5–E7 | co-citation, local graph SVG, previews, docking if needed, Documenter.jl replaced |
+| 5 polish and deferred | D6, E2, E5–E7 | docking if needed, Documenter.jl replaced |
 
 Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1, F2, F4, F6 and F8 are done; the others can start.
 

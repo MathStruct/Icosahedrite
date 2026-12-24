@@ -16,7 +16,4 @@ phases are in [[Feature Backlog]], *Proposed order*.
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| C7 | Related by structure: co-citation and tag-overlap scores computed at build time | proposed | — | low | static HTML | finds related notes that do not link each other |
-| C9 | Each page's one-hop local graph as inline SVG; the full graph loaded on demand only | proposed | — | low | the SVG per page (to be measured); saves the graph script on pages that only show the local graph | the graph without its script |
-| C14 | Open Graph previews generated at build time: the title and the page's first formula or diagram | proposed | — | low | none for the page; one image per page on the server | shared links show the mathematics |
 | C20 | Branch previews: `main` builds to `/`, chosen branches (`wip/*`, `draft/*`, open pull requests) to `/b/<branch>/` with a `branches.json` manifest; a header switch (~0.5 KB) goes to the same slug on another branch, or that branch's index; branch builds carry a banner, `noindex` and their own Pagefind index; C13 strict on `main`, C12 as a summary on branches; CI caches `main` and rebuilds pushed branches. Built by each site's CI from its vault's branches | proposed | C10, C12 | medium | ~0.5 KB on branch builds | drafts reviewed as published pages without touching `main` |

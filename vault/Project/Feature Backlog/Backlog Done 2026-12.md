@@ -7,6 +7,17 @@
 
 ## 2026-12-24
 
+C9, not built: the local graph as SVG in every page. Since A8 the panel is closed until a reader opens it, and loads nothing before. The SVG would add 0.5 KB to a page of the CT-ML Wiki (median, gzipped; a tenth of the pages 1 KB and more) to save one load of 24 KB (script and `graph.json`) for those who open it.
+
+C14: with the option `socialImages: true`, each page has a picture for where its link is shared: the title with the first diagram, or the first formula (`engine/src/lib/socialImage.ts`). Letters are outlines from the site's font, MathJax's and TikZ's, so the picture is the same on every machine. Off by default.
+A title in a script that the font lacks, such as Chinese, keeps the site's own picture.
+
+Measured on the CT-ML Wiki: 445 pictures, 7 MB on the server, about 10 s of the build; nothing for a page. 53 of its 54 diagrams can be drawn, the other page shows its formula. Not checked: how another service shows them.
+
+C7: with the option `related: 5`, a page names up to five notes that belong with it and have no link to it, under "See also": those that the same notes link to, that link to the same notes, or that share its tags, each counted by how rare it is (`engine/src/lib/related.ts`). Off by default.
+
+Tried on the CT-ML Wiki: Lens gets Backprop as Functor, Para Construction, Bayesian Updates Compose Optically; Monad gets Day Convolution, but also Functor and a page of exercises. 0.1 KB a page. Whether a site wants it is for its author to judge.
+
 D7: `compare/a/b` shows two pages side by side: pairs that a page names (`compare: ["[[b]]"]`) and pages with a `contrasts` edge, which link there from their relations (`engine/src/lib/compare.ts`). Static, no script.
 
 Not built, as nothing asks for them yet: pairs that a reader chooses, `[[a]] vs [[b]]` in a text, a note in two branches. Checked: two tests, a small vault.

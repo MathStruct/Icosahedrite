@@ -7,6 +7,7 @@ import { itemPage, readDecks, resolveDecks, type ItemPage } from "./lib/items"
 import { live, watchFolders } from "./lib/live"
 import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./lib/markdown"
 import { readingPaths } from "./lib/paths"
+import { pictureOf } from "./lib/socialImage"
 import { fillTree, renderPage, type PageContext } from "./lib/pages"
 import { splitBaseUrl, type SiteConfig } from "./lib/site"
 import { buildSiteIndex } from "./lib/siteIndex"
@@ -170,6 +171,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         const mathCharacters = new Set<string>()
 
         store.clear()
+        live.pictures = new Map()
         for (const note of vault.notes) {
           const r = notes.get(note.slug)!
           const page = renderPage(note.slug, context)
@@ -211,6 +213,8 @@ export function vaultLoader(site: SiteConfig): Loader {
           }
           const railHtml = rail && toHtmlString(rail)
           if (railHtml) for (const font of tikzFontsOf(railHtml)) tikzFonts.add(font)
+          if (site.socialImages)
+            live.pictures.set(note.slug, { title: r.title, picture: pictureOf(page.tree) })
           store.set({
             id: note.slug,
             data: {

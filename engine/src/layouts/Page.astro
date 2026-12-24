@@ -23,12 +23,14 @@ import PageTitle from "../components/PageTitle.astro"
 import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
 import Relations from "../components/Relations.astro"
+import SeeAlso from "../components/SeeAlso.astro"
 import SplitPane from "../components/SplitPane.astro"
 import TableOfContents from "../components/TableOfContents.astro"
 import TagList from "../components/TagList.astro"
 import Tabs from "../components/Tabs.astro"
 import { unescapeHTML } from "../lib/escape"
 import { absoluteUrl, extraFeeds } from "../lib/feeds"
+import { live } from "../lib/live"
 import { loadSite, splitBaseUrl } from "../lib/site"
 import { stringsFor } from "../lib/strings"
 import { translationLocales } from "../lib/transformers/translations"
@@ -106,6 +108,7 @@ const prefetch = JSON.stringify({
   ],
 })
 const feed = extraFeeds(site.feeds).find((feed) => feed.page === slug)
+const ogImage = live.pictures.has(slug) ? `static/og/${slug}.png` : "static/og-image.png"
 const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
 ---
 
@@ -121,7 +124,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     <meta property="og:type" content="website" />
     {ogDescription && <meta property="og:description" content={ogDescription} />}
     {slug !== "404" && <meta property="og:url" content={absoluteUrl(slug, site.baseUrl)} />}
-    <meta property="og:image" content={absoluteUrl("static/og-image.png", site.baseUrl)} />
+    <meta property="og:image" content={absoluteUrl(ogImage, site.baseUrl)} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content="icosahedrite" />
     <link rel="icon" href={`${base}/static/icon.png`} />
@@ -203,6 +206,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
                 <Relations relations={relations} locale={locale} />
               )}
               <Backlinks notes={shell.backlinks(slug)} locale={locale} />
+              <SeeAlso notes={shell.seeAlso(slug)} locale={locale} />
             </>
           )
         }

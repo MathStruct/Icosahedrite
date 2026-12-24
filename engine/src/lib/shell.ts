@@ -7,6 +7,7 @@ import { explorerItems, type ExplorerNode } from "./explorer"
 import { pageHref } from "./path"
 import type { ReadingPath } from "./paths"
 import { authorsOf, type Author } from "./people"
+import { relatedNotes } from "./related"
 import { splitBaseUrl, type SiteConfig } from "./site"
 import type { SiteIndex } from "./siteIndex"
 import { stringsFor } from "./strings"
@@ -58,6 +59,8 @@ export interface Shell {
   /** the explorer's list on the page `slug`, open down to it */
   explorer(slug: string): string
   breadcrumbs(slug: string): Crumb[]
+  /** the notes that belong with `slug` and have no link to it */
+  seeAlso(slug: string): Crumb[]
   /** the typed edges from `slug` and to it */
   relations(slug: string): Relation[]
   /** the notes that link to `slug` without a typed edge, by title */
@@ -69,7 +72,7 @@ export function buildShell(
   notes: readonly ShellNote[],
   site: SiteConfig,
   index: Pick<SiteIndex, "backlinks"> &
-    Partial<Pick<SiteIndex, "edges" | "cards" | "targets" | "files">>,
+    Partial<Pick<SiteIndex, "edges" | "cards" | "targets" | "files" | "links">>,
 ): Shell {
   const { base } = splitBaseUrl(site.baseUrl)
   const strings = stringsFor(site.locale)
@@ -81,6 +84,11 @@ export function buildShell(
 
   const { edges = new Map(), cards = new Map(), targets = new Map() } = index
   const typed = { edges, cards, targets }
+  const related = relatedNotes(
+    listed.map(({ id, data }) => ({ slug: id, tags: data.tags })),
+    { links: index.links ?? new Map() },
+    site.related,
+  )
   const linkTo = (slug: string): Crumb => ({ title: titles.get(slug)!, href: pageHref(slug, base) })
   const lists = new Map<string, PathList[]>()
   const places = new Map<string, PathPlace[]>()
@@ -108,6 +116,7 @@ export function buildShell(
       return explorerItems(tree, base + "/", current, (href) => (current + "/").startsWith(href))
     },
     breadcrumbs: (slug) => breadcrumbs(root, slug, base, strings.home),
+    seeAlso: (slug) => (related.get(slug) ?? []).map(linkTo),
     relations: (slug) =>
       relationsOf(slug, typed, base, site.locale).map((relation) => ({
         ...relation,
