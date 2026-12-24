@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-24).** Related: [[Backlog E Code and Markdown]] (E1, E3–E6), [[Q-SPEC-002 The Two Passes and the Index]], [[Q-ADR-0016 Cards have ids and typed edges]].
+> **Status: accepted (2026-12-24, Daniel; proposed by Claude).** Related: [[Backlog E Code and Markdown]] (E1, E3–E6), [[Q-SPEC-002 The Two Passes and the Index]], [[Q-ADR-0016 Cards have ids and typed edges]].
 
 ## Context
 
@@ -14,7 +14,7 @@ Section E asks for links between a vault and the code it is about: a symbol's na
 
 ## Decision
 
-Proposed, and built this way, with the option `code` of a site:
+Built this way, with the option `code` of a site:
 
 1. The engine reads the files' text (`engine/src/lib/sources.ts`), Julia's and Lean's. A build needs neither language, takes well under a second for it, and cannot fail for a package that does not load.
 2. A symbol that a note names has a page, `code/<module>/<name>`: its kind, its place in the repository at the commit built, its signature, its docstring and its other methods. It is a note to the engine, so it has backlinks, a preview, typed edges and a place in the graph. It is not in the feeds or among the recent notes.

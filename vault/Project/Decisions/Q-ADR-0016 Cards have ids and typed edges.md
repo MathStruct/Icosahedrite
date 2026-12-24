@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-24).** Related: [[Backlog D Cards and the Split Layout]] (D1–D3), [[Q-SPEC-002 The Two Passes and the Index]].
+> **Status: accepted (2026-12-24, Daniel; proposed by Claude).** Related: [[Backlog D Cards and the Split Layout]] (D1–D3), [[Q-SPEC-002 The Two Passes and the Index]].
 
 ## Context
 
@@ -14,7 +14,7 @@ Section D of the backlog asks for cards beside the pages: short texts that can b
 
 ## Decision
 
-Proposed, and built this way:
+Built this way:
 
 1. A `.card` file has `id` (a UUID), `title`, `tags`, `edges` in its frontmatter and Markdown after it. `cards/<tag>` lists the cards with a tag, `cards/` all of them. A link to a card, `[[its title]]` or `[[its file's name]]`, leads to its place in the list of its first tag. With `page: true` it is a page like a note.
 2. An edge is `to`, `type` and an optional `note`. `to` is a card's id, or a link to a card or a page. `mathstruct/format-cards.sh <vault>` gives cards their ids and writes links to cards as ids with the title behind them; it does so for edges written over several lines, not for `{ to: … }`. Pages can have `edges` too.

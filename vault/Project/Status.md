@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C7, C8, C10–C12, C14, C15, C17–C20, C21, C23, D1–D5, D7, E1, E3–E6, F3 and A12 (the engine's side) are done; [[Q-ADR-0014 Macros are a file of the vault]], [[Q-ADR-0015 Citations as Pandoc writes them]], [[Q-ADR-0016 Cards have ids and typed edges]] and [[Q-ADR-0017 Code is read from its text]] wait for his acceptance.
+**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C7, C8, C10–C12, C14, C15, C17–C20, C21, C23, D1–D5, D7, E1, E3–E6, F3 and A12 (the engine's side) are done; [[Q-ADR-0014 Macros are a file of the vault]], [[Q-ADR-0015 Citations as Pandoc writes them]], [[Q-ADR-0016 Cards have ids and typed edges]] and [[Q-ADR-0017 Code is read from its text]] are accepted.
 
 What is open and why: F5 needs the learning app beside the engine, and Q-ADR-0013 §5 wants two examples first; F9 and F7 are the app's, F10 is Moonkale's; E2, E7 (which needs Julia) and D6 are put off by their own rows. mathstruct.org has to take the four steps in `MATHSTRUCT.md` for A12. No site has switched on `split`, `related`, `socialImages`, `code` or `SITE_BRANCHES` yet.
 
@@ -64,7 +64,7 @@ Checked with the branch at 2702189 against `main`: Moonkale, Sophia, LenticulumL
    building as they are. wiki-template has a component of its own (`ReadingGuide`), for which the engine
    has no counterpart. They were found with GitHub's code search, which covers public default branches:
    a private repository that follows `main` with Quartz would now fail, with a message that says what to do.
-3. Sections C–E (Daniel's specification v2, added 2026-12-17): what is open is in the [[Feature Backlog]]. Q-ADR-0014 to Q-ADR-0017 are proposed.
+3. Sections C–E (Daniel's specification v2, added 2026-12-17): what is open is in the [[Feature Backlog]]. Q-ADR-0014 to Q-ADR-0017 are accepted.
 
 4. Flashcards ([[Backlog F Flashcards]]): [[Flashcards and Learning Data]] has the options; Q-ADR-0011 to
    Q-ADR-0013 ([[Decisions]]) are accepted (2026-12-23). F1, flashcards in the notes, is done ([[Backlog Done 2026-12]]); the CT-ML Wiki has 23 on its core definitions (2026-12-24). [[Q-SPEC-003 Items, Decks and Events]] is accepted, and F2 is done: a site

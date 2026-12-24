@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-24).** Related: [[Backlog C Site Improvements]] (C4).
+> **Status: accepted (2026-12-24, Daniel; proposed by Claude).** Related: [[Backlog C Site Improvements]] (C4).
 
 ## Context
 
@@ -14,7 +14,7 @@ The sites cite by hand. Lenticulum.jl has its 269 works in a BibTeX file, which 
 
 ## Decision
 
-Proposed, and built this way:
+Built this way:
 
 1. `bibliography.bib` or `bibliography.yaml` in the vault's root, or the files that the option `bibliography` names (Lenticulum.jl: `["../src/refs.bib"]`).
 2. `[@key, §3; @other]` reads "(Baez & Courser 2020, §3; Bai et al. 2019)", `@key [§3]` in a sentence "Baez & Courser (2020, §3)", `[-@key]` only the year. Works that would read alike get letters, the same on the whole site.

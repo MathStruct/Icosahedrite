@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-24).** Related: [[Backlog C Site Improvements]] (C3, C5, C21), [[Q-ADR-0009 Theorems are callouts with an id]].
+> **Status: accepted (2026-12-24, Daniel; proposed by Claude).** Related: [[Backlog C Site Improvements]] (C3, C5, C21), [[Q-ADR-0009 Theorems are callouts with an id]].
 
 ## Context
 
@@ -14,7 +14,7 @@ A macro holds within one note today. A notation used on many notes is written ou
 
 ## Decision
 
-Proposed, and built this way:
+Built this way:
 
 1. `macros.tex` in the vault's root, with `\newcommand`, `\renewcommand`, `\providecommand` and `\DeclareMathOperator`, for KaTeX and MathJax; `macros.typ`, with `#let`, for Typst. The vault, because an editor needs them too. A line that cannot be read is reported.
 2. The comment behind a macro says what it stands for. The first link in it is the definition:

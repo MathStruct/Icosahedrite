@@ -19,7 +19,7 @@ E3: ```` ```@file src/lens.jl#lens ```` shows a definition, a region or lines of
 
 E4: see E1; `edges: [{ to: "[[Lenticulum.lens]]", type: implements }]` in a card or a page leads to the symbol, which lists it under "Implemented by".
 
-E1, E4: with the option `code`, names of symbols in the notes lead to pages with their signatures and docstrings, `code/<module>/<name>`, and names of files to GitHub (`engine/src/lib/code.ts`, `sources.ts`; Q-ADR-0017, proposed). The definitions are read from the text of the Julia and Lean files, so a site's CI needs neither. The pages are notes to the engine: they have backlinks, previews, typed edges and a place in the graph.
+E1, E4: with the option `code`, names of symbols in the notes lead to pages with their signatures and docstrings, `code/<module>/<name>`, and names of files to GitHub (`engine/src/lib/code.ts`, `sources.ts`; Q-ADR-0017). The definitions are read from the text of the Julia and Lean files, so a site's CI needs neither. The pages are notes to the engine: they have backlinks, previews, typed edges and a place in the graph.
 
 Tried on Lenticulum.jl: 115 files read in 0.3 s, 3,700 definitions, every block closed where it should; 87 symbols that the vault names got pages, 232 notes got 712 links, and no note's text changed otherwise. The site itself has not switched it on. Not found: what macros define.
 
@@ -57,7 +57,7 @@ On a tablet and a phone the column is below the text, as before. No library; 1.6
 
 Checked: a small vault in Chromium. The two columns scroll apart from each other. Not checked: dragging with the mouse (the keys were); Safari, Firefox.
 
-D1: cards ([[Q-ADR-0016 Cards have ids and typed edges]], proposed). `.card` files are read beside the notes, listed at `cards/<tag>` and `cards/`, searched and linked to by name; `page: true` makes one a page. Cards and pages have typed `edges`; `mathstruct/format-cards.sh` gives ids.
+D1: cards ([[Q-ADR-0016 Cards have ids and typed edges]]). `.card` files are read beside the notes, listed at `cards/<tag>` and `cards/`, searched and linked to by name; `page: true` makes one a page. Cards and pages have typed `edges`; `mathstruct/format-cards.sh` gives ids.
 The graph's file `static/graph.json` has the typed edges (`typed`), so there is no second file.
 
 Checked: five tests; a small vault; the CT-ML Wiki's 533 files are the same but for asset names. No vault has a card yet. Not checked: Moonkale opening a `.card`; the other sites.
