@@ -1,6 +1,6 @@
 #design
 
-> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). §8 was added with F5 and accepted on 2026-12-24. Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5); `engine/src/card.ts`, `engine/src/lib/programs.ts` (§8); `src/core/` in `MathStruct/Learning` (§6, §7).
+> **Status: accepted (2026-12-23, Daniel; written by Claude).** Related: [[Q-ADR-0011 Learning data is a list of events]], [[Q-ADR-0012 The learning app stands apart from the websites]], [[Q-ADR-0013 Flashcards are callouts and decks are lists]], [[Backlog F Flashcards]] (F2, F4, F10). §8 was added with F5 and accepted on 2026-12-24; §9 was added with F9 on the same day and waits for his acceptance. Code: `engine/src/lib/transformers/items.ts` (§1, §2), `engine/src/lib/items.ts` (§3–§5, §9); `engine/src/card.ts`, `engine/src/lib/programs.ts` (§8); `src/core/` in `MathStruct/Learning` (§6, §7).
 
 > Sources: the three decisions above; the CT-ML Wiki as built on 2026-12-23; `ts-fsrs` 6.0.1 and the crate `fsrs` 7.0.0, run side by side.
 
@@ -9,7 +9,7 @@
 What three programs have to agree on: the engine, which writes items and decks; the learning app; and Moonkale, which reviews them too. Fixed here: ids (§1), what becomes an item (§2),
 the files a site publishes (§3, §4), the deck files in a vault (§5), the events (§6), and how dates follow from them (§7).
 
-Left to each program: how a review looks, the order of a session, statistics, and which sites are offered. Not covered: learning paths (F9).
+Left to each program: how a review looks, the order of a session, statistics, and which sites are offered.
 
 ## The contract
 
@@ -248,6 +248,29 @@ The history is a list of events. As a file: UTF-8, one JSON object a line, the f
 5. The event has the `seed`, and `revealed: true`, since the card has shown the answer.
 6. On the site's page the module is loaded when the card is opened, and a button asks the next question. Nothing is recorded there.
 7. **Elsewhere the module is code of a website**: a program runs it only in a frame of its own without access to the program's data (`sandbox="allow-scripts"`), without the network, and takes nothing from it but the grade. How the app does this is open; it does not run them yet.
+
+### §9 What a page requires
+
+1. A note says what it requires by an edge ([[Q-ADR-0016 Cards have ids and typed edges]]):
+
+   ```yaml
+   edges:
+     - { to: "[[Functor]]", type: requires }
+   ```
+
+   It holds for all items of the note. Links in the text are not taken for requirements.
+2. `static/items.json` then has a further field, by page, with the pages in the order they are written:
+
+   ```json
+   "requires": {
+     "Exercises/Adjunctions": [{ "page": "Functor", "title": "Functor" }],
+     "Functor": [{ "page": "Category", "title": "Category" }]
+   }
+   ```
+
+   It has the pages with items and all that these require, step by step, also pages without items, since the way may lead through one. A card of the site is named by the page that lists it, `cards/<tag>#<id>`. Without requirements the field is left out.
+3. Requirements are within a site. They may form a circle; a program must not follow it for ever.
+4. What a program makes of them is its own affair, but it never keeps an item from a learner for them, and changes no date (§7).
 
 ## Checked by
 

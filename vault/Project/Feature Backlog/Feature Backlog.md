@@ -39,10 +39,7 @@ below, mark it done there or remove it.
 
 ## What depends on what
 
-```mermaid
-graph LR
-  F9[F9 learning<br/>paths]
-```
+No open row waits for another.
 
 ## Proposed order
 
@@ -64,7 +61,7 @@ collections and a pass, not as template rewrites.
 | 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | D6, E2, E7 | docking if needed, Documenter.jl replaced |
 
-Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1, F2, F4, F6 and F8 are done; the others can start.
+Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1–F6, F8 and F9 are done. F10 is built in Moonkale, F11 needs a decision, F7 waits for what the web app proves unable to do.
 
 Daniel's highest by impact per byte: C1, C6, C10, C19 and C21, all done. C3 and C21 needed nothing open and
 could start beside phase 1. C16 is done with A8 (prefetching, no client router), and C19 builds on

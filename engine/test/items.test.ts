@@ -6,6 +6,7 @@ import {
   itemFile,
   itemList,
   itemPage,
+  requirementsOf,
   resolveDecks,
   type ItemPage,
 } from "../src/lib/items"
@@ -205,7 +206,7 @@ test("the hash is of what is written, not of how it is shown", async () => {
 test("the list names the pages with the hash of their file, and the styles in use", async () => {
   const { pages } = await site({ A: "> [!flashcard] $x$\n> y\n\n^c" })
   const list = itemList(
-    { pages, moved: { Old: "A" } },
+    { pages, requires: {}, moved: { Old: "A" } },
     { siteUrl: "example.org/S", pageTitle: "S" },
     { katex: ["https://example.org/k.css"], tikz: ["t.css"] },
   )
@@ -285,4 +286,28 @@ test("a deck for Anki has formulas for its MathJax and gaps as clozes", async ()
   assert.ok(file.includes("\\[a :: b\\]"))
   const gapped = "A {{c1::b}} and \\(\\frac{{{c2::c_{1} }} }{2^{x_{1} } }\\) and {{c3::\\(d\\)}}."
   assert.ok(file.includes(gapped), file)
+})
+
+test("what pages require: step by step, through a page without items, in a circle", () => {
+  const titles = ["A", "B", "C", "D", "cards/x"].map((slug) => [slug, { title: `The ${slug}` }])
+  const needs = (...to: string[]) => to.map((to) => ({ to, type: "requires" }))
+  const index = {
+    targets: new Map(titles as [string, never][]),
+    cards: new Map([["cards/x", "cards/sets#x"]]),
+    edges: new Map([
+      ["A", [...needs("B", "cards/x", "gone", "A"), { to: "D", type: "related" }]],
+      ["B", needs("C")],
+      ["C", needs("A")],
+      ["D", needs("A")],
+    ]),
+  }
+  assert.deepEqual(requirementsOf(["A"], index), {
+    A: [
+      { page: "B", title: "The B" },
+      { page: "cards/sets#x", title: "The cards/x" },
+    ],
+    B: [{ page: "C", title: "The C" }],
+    C: [{ page: "A", title: "The A" }],
+  })
+  assert.deepEqual(requirementsOf(["X"], index), {})
 })

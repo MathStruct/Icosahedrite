@@ -7,6 +7,13 @@
 
 ## 2026-12-24
 
+F9: learning paths. A note says what it requires by a typed edge, `edges: [{ to: "[[Functor]]", type: requires }]`; `static/items.json` has these of the pages with items, step by step, also through pages without items ([[Q-SPEC-003 Items, Decks and Events]] §9, proposed). The app (`MathStruct/Learning`) makes three things of it: new cards come after those of what their page requires; a chosen collection says what it builds on that is not chosen, with a button to add it; an open item lists what its page requires, with links and how many cards there are begun, before its solution (Q-ADR-0011 §2). So the goal is the collection a learner chooses, and nothing is locked. The app also leaves out items it cannot ask, such as program cards (§8.3).
+
+It is a rule that can be explained, not an estimate: nothing is recommended by how well a topic is known. No vault declares requirements yet, so no learner sees a difference until one does.
+
+Checked: a test in each repository and the app's browser test; a small vault built by the engine and read by the app in Chromium; the CT-ML Wiki's files are as before.
+Not checked: other sites; Safari, Firefox, phones, screen readers.
+
 `wiki-template` on icosahedrite. What its own Quartz component showed are three options of the engine: `statuses`, a site's own words for a note's `status`; `sourceUrl`, for a link from each note to its Markdown; `shortcuts`, the headings a note leads to below its title. Without them pages are as before, but for the class of a note's status.
 
 Checked: its 13 addresses are kept, and the text of the pages is that of the live site but for one fold that is a `[!solution]` now; its own checks. Looked at in Chromium, light, and dark at a phone's width.
