@@ -69,6 +69,14 @@
         flex-basis: 100%;
       }
     }
+    /* typed edges are few and chosen: as high as they are, up to a third, then they scroll */
+    & > .related {
+      @media (min-width: 1200.02px) {
+        flex: 0 0 auto;
+        min-height: 0;
+        max-height: 34%;
+      }
+    }
     @media (max-width: 800px) {
       flex-wrap: wrap;
     }

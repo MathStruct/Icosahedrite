@@ -63,6 +63,7 @@ details.card > summary {
   font: 0.72rem var(--codeFont);
 }
 .relations {
+  overflow-y: auto;
   margin: 0.5rem 0;
   font-size: 0.85rem;
   line-height: 1.4rem;
