@@ -55,4 +55,4 @@ export default card
 - It has its own styles: only the page's font and colours are there, by `inherit` and `currentColor`.
 - The page loads the module when the card is opened, not before.
 
-The learning app does not run them yet: it allows no script of a site, and how it should is to be decided.
+The learning app runs them in a frame of their own, without its data and without the network ([[Q-ADR-0018 Program cards run in a frame made by the app]]). A link to `#…` ends a card there in Chromium.

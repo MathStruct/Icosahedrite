@@ -247,7 +247,8 @@ The history is a list of events. As a file: UTF-8, one JSON object a line, the f
    `element` is empty and in the page. The function may return another, which is called before the element is removed. After its answer the card stays, and shows what was right.
 5. The event has the `seed`, and `revealed: true`, since the card has shown the answer.
 6. On the site's page the module is loaded when the card is opened, and a button asks the next question. Nothing is recorded there.
-7. **Elsewhere the module is code of a website**: a program runs it only in a frame of its own without access to the program's data (`sandbox="allow-scripts"`), without the network, and takes nothing from it but the grade. How the app does this is open; it does not run them yet.
+7. **Elsewhere the module is code of a website**: a program runs it only in a frame of its own without access to the program's data (`sandbox="allow-scripts"`), without the network as far as the browser allows, started by the learner, and takes nothing from it but one grade and a height. How the app does it, and what browsers let out, is in [[Q-ADR-0018 Program cards run in a frame made by the app]].
+8. A card must not lead to an address in its frame, `#…` included: in Chromium that ends the card there. Its element has the width of the screen, and is as high as the card makes it.
 
 ### §9 What a page requires
 

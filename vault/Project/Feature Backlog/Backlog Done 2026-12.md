@@ -7,6 +7,16 @@
 
 ## 2026-12-24
 
+F11: program cards in the learning app, built on its branch `claude/sharp-cannon-8yw2cq` and not merged yet, as [[Q-ADR-0018 Program cards run in a frame made by the app]] has it. *Start* runs the site's module in a sandboxed frame that the app writes; its grade is stored at once with the seed, the card stays to show what was right, and *Next* goes on. The module is kept for a life without a network. The app's script grows from 35.9 to 38.9 KB, before compression.
+
+Checked: a browser test there with a card that tries to reach the app and the network, online and offline, in Chromium; this site's two cards played in the built app in Chromium (light, dark, a phone's width), Firefox 162 and WebKitGTK 2.52.
+Not checked: Safari itself, phones, screen readers. The app does not list this project's site, the only one with such cards.
+
+F10: reviews in Moonkale, built there on its branch `claude/sharp-cannon-8yw2cq` and not merged yet. An opt-in extension asks the collections the sites publish (`static/items.json`, [[Q-SPEC-003 Items, Decks and Events]]), with the app's dates and grades; its history is exported and imported as the app's file. The shared histories of `MathStruct/Learning` are a test there too. Published HTML is rebuilt from a list of what is allowed before it is shown (Moonkale's ADR-0033, proposed).
+
+Checked: a browser suite in Chromium against made-up collections, and 30 exercises of the CT-ML Wiki's built files answered there. What else was run is in Moonkale's backlog.
+Not checked: its desktop and Android apps, Firefox, Safari, the live sites.
+
 F9: learning paths. A note says what it requires by a typed edge, `edges: [{ to: "[[Functor]]", type: requires }]`; `static/items.json` has these of the pages with items, step by step, also through pages without items ([[Q-SPEC-003 Items, Decks and Events]] §9). The app (`MathStruct/Learning`) makes three things of it: new cards come after those of what their page requires; a chosen collection says what it builds on that is not chosen, with a button to add it; an open item lists what its page requires, with links and how many cards there are begun, before its solution (Q-ADR-0011 §2). So the goal is the collection a learner chooses, and nothing is locked. The app also leaves out items it cannot ask, such as program cards (§8.3).
 
 It is a rule that can be explained, not an estimate: nothing is recommended by how well a topic is known. The CT-ML Wiki's 30 chapters of exercises declare theirs.
