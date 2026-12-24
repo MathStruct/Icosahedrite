@@ -90,6 +90,39 @@ It needs Node 22.18 or newer. `site/build.sh` moves its checkout to `ICOSAHEDRIT
 `main`) before every build. To hold a site at a version, set `ICOSAHEDRITE_REF` in its `build.sh` to a
 commit.
 
+### Previews of branches
+
+With `SITE_BRANCHES="wip/* draft/*"` in the environment, `site/build.sh` also builds the branches
+of `origin` that fit and are not merged, each to `/b/<branch>/` of the site
+(`mathstruct/branches.sh`). Such a page says which branch it is of, leads to the same page on the
+site or another branch, and asks search engines to stay away. A branch that does not build is left
+out. To have this on a site:
+
+1. In the workflow that deploys the site, set `SITE_BRANCHES` for the build step. Its checkout needs
+   `fetch-depth: 0`, which fetches all branches.
+2. GitHub deploys Pages from the default branch only, so a push to another branch has to start that
+   workflow there. Add `.github/workflows/previews.yaml`, with the name of the site's own workflow
+   and default branch:
+
+```yaml
+name: Previews
+on:
+  push:
+    branches: ["wip/**", "draft/**"]
+permissions:
+  actions: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy.yaml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+```
+
+Branches of forks are not built: a site's configuration is a program and would run with the rights
+of the deployment. Whoever can push a branch can already do that.
+
 ## Changing it
 
 1. Change the engine in this repository.

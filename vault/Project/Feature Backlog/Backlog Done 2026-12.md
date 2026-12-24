@@ -7,6 +7,11 @@
 
 ## 2026-12-24
 
+C20: with `SITE_BRANCHES="wip/* draft/*"`, a site's build publishes its unmerged branches at `/b/<branch>/` too (`mathstruct/branches.sh`), each with its own notes, configuration and search. Their pages have a banner that leads to the same page on the site or another branch, and `noindex`; the pages of the site itself carry nothing for it. A branch that does not build is left out and named. `MATHSTRUCT.md` has the workflow a site needs.
+
+Otherwise than planned: open pull requests are not built, as a fork's configuration would run with the deployment's rights; their branches are if they are the repository's own and fit a pattern. Every deployment builds all branches again (the CT-ML Wiki takes 30 s for each); a cache can follow if a site has many. C13 does not look at previews.
+Checked: a small repository with a branch that builds, one that does not, one merged and one that fits no pattern; the banner in Chromium. Not checked: on GitHub, no site uses it yet.
+
 F3: a site publishes each deck as `static/anki/<deck>.txt` too, which Anki imports (`engine/src/lib/anki.ts`). Formulas go to Anki's MathJax, gaps become its clozes (one card for each), diagrams are drawn in the card, hints fold, and each card links to its page. An item keeps its address as Anki's `guid`, so that importing again changes cards and leaves their dates.
 Items of other sites are not in the file; the build says how many. The file names Anki's own note types, "Basic" and "Cloze": Anki in another language calls them otherwise, and they are chosen in the import dialog then.
 

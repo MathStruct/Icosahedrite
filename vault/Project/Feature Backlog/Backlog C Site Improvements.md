@@ -16,4 +16,3 @@ phases are in [[Feature Backlog]], *Proposed order*.
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| C20 | Branch previews: `main` builds to `/`, chosen branches (`wip/*`, `draft/*`, open pull requests) to `/b/<branch>/` with a `branches.json` manifest; a header switch (~0.5 KB) goes to the same slug on another branch, or that branch's index; branch builds carry a banner, `noindex` and their own Pagefind index; C13 strict on `main`, C12 as a summary on branches; CI caches `main` and rebuilds pushed branches. Built by each site's CI from its vault's branches | proposed | C10, C12 | medium | ~0.5 KB on branch builds | drafts reviewed as published pages without touching `main` |

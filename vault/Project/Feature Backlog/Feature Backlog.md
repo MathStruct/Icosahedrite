@@ -48,7 +48,6 @@ Sections C–F (A rows they need on the left; rows without dependencies left out
 
 ```mermaid
 graph LR
-  C20[C20 branch<br/>previews] --> E6
 
   E1 --> E3[E3 anchored<br/>includes]
   E1 --> E4[E4 symbols<br/>in graph]
@@ -71,7 +70,7 @@ collections and a pass, not as template rewrites.
 |---|---|---|
 | 1 parity | (C10, C11 and C13 are done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | (C1–C6, C12, C19, C18, C21 and C22 are done) | subset fonts |
-| 3 typed graph and split layout | (D1–D5 are done) C20 | cards and page edges, split frame, card rail, branch previews and comparisons |
+| 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | D6, E2, E5–E7 | docking if needed, Documenter.jl replaced |
 

@@ -111,6 +111,8 @@ export type SiteConfig = Options &
   SitePaths & {
     /** the configured `baseUrl`, also in a preview build: what the ids of items begin with */
     siteUrl: string
+    /** set in the preview of a branch: its name and the address of the site itself */
+    branch?: { name: string; home: string }
   }
 
 /** the MathStruct sites whose search index is that of this engine */
@@ -243,6 +245,15 @@ export function siteFilesFromEnv(env = process.env) {
   }
 }
 
+/** a site's options for the preview of a branch, at `b/<branch>` of the site (`mathstruct/branches.sh`) */
+export const onBranch = <T extends Pick<Options, "baseUrl">>(options: T, branch: string) => ({
+  ...options,
+  baseUrl: `${options.baseUrl.replace(/\/+$/, "")}/b/${branch.replace(/[^A-Za-z0-9._-]/g, "-")}`,
+  commentsEnabled: false,
+  socialImages: false,
+  cname: false,
+})
+
 /** reads a site's configuration; a preview build is published at `SITE_BASEURL` instead */
 export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> {
   const { dir, vault, config } = files
@@ -250,14 +261,25 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
   // read anew each time: the dev server reads it again when it has changed
   const module = await import(/* @vite-ignore */ `${pathToFileURL(config)}?${Date.now()}`)
   try {
-    const options = siteOptions(module.default)
+    let options = siteOptions(module.default)
     const siteUrl = options.baseUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")
     if (process.env.SITE_BASEURL) options.baseUrl = process.env.SITE_BASEURL
+    const branch = process.env.SITE_BRANCH
+    const home = options.baseUrl
+    if (branch) options = onBranch(options, branch)
     const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
     const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
     for (const file of bibliography ?? [])
       if (!existsSync(file)) throw new Error(`there is no bibliography ${file}`)
-    return { ...options, bibliography, siteUrl, vault, tikzCache, static: own }
+    return {
+      ...options,
+      branch: branch ? { name: branch, home } : undefined,
+      bibliography,
+      siteUrl,
+      vault,
+      tikzCache,
+      static: own,
+    }
   } catch (error) {
     throw new Error(`${config}: ${(error as Error).message}`)
   }

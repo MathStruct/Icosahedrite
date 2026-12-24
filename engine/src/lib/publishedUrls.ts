@@ -16,14 +16,14 @@ export type Gate = "fail" | "warn" | "off"
 /**
  * What a build does about lost URLs. In GitHub's CI it fails if it is of the default branch or of a
  * pull request to it; another branch may lack what the default branch has published since, so there it
- * warns. A build elsewhere and one for another address (`SITE_BASEURL`) do not look.
+ * warns. A build elsewhere and one for another address (`SITE_BASEURL`, `SITE_BRANCH`) do not look.
  * `ICOSAHEDRITE_URLS` (`fail`, `warn`, `off`) decides otherwise.
  */
 export function gateOf(env: NodeJS.ProcessEnv = process.env): Gate {
   const chosen = env.ICOSAHEDRITE_URLS
   if (chosen === "fail" || chosen === "warn" || chosen === "off") return chosen
   if (chosen) throw new Error(`ICOSAHEDRITE_URLS is ${chosen}, not fail, warn or off`)
-  if (env.GITHUB_ACTIONS !== "true" || env.SITE_BASEURL) return "off"
+  if (env.GITHUB_ACTIONS !== "true" || env.SITE_BASEURL || env.SITE_BRANCH) return "off"
   try {
     const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH ?? "", "utf8"))
     const branch = env.GITHUB_BASE_REF || env.GITHUB_REF_NAME

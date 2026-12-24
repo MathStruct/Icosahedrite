@@ -1,9 +1,13 @@
 /** The movable line of a split page, and which cards belong to the text in view. */
+export {}
+
 const page = document.querySelector<HTMLElement>(".page.split")!
 const divider = document.querySelector<HTMLElement>(".divider")!
 const key = `split:${location.pathname}`
 
 /** the cards' part of the window, in percent */
+export {}
+
 function place(share: number) {
   const now = Math.round(Math.max(20, Math.min(60, share)))
   page.style.setProperty("--rail", `${now}vw`)

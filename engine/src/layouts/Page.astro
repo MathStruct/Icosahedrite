@@ -8,6 +8,7 @@ import type { CollectionEntry } from "astro:content"
 import interTight from "@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url"
 import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url"
 import Backlinks from "../components/Backlinks.astro"
+import BranchBanner from "../components/BranchBanner.astro"
 import Breadcrumbs from "../components/Breadcrumbs.astro"
 import Comments from "../components/Comments.astro"
 import ContentMeta from "../components/ContentMeta.astro"
@@ -126,6 +127,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     {slug !== "404" && <meta property="og:url" content={absoluteUrl(slug, site.baseUrl)} />}
     <meta property="og:image" content={absoluteUrl(ogImage, site.baseUrl)} />
     <meta name="twitter:card" content="summary_large_image" />
+    {site.branch && <meta name="robots" content="noindex" />}
     <meta name="generator" content="icosahedrite" />
     <link rel="icon" href={`${base}/static/icon.png`} />
     {
@@ -158,6 +160,16 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     </script>
   </head>
   <body data-slug={slug}>
+    {
+      site.branch && (
+        <BranchBanner
+          branch={site.branch.name}
+          home={splitBaseUrl(site.branch.home).base}
+          slug={slug}
+          locale={locale}
+        />
+      )
+    }
     <div class:list={["page", { split: rail, compares: isWide }]}>
       <div class="left sidebar">
         <PageTitle />

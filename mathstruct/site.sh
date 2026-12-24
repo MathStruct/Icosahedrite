@@ -10,7 +10,8 @@
 # CONTENT_DIR is the vault. OUT_DIR defaults to SITE_DIR/public.
 # --serve serves on http://localhost:8080 and shows a note again when it changes.
 #
-# Environment: SITE_BASEURL replaces the site's baseUrl (a preview build).
+# Environment: SITE_BASEURL replaces the site's baseUrl (a preview build). SITE_BRANCHES, patterns such
+# as "wip/*", builds previews of these branches into the site too (branches.sh).
 #
 # Sites do not call this directly but through their own site/build.sh, which first fetches
 # this repository (see MATHSTRUCT.md).
@@ -69,4 +70,8 @@ node_modules/.bin/astro build
 if grep -rlq 'class="katex-error"' "$OUT" --include='*.html'; then
   echo "!! KaTeX parse errors in:"
   grep -rl 'class="katex-error"' "$OUT" --include='*.html' | sed "s#^$OUT/#   #"
+fi
+
+if [[ -n "${SITE_BRANCHES:-}" ]]; then
+  "$ENGINE/mathstruct/branches.sh" "$SITE" "$CONTENT" "$OUT"
 fi
