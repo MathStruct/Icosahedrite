@@ -32,6 +32,11 @@ const features: { name: string; files: RegExp; marks: RegExp }[] = [
   { name: "TikZ", files: /(^|\/)tikz\.|node-tikzjax/, marks: /\.tikz$/ },
   { name: "code", files: /(^|\/)code\./, marks: /^(pre|code\[data-language\])$/ },
   { name: "code blocks", files: /(^|\/)CopyButtons\./, marks: /^pre$/ },
+  {
+    name: "copying formulas",
+    files: /(^|\/)CopySource\./,
+    marks: /^span\.katex$|\.tikz$|typst-doc|^mjx/,
+  },
   { name: "tabs", files: /(^|\/)tabs\./i, marks: /\.obsidian-tabs$/ },
   { name: "Mermaid", files: /(^|\/)(mermaid|Diagrams)\./, marks: /^figure\.diagram$/ },
   { name: "callouts", files: /(^|\/)callouts\./, marks: /\.callout$/ },

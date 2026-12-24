@@ -7,6 +7,12 @@
 
 ## 2026-12-24
 
+C21: formulas and diagrams are copied as they are written. A selection has `$…$` in place of each formula; a formula that stands alone or a diagram shows a button for LaTeX and Typst, or TikZ, while the mouse is on it. The vault's macros (C3)
+are written out in the copy. The page has the language a formula is written in; `tex2typst` (20 KB) is loaded for the other one when asked (`engine/src/client/copySource.ts`, `copyButtons.ts`).
+
+Measured on the CT-ML Wiki: 0.9 KB of script on pages with formulas; the sources add 0.3 KB to a page (median, gzipped) and 3 % in all, at most 4.7 KB. CeTZ is not drawn: no note uses it, and Typst would fetch its package from another host.
+Checked: a selection, a formula in both languages and a diagram in Chromium. The translation is not always right: `\xrightarrow` came out as no Typst. Not checked: pasting into other programs; Safari, Firefox; touch.
+
 C12: in CI, a build adds a table to the job's summary: links to nothing published, notes that no note links to, notes without a link (`engine/src/lib/health.ts`). Elsewhere, a line in the log. Cards and symbols join it with D1 and E1.
 
 Checked: two tests; the CT-ML Wiki, which has none of the three. Not checked: the summary as GitHub shows it.

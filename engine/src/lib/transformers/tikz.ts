@@ -94,7 +94,7 @@ export function remarkTikz(opts: TikzOptions) {
           parent.children[index] = {
             type: "html",
             value:
-              `<figure class="tikz">` +
+              `<figure class="tikz" data-tikz="${escape(node.value).replace(/"/g, "&quot;").replace(/\n/g, "&#10;")}">` +
               svg.replace(/<svg\b/, '<svg class="tikz-light"') +
               darkVariant(svg, opts.palette).replace(/<svg\b/, '<svg class="tikz-dark"') +
               `</figure>`,

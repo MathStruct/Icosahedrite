@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { renderMarkdown, slugIndex } from "../src/lib/markdown"
-import { katexMacros, parseMacros } from "../src/lib/transformers/macros"
+import { expandMacros, katexMacros, parseMacros } from "../src/lib/transformers/macros"
 
 const source = String.raw`
 % the notation of this vault
@@ -92,4 +92,24 @@ test("macros in the words around a link, and for Typst and MathJax", async () =>
     macros: { tex: macros, typst: "" },
   })
   assert.doesNotMatch(mathjax.html, /<g data-mml-node="merror"/)
+})
+
+test("a formula has its source, without the vault's macros and marks of gaps", async () => {
+  const { html } = await render("$\\Hom{a}\\Cat \\iso x$ and\n\n$$\n\\cloze{\\half}\n$$")
+  const sources = [...html.matchAll(/class="(katex[^"]*)" data-tex="([^"]*)"/g)]
+  assert.deepEqual(
+    sources.map((m) => m.slice(1)),
+    [
+      ["katex", "\\mathcal{C}(a, \\mathcal{C}) \\cong x"],
+      ["katex-display", "{\\frac{1}{2}}"],
+    ],
+  )
+  assert.doesNotMatch(html, /<span><span class="katex/)
+  const expanded = (source: string) => expandMacros(source, macros)
+  assert.equal(
+    expanded("x_\\Cat + \\Cat^2 \\eps y"),
+    "x_{\\mathcal{C}} + {\\mathcal{C}}^2 \\varepsilon y",
+  )
+  assert.equal(expanded("\\colim_i \\iso"), "\\operatorname*{colim}_i \\cong")
+  assert.equal(expanded("\\Category \\\\Cat"), "\\Category \\\\Cat")
 })

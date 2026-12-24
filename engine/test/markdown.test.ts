@@ -47,7 +47,7 @@ describe("the markdown pipeline", () => {
       await render("[[Note|`code`]]"),
       /<a href="\/S\/Note"[^>]*><code>code<\/code><\/a>/,
     )
-    assert.match(await render("[[Note|$x$]]"), /<a href="\/S\/Note"[^>]*><span class="katex">/)
+    assert.match(await render("[[Note|$x$]]"), /<a href="\/S\/Note"[^>]*><span class="katex"[^>]*>/)
   })
 
   test("math is parsed before wikilinks and links", async () => {
@@ -119,11 +119,11 @@ describe("the markdown pipeline", () => {
       )
     assert.match(
       await render("==$a = b$=="),
-      /^<p><span class="text-highlight"><span class="katex">/,
+      /^<p><span class="text-highlight"><span class="katex"[^>]*>/,
     )
     assert.match(
       await render("x ==a < $b$ c=d== y"),
-      /^<p>x <span class="text-highlight">a &#x3C; <span class="katex">.*<\/span> c=d<\/span> y<\/p>$/,
+      /^<p>x <span class="text-highlight">a &#x3C; <span class="katex"[^>]*>.*<\/span> c=d<\/span> y<\/p>$/,
     )
     assert.match((await marks("==[[Note|x]]== y"))[0], /^<a [^>]*>x<\/a>$/)
     assert.deepEqual(await marks("a == b, c == d; `==x==` ==== x ==> y ==> z, a ==b"), [])

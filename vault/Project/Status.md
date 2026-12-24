@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C12 and C19 are done; [[Q-ADR-0014 Macros are a file of the vault]] and [[Q-ADR-0015 Citations as Pandoc writes them]] wait for his acceptance.
+**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C12, C19 and C21 are done; [[Q-ADR-0014 Macros are a file of the vault]] and [[Q-ADR-0015 Citations as Pandoc writes them]] wait for his acceptance.
 
 ## Branches
 

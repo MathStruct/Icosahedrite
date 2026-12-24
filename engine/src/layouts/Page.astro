@@ -13,6 +13,7 @@ import Comments from "../components/Comments.astro"
 import ContentMeta from "../components/ContentMeta.astro"
 import Controls from "../components/Controls.astro"
 import CopyButtons from "../components/CopyButtons.astro"
+import CopySource from "../components/CopySource.astro"
 import Diagrams from "../components/Diagrams.astro"
 import Explorer from "../components/Explorer.astro"
 import Footer from "../components/Footer.astro"
@@ -174,6 +175,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
       <Footer locale={locale} />
     </div>
     {features.includes("code") && <CopyButtons locale={locale} />}
+    {features.some((f) => /^(katex|typst|mathjax|tikz)$/.test(f)) && <CopySource locale={locale} />}
     {features.includes("tabs") && <Tabs />}
     {features.includes("mermaid") && <Diagrams locale={locale} />}
   </body>

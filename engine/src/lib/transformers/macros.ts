@@ -91,7 +91,10 @@ export function parseMacros(source: string): { macros: Macro[]; problems: string
       continue
     }
     const [all, star, braced, bare, args] = found
-    const body = source.slice(command.lastIndex + 1, end).replace(/%.*\n\s*/g, "")
+    const body = source
+      .slice(command.lastIndex + 1, end)
+      .replace(/(?<!\\)%.*\n\s*/g, "")
+      .replace(/\s*\n\s*/g, "")
     const comment = source.slice(end + 1).match(/^[ \t]*%(.*)/)
     const name = braced ?? bare
     macros.set(name, {
@@ -168,6 +171,42 @@ export const mathjaxMacros = (macros: readonly Macro[]) =>
       macro.args ? [plain(macro), macro.args] : plain(macro),
     ]),
   )
+
+/** a formula without the vault's macros, for use elsewhere */
+export function expandMacros(source: string, macros: readonly Macro[]): string {
+  if (!macros.length) return source
+  const byName = new Map(macros.map((macro) => [macro.name, macro]))
+  // a macro that contains itself ends somewhere
+  for (let round = 0; round < 10; round++) {
+    let out = ""
+    let at = 0
+    for (const found of source.matchAll(/\\(?:[a-zA-Z]+|[^])/g)) {
+      const macro = byName.get(found[0])
+      if (!macro || found.index < at) continue
+      let end = found.index + found[0].length
+      const args: string[] = []
+      while (args.length < macro.args) {
+        const start = end + source.slice(end).match(/^\s*/)![0].length
+        const close = source[start] === "{" ? groupEnd(source, start) : -1
+        const token = source.slice(start).match(/^(\\(?:[a-zA-Z]+|[^])|[^])/)?.[0] ?? ""
+        args.push(close < 0 ? token : source.slice(start + 1, close))
+        end = close < 0 ? start + token.length : close + 1
+        if (!token) break
+      }
+      const body = plain(macro).replace(/#(\d)/g, (_all, n) => args[Number(n) - 1] ?? "")
+      // a base with an index, or an index, stays one; a relation keeps its spaces
+      const beside =
+        /[\^_]\s*$/.test(source.slice(0, found.index)) || /^\s*[\^_]/.test(source.slice(end))
+      const grouped = beside && !/^\\operatorname/.test(body)
+      const joined = /[a-zA-Z]/.test(source[end] ?? "") ? " " : ""
+      out += source.slice(at, found.index) + (grouped ? `{${body}}` : body + joined)
+      at = end
+    }
+    if (at === 0) break
+    source = out + source.slice(at)
+  }
+  return source
+}
 
 /** the marked symbols in KaTeX's output as links to their definitions */
 export function linkDefinitions(

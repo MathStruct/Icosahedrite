@@ -97,6 +97,8 @@ function forElsewhere(tree: Hast, page: string, { origin }: { origin: string }) 
     if (!svg) delete properties.id
     for (const name of ["data-slug", "dataSlug", "data-no-popover", "dataNoPopover"])
       delete properties[name]
+    // a formula as it is written has what a gap in it hides
+    for (const name of ["dataTex", "dataTypst", "dataTikz"]) delete properties[name]
     if (typeof properties.href === "string" && !svg) properties.href = full(properties.href)
     for (const name of ["src", "poster"]) {
       const url = properties[name]

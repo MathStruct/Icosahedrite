@@ -20,7 +20,14 @@ import { SKIP, visit } from "unist-util-visit"
 import { VFile } from "vfile"
 import { useFeature } from "./data"
 import type { LinkContext } from "./links"
-import { katexMacros, linkDefinitions, mathjaxMacros, noMacros, type Macros } from "./macros"
+import {
+  expandMacros,
+  katexMacros,
+  linkDefinitions,
+  mathjaxMacros,
+  noMacros,
+  type Macros,
+} from "./macros"
 
 export type MathEngine = "katex" | "mathjax" | "typst"
 
@@ -190,6 +197,27 @@ async function renderWithTypst(
   return rendered
 }
 
+/** the formulas in holders that have what they were written as, for copying (`client/copySource.ts`) */
+function withSource(targets: MathTarget[], sourceOfTarget: (target: MathTarget) => string) {
+  const holders = targets.map((target) => {
+    const dataTex = sourceOfTarget(target)
+    const holder: Element = {
+      ...{ type: "element", tagName: "span", properties: {} },
+      children: [target.scope],
+    }
+    replaceScope(target, [holder])
+    return { holder, dataTex, parent: target.parent }
+  })
+  return () => {
+    for (const { holder, dataTex, parent } of holders) {
+      const [first] = holder.children
+      if (first?.type === "element" && !classesOf(first).includes("katex-error"))
+        first.properties.dataTex = dataTex
+      parent.children.splice(parent.children.indexOf(holder), 1, ...holder.children)
+    }
+  }
+}
+
 function mathError(target: MathTarget, source: string): ElementContent {
   return {
     type: "element",
@@ -266,6 +294,8 @@ export function rehypeMath(opts: MathOptions) {
         }
         const rendered = await renderWithTypst(target, transform, preamble)
         if (rendered) {
+          const [svg] = rendered
+          if (svg.type === "element") svg.properties.dataTypst = source.trim()
           replaceScope(target, rendered)
           typstCount++
         } else if (target.fence || !lastResort) {
@@ -279,7 +309,14 @@ export function rehypeMath(opts: MathOptions) {
     }
 
     if (lastResort) {
+      const rest = targets.filter(({ parent, scope }) =>
+        (parent.children as ElementContent[]).includes(scope),
+      )
+      const keepSource = withSource(rest, ({ code }) =>
+        expandMacros(sourceOf(code).trim(), tex).replace(/\\cloze(?![a-zA-Z])\s*/g, ""),
+      )
       await rendererFor(lastResort)(tree, file)
+      keepSource()
       if (opts.links) linkDefinitions(tree, file.data.slug ?? "", tex, opts.links)
       if (typstCount < targets.length) useFeature(file.data, lastResort)
     }
