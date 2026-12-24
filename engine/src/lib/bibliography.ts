@@ -253,9 +253,7 @@ export function parseHayagriva(source: string): { entries: Entry[]; problems: st
     const from = (name: string) =>
       said(value[name]) ?? parents.map((p) => said(p[name])).find(Boolean)
     const serial = [value, ...parents].map((v) => v["serial-number"]).find(Boolean) as
-      | Record<string, unknown>
-      | string
-      | undefined
+      Record<string, unknown> | string | undefined
     const ids = typeof serial === "object" ? serial : {}
     const url = said(value.url)
     entries.push(
