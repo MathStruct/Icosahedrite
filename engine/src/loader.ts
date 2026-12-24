@@ -10,7 +10,7 @@ import { createPipeline, renderNote, toHtmlString, type RenderedNote } from "./l
 import { readingPaths } from "./lib/paths"
 import { pictureOf } from "./lib/socialImage"
 import { fillTree, renderPage, type PageContext } from "./lib/pages"
-import { splitBaseUrl, type SiteConfig } from "./lib/site"
+import { engineRoot, splitBaseUrl, type SiteConfig } from "./lib/site"
 import { buildSiteIndex } from "./lib/siteIndex"
 import type { Ambiguous } from "./lib/publishedUrls"
 import { stringsFor } from "./lib/strings"
@@ -20,6 +20,7 @@ import { readMacros } from "./lib/transformers/macros"
 import { mathEngines } from "./lib/transformers/math"
 import { tikzFontsOf } from "./lib/transformers/tikz"
 import { compareSlug, comparedPairs, halfOf } from "./lib/compare"
+import { addCode, readCode, type CodeIndex } from "./lib/code"
 import { cardBox, cardLists, railOf } from "./lib/cards"
 import { readEdges, relationsOf } from "./lib/edges"
 import { pageHref, rootRelative } from "./lib/path"
@@ -41,6 +42,8 @@ export function vaultLoader(site: SiteConfig): Loader {
       if (site.dateSources.includes("git") && !git)
         logger.warn(`${site.vault} is not in a git repository`)
 
+      // read once: the dev server follows the notes
+      let code: CodeIndex | undefined
       let slugs = ""
       let macroText = ""
       let works = ""
@@ -50,6 +53,10 @@ export function vaultLoader(site: SiteConfig): Loader {
 
       const update = async () => {
         const vault = await readVault(site.vault, site.ignorePatterns)
+        if (site.code) {
+          code ??= await readCode(site.code, path.join(engineRoot, "node_modules/.code"))
+          addCode(vault, code, site.locale, (m) => logger.warn(m))
+        }
         const before = rendered
         const allSlugs = JSON.stringify(vault.slugs)
         const macros = await readMacros(site.vault, (m) => logger.warn(m))

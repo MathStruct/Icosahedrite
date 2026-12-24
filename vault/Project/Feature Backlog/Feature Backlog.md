@@ -49,8 +49,6 @@ Sections C–F (A rows they need on the left; rows without dependencies left out
 ```mermaid
 graph LR
 
-  E1 --> E3[E3 anchored<br/>includes]
-  E1 --> E4[E4 symbols<br/>in graph]
   F9[F9 learning<br/>paths]
 ```
 
@@ -71,8 +69,8 @@ collections and a pass, not as template rewrites.
 | 1 parity | (C10, C11 and C13 are done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | (C1–C6, C12, C19, C18, C21 and C22 are done) | subset fonts |
 | 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
-| 4 code | E1 → E3 → E4 | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | D6, E2, E5–E7 | docking if needed, Documenter.jl replaced |
+| 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
+| 5 polish and deferred | D6, E2, E7 | docking if needed, Documenter.jl replaced |
 
 Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1, F2, F4, F6 and F8 are done; the others can start.
 

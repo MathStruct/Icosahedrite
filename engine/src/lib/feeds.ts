@@ -60,6 +60,7 @@ export function rss(
 ): string {
   const date = (n: FeedNote) => n.data.dates[site.defaultDateType]
   const items = listed(notes)
+    .filter(({ data }) => !data.frontmatter.symbol)
     .sort((a, b) => (date(a) === date(b) ? 0 : date(a) < date(b) ? 1 : -1))
     .slice(0, rssLimit)
     .map((n) => {

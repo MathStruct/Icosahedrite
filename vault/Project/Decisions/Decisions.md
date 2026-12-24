@@ -27,3 +27,4 @@ their status line.
 | [[Q-ADR-0014 Macros are a file of the vault]] | `macros.tex` and `macros.typ` in the vault's root; the comment behind a macro names its definition, where the symbol leads | proposed 2026-12-24 |
 | [[Q-ADR-0015 Citations as Pandoc writes them]] | `[@key]` from BibTeX or Hayagriva, by author and year; each note ends with its references, one note can list all | proposed 2026-12-24 |
 | [[Q-ADR-0016 Cards have ids and typed edges]] | `.card` files are listed by tag, linked by name, and related to cards and pages by edges of any type | proposed 2026-12-24 |
+| [[Q-ADR-0017 Code is read from its text]] | names of symbols in a note lead to pages with their docstrings, read from Julia's and Lean's source files | proposed 2026-12-24 |

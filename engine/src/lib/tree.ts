@@ -29,7 +29,9 @@ export function buildTree<N extends TreeNote>(notes: readonly N[]) {
   for (const note of notes) {
     if (note.data.translation) continue
     const segments = note.id.split("/")
-    const fileSegments = note.data.file?.split("/")
+    // a symbol's file is its source (`code.ts`), and says nothing of its folder
+    const { file } = note.data
+    const fileSegments = file && /\.(md|card)$/.test(file) ? file.split("/") : undefined
     let node = root
     for (const [i, segment] of segments.slice(0, -1).entries()) {
       const slug = joinSegments(node.slug, segment)
@@ -47,7 +49,8 @@ export function buildTree<N extends TreeNote>(notes: readonly N[]) {
     else
       node.children.push({
         slug: note.id,
-        name: note.data.title,
+        // the folder says the module
+        name: file && !fileSegments ? segments.at(-1)! : note.data.title,
         note,
         folder: false,
         children: [],

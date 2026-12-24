@@ -50,6 +50,9 @@ interface Options {
   /** make a picture for each page, which is shown where the page is shared: its title with its first
    * diagram or formula; else all pages have `static/og-image.png` (default false) */
   socialImages: boolean
+  /** the code that the notes are about: names of symbols and files in it become links, and symbols
+   * get pages with their docstrings (`code.ts`) */
+  code?: CodeOptions
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
@@ -158,6 +161,17 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   removedPaths: [],
 }
 
+export interface CodeOptions {
+  /** the repository's address, e.g. `https://github.com/MathStruct/Lenticulum.jl` */
+  repo: string
+  /** where it is checked out, from `site.config.ts`; without it the build fetches `ref` */
+  dir?: string
+  /** the branch, tag or commit to fetch (default the repository's own branch) */
+  ref?: string
+  /** the files read, as patterns: `lib/*\/src/**\/*.jl` */
+  sources: string[]
+}
+
 type Check = [expected: string, holds: (value: unknown) => boolean]
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v)
@@ -204,6 +218,14 @@ const checks: Record<keyof Options, Check> = {
     (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 20,
   ],
   socialImages: flag,
+  code: [
+    "an object with a `repo`, a list `sources`, and maybe `dir` and `ref`",
+    (v) =>
+      fields("repo")[1](v) &&
+      isObject(v) &&
+      texts[1](v.sources) &&
+      [v.dir, v.ref].every((given) => given === undefined || typeof given === "string"),
+  ],
   cname: flag,
   peoplePages: text,
   footerLinks: ["links by their text", (v) => isObject(v) && Object.values(v).every(text[1])],
@@ -268,6 +290,8 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const home = options.baseUrl
     if (branch) options = onBranch(options, branch)
     const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
+    const { code } = options
+    if (code?.dir) options.code = { ...code, dir: path.resolve(dir, code.dir) }
     const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
     for (const file of bibliography ?? [])
       if (!existsSync(file)) throw new Error(`there is no bibliography ${file}`)

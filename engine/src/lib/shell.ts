@@ -149,7 +149,10 @@ function recentNotes(notes: readonly ShellNote[], site: SiteConfig, base: string
   const { limit = 3, folder = "", tags = true } = site.recentNotes!
   const date = ({ data }: ShellNote) => data.dates[site.defaultDateType]
   const below = notes
-    .filter(({ id }) => id.startsWith(folder) && id !== `${folder}index`)
+    .filter(
+      ({ id, data }) =>
+        id.startsWith(folder) && id !== `${folder}index` && !data.frontmatter.symbol,
+    )
     .sort((a, b) => date(b).localeCompare(date(a)) || a.data.title.localeCompare(b.data.title))
   return {
     notes: below.slice(0, limit).map((note) => ({

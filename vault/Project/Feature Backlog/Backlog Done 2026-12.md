@@ -7,6 +7,18 @@
 
 ## 2026-12-24
 
+E6: the option `code.ref` names the branch, tag or commit of the code that a build fetches. A branch of the vault can set another one, and its preview (C20) shows that. Checked: fetching a branch from GitHub; not a preview with it.
+
+E5: `@file` fences work in the tabs that exist, each with the link to its source; Julia and Lean by symbol, other languages by region or lines. Checked on a small vault.
+
+E3: ```` ```@file src/lens.jl#lens ```` shows a definition, a region or lines of a file, with a link to its place on GitHub. Of lines the build says when they are not those they were, by a hash written behind them.
+
+E4: see E1; `edges: [{ to: "[[Lenticulum.lens]]", type: implements }]` in a card or a page leads to the symbol, which lists it under "Implemented by".
+
+E1, E4: with the option `code`, names of symbols in the notes lead to pages with their signatures and docstrings, `code/<module>/<name>`, and names of files to GitHub (`engine/src/lib/code.ts`, `sources.ts`; Q-ADR-0017, proposed). The definitions are read from the text of the Julia and Lean files, so a site's CI needs neither. The pages are notes to the engine: they have backlinks, previews, typed edges and a place in the graph.
+
+Tried on Lenticulum.jl: 115 files read in 0.3 s, 3,700 definitions, every block closed where it should; 87 symbols that the vault names got pages, 232 notes got 712 links, and no note's text changed otherwise. The site itself has not switched it on. Not found: what macros define.
+
 C20: with `SITE_BRANCHES="wip/* draft/*"`, a site's build publishes its unmerged branches at `/b/<branch>/` too (`mathstruct/branches.sh`), each with its own notes, configuration and search. Their pages have a banner that leads to the same page on the site or another branch, and `noindex`; the pages of the site itself carry nothing for it. A branch that does not build is left out and named. `MATHSTRUCT.md` has the workflow a site needs.
 
 Otherwise than planned: open pull requests are not built, as a fork's configuration would run with the deployment's rights; their branches are if they are the repository's own and fit a pattern. Every deployment builds all branches again (the CT-ML Wiki takes 30 s for each); a cache can follow if a site has many. C13 does not look at previews.
