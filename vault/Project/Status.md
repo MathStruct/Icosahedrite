@@ -9,7 +9,7 @@
 
 **Last updated:** 2026-12-25: every row of the backlog that is worth doing now is done; the last was E7, examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], accepted). Before it, F11 (the learning app runs program cards, live), Dependabot's updates and those for known vulnerabilities (pull request 41, deployed).
 
-What is open and why: F7 waits for something the web app cannot do; D6 for D4 and D5 to prove too little; E2 was put off by Daniel. F10 is merged in Moonkale (pull request 67). No site has switched on `split`, `related`, `socialImages`, `code`, `examples` or `SITE_BRANCHES` yet. Major versions not taken: rehype-typst 0.7, globby 17, js-yaml 5, KaTeX 0.19, Shiki 4, TypeScript 7; `npm audit` names 12 findings in the engine, all in packages only the build uses, which need two of them.
+Proposed on 2026-12-25 and waiting for Daniel: section G, the engine for everyone ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]]). What else is open and why: F7 waits for something the web app cannot do; D6 for D4 and D5 to prove too little; E2 was put off by Daniel. F10 is merged in Moonkale (pull request 67). No site has switched on `split`, `related`, `socialImages`, `code`, `examples` or `SITE_BRANCHES` yet. Major versions not taken: rehype-typst 0.7, globby 17, js-yaml 5, KaTeX 0.19, Shiki 4, TypeScript 7; `npm audit` names 12 findings in the engine, all in packages only the build uses, which need two of them.
 
 Checked for E7: the CT-ML Wiki, LenticulumLM and Sophia built with `main` and with the branch. Not checked: the other sites, a Julia package, Safari, phones.
 
