@@ -1,6 +1,7 @@
 import path from "node:path"
 import { defineConfig } from "astro/config"
 import { folderPages, livePreview, ownPages, publishedUrls, siteFiles } from "./src/integration"
+import { lookCss, withoutFonts } from "./src/lib/look"
 import { live } from "./src/lib/live"
 import { subsetMathFonts } from "./src/lib/mathFonts"
 import { engineRoot, readSite, setSite, sitesOtherThan, splitBaseUrl } from "./src/lib/site"
@@ -37,6 +38,25 @@ const tikzFonts = () => ({
     /tikz-fonts\/fonts\.css/.test(id) ? usedTikzFonts(code, live.tikzFonts) : undefined,
 })
 
+/** the site's colours and fonts are in the stylesheet all pages share; its own one is a file */
+const look = () => ({
+  name: "icosahedrite:look",
+  enforce: "pre" as const,
+  resolveId: (id: string) => (id === "virtual:site-stylesheet" ? `\0${id}` : undefined),
+  load: (id: string) =>
+    id === "\0virtual:site-stylesheet"
+      ? site.stylesheet
+        ? `export { default } from ${JSON.stringify(`${site.stylesheet}?url`)}`
+        : "export default undefined"
+      : undefined,
+  transform: (code: string, id: string) =>
+    /styles\/look\.css/.test(id)
+      ? lookCss(site)
+      : /styles\/base\.css/.test(id)
+        ? withoutFonts(code, site.fonts)
+        : undefined,
+})
+
 /** the site's wordmark is in the stylesheet all pages share */
 const wordmark = () => ({
   name: "icosahedrite:wordmark",
@@ -65,8 +85,14 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     // a second server of the same checkout would overwrite the first one's notes
-    server: { strictPort: true },
-    plugins: [wordmark(), woff2Only(), mathFonts(), tikzFonts()],
+    server: {
+      strictPort: true,
+      // the site's stylesheet and its fonts are outside the engine
+      ...(site.stylesheet && {
+        fs: { allow: [engineRoot, path.dirname(site.stylesheet)] },
+      }),
+    },
+    plugins: [look(), wordmark(), woff2Only(), mathFonts(), tikzFonts()],
     define: { __SEARCH_SITES__: JSON.stringify(sitesOtherThan(site.searchSites, site.baseUrl)) },
     // scripts are files, which the pages share; small images may be in the stylesheet
     build: { assetsInlineLimit: (file) => (file.endsWith(".svg") ? undefined : false) },

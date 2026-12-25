@@ -7,6 +7,11 @@
 
 ## 2026-12-25
 
+G2: a site's own look. `colors` and `fonts` set the engine's nine colours, for one theme or both, and its four fonts; `stylesheet` names a CSS file that every page loads last, with the font files it names (`engine/src/lib/look.ts`). A font that is replaced is neither loaded ahead nor in the stylesheet. TikZ diagrams in the dark theme and the pictures for shared links have the site's colours.
+
+Checked: this site, mathstruct.org, wiki-template and the CT-ML Wiki are the same byte for byte, but for the search index, which was not compared. A small site with its own colours, a font file and a stylesheet: built and in the dev server, in Chromium, light and dark.
+Not checked: a TikZ diagram and a Mermaid diagram in other colours. Highlighted code keeps GitHub's colours, Mermaid its font, and the shared pictures Inter Tight.
+
 C24: a table too wide for its column goes on over the right bar, up to the window's edge, instead of scrolling in the middle of an empty screen. Only a table whose words cannot be narrower does so; it hides the bar beside it while it passes. What still does not fit scrolls as before (`article.css`, a few lines in `page.ts`).
 
 Checked: this site in Chromium, light and dark, 1100 to 1920 px wide. At 1920 px 8 of its 54 tables scrolled, now none; at 1440 px two still do, by up to 59 px. The CT-ML Wiki has one such table in 91, inside an exercise.

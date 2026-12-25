@@ -88,6 +88,7 @@ export function vaultLoader(site: SiteConfig): Loader {
             bibliography,
             programs,
             tikzCache: site.tikzCache,
+            colors: site.colors,
             examples: site.examples && {
               cacheDir: site.exampleCache,
               languages: site.examples as ExampleContext["languages"],

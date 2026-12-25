@@ -76,7 +76,7 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
         const attachments = await copyAttachments(site, out, (m) => logger.warn(m))
         await writeSiteFiles(site, out)
         if (live.pictures.size) {
-          const bytes = await writeSocialImages(live.pictures, site.pageTitle, out)
+          const bytes = await writeSocialImages(live.pictures, site, out)
           logger.info(
             `${live.pictures.size} pictures for shared links, ${Math.round(bytes / 1024)} KB`,
           )

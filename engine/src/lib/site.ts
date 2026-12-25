@@ -29,6 +29,37 @@ export interface Wordmark {
   titleSize?: readonly [number, number]
 }
 
+/** a colour for both themes, or for the light and the dark one: `#rgb`, `#rrggbb`, `#rrggbbaa` */
+export type Color = string | readonly [light: string, dark: string]
+
+export interface Colors {
+  background?: Color
+  /** headings, links and what is chosen */
+  strong?: Color
+  text?: Color
+  /** dates, labels, the headings of the side bars */
+  quiet?: Color
+  /** what is done or hardly there */
+  faint?: Color
+  /** borders and rules */
+  lines?: Color
+  /** links in the text and ticked boxes (default `strong`) */
+  accent?: Color
+  /** behind tags and what the mouse is on */
+  highlight?: Color
+  /** behind ==marked== text and what a search has found */
+  marker?: Color
+}
+
+/** lists as in CSS's `font-family`; the files of a font come with the site's `stylesheet` */
+export interface Fonts {
+  body?: string
+  headings?: string
+  /** the site's title (default that of the headings) */
+  title?: string
+  code?: string
+}
+
 /** every option of a site, as the engine uses them; `site.config.ts` need only set some */
 export interface Options {
   /** files with options that this site's own go over, from `site.config.ts`; a later one goes over an
@@ -102,6 +133,13 @@ export interface Options {
   wordmarks: Record<string, Wordmark>
   /** the one above this site's title (default false: none) */
   wordmark: string | false
+  /** the site's own colours; those not named stay the engine's (default none) */
+  colors: Colors
+  /** the site's own fonts; those not named stay the engine's, which a page then loads (default none) */
+  fonts: Fonts
+  /** a stylesheet that every page loads after the engine's, from the file that names it. What it names
+   * with a relative `url()` is published with it */
+  stylesheet?: string
   /** folders the explorer lists before the others, by the last segment of their slug */
   folderOrder: string[]
   /** the other sites the search looks through, after this one (default none); this
@@ -177,6 +215,8 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   commentsEnabled: true,
   wordmarks: {},
   wordmark: false,
+  colors: {},
+  fonts: {},
   folderOrder: [],
   searchSites: [],
   addedPaths: [],
@@ -224,6 +264,12 @@ const fields = (...names: string[]): Check => [
 ]
 const size = (v: unknown) =>
   Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && n > 0)
+const hex = (v: unknown) =>
+  typeof v === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)
+const someOf = (names: string[], holds: (value: unknown) => boolean) => (v: unknown) =>
+  isObject(v) && Object.entries(v).every(([key, value]) => names.includes(key) && holds(value))
+const colorNames = "background strong text quiet faint lines accent highlight marker".split(" ")
+const fontNames = ["body", "headings", "title", "code"]
 const engine = oneOf("katex", "typst", "mathjax")
 
 /** a site's repository does not check the types of its `site.config.ts`, so the build does */
@@ -304,6 +350,15 @@ const checks: Record<keyof Options, Check> = {
       ),
   ],
   wordmark: ["the name of a wordmark, or false", (v) => v === false || typeof v === "string"],
+  colors: [
+    `an object with some of ${colorNames.join(", ")}, each a colour as #rrggbb or two, for light and dark`,
+    someOf(colorNames, (v) => hex(v) || (Array.isArray(v) && v.length === 2 && v.every(hex))),
+  ],
+  fonts: [
+    `an object with some of ${fontNames.join(", ")}, each a list of fonts as in CSS`,
+    someOf(fontNames, (v) => typeof v === "string" && /^[^;{}<>]+$/.test(v)),
+  ],
+  stylesheet: text,
   folderOrder: texts,
   searchSites: listOf(fields("name", "url")),
   addedPaths: texts,
@@ -365,14 +420,17 @@ interface Given {
 /** two reads may be in the same millisecond */
 let reads = 0
 
-/** what a file of options exports, with the wordmarks' images from there */
+/** what a file of options exports, with the stylesheet and the wordmarks' images from there */
 async function readOptions(file: string): Promise<Given> {
   if (!existsSync(file)) throw new Error(`${file} does not exist`)
   // read anew each time: the dev server reads it again when it has changed
   const module = await import(/* @vite-ignore */ `${pathToFileURL(file)}?${Date.now()}-${reads++}`)
-  const options: unknown = module.default
-  if (!isObject(options)) throw new Error(`${file}: the default export is not an object of options`)
-  const { wordmarks } = options
+  if (!isObject(module.default))
+    throw new Error(`${file}: the default export is not an object of options`)
+  const options = { ...module.default }
+  const { wordmarks, stylesheet } = options
+  if (typeof stylesheet === "string")
+    options.stylesheet = path.resolve(path.dirname(file), stylesheet)
   if (!isObject(wordmarks)) return { file, options }
   const from = (mark: unknown) =>
     isObject(mark) && typeof mark.image === "string"
@@ -421,6 +479,8 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
     for (const file of bibliography ?? [])
       if (!existsSync(file)) throw new Error(`there is no bibliography ${file}`)
+    if (options.stylesheet && !existsSync(options.stylesheet))
+      throw new Error(`there is no stylesheet ${options.stylesheet}`)
     return {
       ...options,
       branch: branch ? { name: branch, home } : undefined,

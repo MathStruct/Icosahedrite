@@ -6,6 +6,5 @@
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| G2 | Colours, fonts and a stylesheet of the site's own | planned | — | medium | none for our sites | another site need not look like ours |
 | G3 | A command: `icosahedrite build`, `dev`, `new` | planned | — | medium | none | a site without our scripts |
-| G4 | The package on npm, heavy parts optional, releases, documentation for strangers | proposed | G2, G3 | low | none | `npm install`; the lasting cost is support |
+| G4 | The package on npm, heavy parts optional, releases, documentation for strangers | proposed | G3 | low | none | `npm install`; the lasting cost is support |

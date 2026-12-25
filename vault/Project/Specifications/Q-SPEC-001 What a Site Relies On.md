@@ -47,7 +47,10 @@ it):
   and the picture of a shared page. The engine's own defaults name no organisation ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]]);
 - **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark` (a name of
   `wordmarks`, in the preset `integral` or `clef`; `false` for none), `folderOrder` (of the explorer),
-  `recentNotes`, `searchSites` (other sites the search looks through).
+  `recentNotes`, `searchSites` (other sites the search looks through);
+- **look:** `colors` (`background`, `strong`, `text`, `quiet`, `faint`, `lines`, `accent`, `highlight`, `marker`; each one
+  hex colour or a pair for light and dark), `fonts` (`body`, `headings`, `title`, `code`) and `stylesheet`, a file that
+  every page loads after the engine's. TikZ diagrams and the pictures for shared links take the colours too, not the fonts.
   There are no components of a site's own ([[Q-ADR-0005 The page shell without scripts]]).
 
 ### §3 Markdown syntax in use

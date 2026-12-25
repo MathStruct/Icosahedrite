@@ -97,6 +97,18 @@ It needs Node 22.18 or newer. `site/build.sh` moves its checkout to `ICOSAHEDRIT
 `main`) before every build. To hold a site at a version, set `ICOSAHEDRITE_REF` in its `build.sh` to a
 commit.
 
+### A site's own look
+
+```ts
+colors: { background: ["#fdf6e3", "#002b36"], accent: "#cb4b16" }, // one, or light and dark
+fonts: { body: "Georgia, serif", headings: '"Mine", sans-serif' },
+stylesheet: "style.css", // beside site.config.ts; loaded after the engine's
+```
+
+What is not named stays as it is. A font of the site's own is declared in its stylesheet
+(`@font-face` with `url("fonts/mine.woff2")`), and the file is published with it. The names of the
+colours are in `Colors` in `engine/src/lib/site.ts`.
+
 ### A site's own pages
 
 With the option `pages: "../landing"`, the engine builds the Astro files in `landing/src/pages/`
