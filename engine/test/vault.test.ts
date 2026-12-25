@@ -90,6 +90,7 @@ describe("the vault", () => {
     assert.equal(site.vault, path.join(dir, "notes"))
     assert.equal(site.tikzCache, path.join(dir, ".tikz-cache"))
     assert.equal(site.baseUrl, "example.org/x")
+    assert.equal(site.examples, undefined)
     assert.equal(site.math, "katex")
     process.env.SITE_BASEURL = "example.org/x/preview"
     try {
@@ -115,4 +116,18 @@ describe("the vault", () => {
     // an option left undefined has its default
     assert.equal(siteOptions({ ...options, locale: undefined }).locale, "en-US")
   })
+})
+
+test("the option `examples` names a language that can be run", () => {
+  const given = (examples: unknown) => () =>
+    siteOptions({ baseUrl: "x.org", pageTitle: "X", examples })
+  given({ julia: { command: ["julia", "--project"], dir: "..", depends: ["src/*.jl"] } })()
+  given({ julia: {} })()
+  for (const wrong of [
+    { python: {} },
+    { julia: { command: [] } },
+    { julia: { command: "julia" } },
+    { julia: { project: "x" } },
+  ])
+    assert.throws(given(wrong), /examples is not/)
 })

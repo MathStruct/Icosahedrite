@@ -11,6 +11,7 @@ const site = {
   vault: "",
   static: "",
   tikzCache: "",
+  exampleCache: "",
   flashcards: "",
   siteUrl: "mathstruct.org/Site",
 }

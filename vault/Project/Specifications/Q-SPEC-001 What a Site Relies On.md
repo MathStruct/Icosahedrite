@@ -21,7 +21,8 @@ from the Quartz engine that built the sites until December 2026 ("today" in §3 
    `main` is never rewritten.
 2. `SITE_DIR` holds the site's configuration (`site.config.ts`,
    [[Q-ADR-0007 One configuration file per site]]), `.tikz-cache/` (committed, keyed by content hash;
-   created if missing) and optionally `static/`, whose files replace the engine's static files
+   created if missing), `.example-cache/` with the option `examples` (committed too,
+   [[Q-ADR-0019 Examples run at build time and their results are committed]]), and optionally `static/`, whose files replace the engine's static files
    (e.g. `icon.png`).
 3. `OUT_DIR` (default `SITE_DIR/public`) receives a complete static site for GitHub Pages.
 4. `--serve` serves on `http://localhost:8080` (below it at the site's path,
@@ -37,7 +38,7 @@ it):
 
 - **site:** `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
   e.g. `mathstruct.org/Sophia`), `locale`, `ignorePatterns` (added to `private`, `.obsidian`,
-  `.tikz-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
+  `.tikz-cache`, `.example-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
   or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `feeds`, `peoplePages`,
   `addedPaths` (what the site's own script adds after the build, so that links there count as working),
   `removedPaths` (published URLs that are to go);

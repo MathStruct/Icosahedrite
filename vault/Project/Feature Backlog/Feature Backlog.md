@@ -56,12 +56,12 @@ collections and a pass, not as template rewrites.
 | phase | rows | done when |
 |---|---|---|
 | 1 parity | (C10, C11 and C13 are done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
-| 2 index and math | (C1–C6, C12, C19, C18, C21 and C22 are done) | subset fonts |
+| 2 index and math | (all done; the fonts are cut by C17) | shared macros, theorems, one index in two passes |
 | 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | D6, E2, E7 | docking if needed, Documenter.jl replaced |
+| 5 polish and deferred | D6, E2 (E7 is done) | docking if needed, Documenter.jl replaced |
 
-Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1–F6 and F8–F11 are done (F10 and F11 on the branches of Moonkale and the app, not merged). F7 waits for what the web app proves unable to do.
+Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1–F6 and F8–F11 are done. F7 waits for what the web app proves unable to do.
 
 Daniel's highest by impact per byte: C1, C6, C10, C19 and C21, all done. C3 and C21 needed nothing open and
 could start beside phase 1. C16 is done with A8 (prefetching, no client router), and C19 builds on

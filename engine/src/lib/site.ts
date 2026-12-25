@@ -53,6 +53,9 @@ interface Options {
   /** the code that the notes are about: names of symbols and files in it become links, and symbols
    * get pages with their docstrings (`code.ts`) */
   code?: CodeOptions
+  /** run the blocks ```julia @example of the notes when the site is built and show what they give
+   * (`transformers/examples.ts`), by their language, of which there is `julia` */
+  examples?: Record<string, ExampleOptions>
   /** the site's own pages, a folder with `src/pages/` of Astro files and `public/`, from
    * `site.config.ts`: each stands in place of the note at its address */
   pages?: string
@@ -117,6 +120,8 @@ export interface SitePaths {
   vault: string
   /** the site's cache of rendered TikZ diagrams, `.tikz-cache` of the site's directory */
   tikzCache: string
+  /** what the notes' examples gave, `.example-cache` of the site's directory */
+  exampleCache: string
   /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon):
    * `static` of the site's directory, which need not exist */
   static: string
@@ -146,7 +151,7 @@ export const mathstructSites: SearchSite[] = [
 export const defaultPeoplePages = "https://mathstruct.org/people/"
 
 /** left out of every site's build */
-export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache"]
+export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache", ".example-cache"]
 
 export const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..")
 
@@ -186,6 +191,16 @@ export interface CodeOptions {
   ref?: string
   /** the files read, as patterns: `lib/*\/src/**\/*.jl` */
   sources: string[]
+}
+
+export interface ExampleOptions {
+  /** what starts the language, `["julia", "--project=docs"]` (default `["julia"]`) */
+  command?: string[]
+  /** where it is started, from `site.config.ts` (default there) */
+  dir?: string
+  /** patterns of the files the examples depend on, from `dir`: `src/**\/*.jl`. A change to one runs
+   * them all again */
+  depends?: string[]
 }
 
 type Check = [expected: string, holds: (value: unknown) => boolean]
@@ -247,6 +262,23 @@ const checks: Record<keyof Options, Check> = {
       isObject(v) &&
       texts[1](v.sources) &&
       [v.dir, v.ref].every((given) => given === undefined || typeof given === "string"),
+  ],
+  examples: [
+    "an object with `julia`, itself an object with maybe `command`, `dir` and `depends`",
+    (v) =>
+      isObject(v) &&
+      Object.entries(v).every(
+        ([language, given]) =>
+          language === "julia" &&
+          isObject(given) &&
+          Object.entries(given).every(([key, value]) =>
+            key === "dir"
+              ? text[1](value)
+              : ["command", "depends"].includes(key) &&
+                texts[1](value) &&
+                (key !== "command" || (value as string[]).length > 0),
+          ),
+      ),
   ],
   pages: text,
   cname: flag,
@@ -313,7 +345,14 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const home = options.baseUrl
     if (branch) options = onBranch(options, branch)
     const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
-    const { code, pages } = options
+    const { code, pages, examples } = options
+    if (examples)
+      options.examples = Object.fromEntries(
+        Object.entries(examples).map(([language, given]) => [
+          language,
+          { ...given, dir: path.resolve(dir, given.dir ?? ".") },
+        ]),
+      )
     if (pages) options.pages = path.resolve(dir, pages)
     if (code?.dir) options.code = { ...code, dir: path.resolve(dir, code.dir) }
     const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
@@ -326,6 +365,7 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
       siteUrl,
       vault,
       tikzCache,
+      exampleCache: path.join(dir, ".example-cache"),
       static: own,
       flashcards: path.join(dir, "flashcards"),
     }
