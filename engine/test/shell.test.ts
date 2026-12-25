@@ -9,7 +9,7 @@ import { formatDate, statusLabel, stringsFor } from "../src/lib/strings"
 const site = {
   ...siteOptions({ pageTitle: "Site", baseUrl: "mathstruct.org/Site" }),
   vault: "",
-  static: "",
+  static: [],
   tikzCache: "",
   exampleCache: "",
   flashcards: "",

@@ -7,6 +7,11 @@
 
 ## 2026-12-25
 
+G1: what is MathStruct's is in a preset ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]], accepted). `mathstruct/preset.ts` holds the search sites, the people's pages and the wordmarks, `mathstruct/static/` the icon and the picture of a shared page; `site.sh` puts them under every site's own options, so no site changes. An option `extends` does the same for anyone's shared options. The engine's defaults name no organisation: no wordmark, no other sites, bylines without links, an icosahedron as the icon. `wordmarkStyle` and `wordmarkHref`, which no site set, went; a wordmark is now an SVG file with a label, an address and a size.
+
+Checked: this site, mathstruct.org, wiki-template and the CT-ML Wiki built before and after. All 613 pages are the same but for a class name without a use, and so is every other file but the stylesheet, which is 0.8 KB smaller. A site without the preset names MathStruct only in the footer's link to the engine's repository. Looked at in Chromium, light and dark.
+Not checked: the other sites; the search index was not compared.
+
 E7: examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], accepted). With the option `examples`, a block ` ```julia @example name ` is run when the site is built and what it prints and gives is shown below it, a picture if it has one (`engine/src/lib/transformers/examples.ts`, `engine/src/lib/examples/run.jl`). The results are committed in `.example-cache/`, so that a build job needs no Julia; one that fits neither the blocks nor the files they depend on is not shown.
 
 Checked: with Julia 1.13.4, text, warnings, errors, a picture, `include`, loops and a module; a small site built twice, the second time without running anything; in Chromium. Without the option the CT-ML Wiki, LenticulumLM and Sophia are built as before, but for 0.16 KB more (58 bytes compressed) in the stylesheet of code.

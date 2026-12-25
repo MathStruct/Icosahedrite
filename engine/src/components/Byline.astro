@@ -13,7 +13,7 @@ const strings = stringsFor(Astro.props.locale)
 
 {strings.by}{" "}{
   authors.map(({ name, href }, i) => (
-    <>{i > 0 && ", "}<a class="author" href={href}>{name}</a></>
+    <>{i > 0 && ", "}{href ? <a class="author" href={href}>{name}</a> : name}</>
   ))
 }
 

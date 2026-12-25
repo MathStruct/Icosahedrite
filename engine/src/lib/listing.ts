@@ -1,7 +1,7 @@
 import { posix as path } from "node:path"
 import { isFolderPath, joinSegments, pageHref, segmentPrefixes, simplifySlug } from "./path"
 import { authorsOf, type Author } from "./people"
-import { defaultPeoplePages, type SiteConfig } from "./site"
+import type { SiteConfig } from "./site"
 import { stringsFor } from "./strings"
 import type { Dates } from "./transformers/dates"
 import { buildTree, type TreeNode } from "./tree"
@@ -69,7 +69,7 @@ export function buildListings(
   base: string,
   site: Partial<Pick<SiteConfig, "defaultDateType" | "locale" | "peoplePages">> = {},
 ) {
-  const { defaultDateType: dateType = "modified", peoplePages = defaultPeoplePages } = site
+  const { defaultDateType: dateType = "modified", peoplePages } = site
   const strings = stringsFor(site.locale ?? "en")
   const timeOf = ({ data }: NoteData) => {
     const date = data.dates?.[dateType]

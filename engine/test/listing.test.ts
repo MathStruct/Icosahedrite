@@ -177,7 +177,9 @@ test("entries have their date, byline and tags; sections say how many there are"
     }),
     note("a/b/c/Deep", { dates: { modified: "2026-02-01T00:00:00.000Z" }, tags: ["t"] }),
   ]
-  const { folderPages, tagPages } = buildListings(notes, "/S")
+  const { folderPages, tagPages } = buildListings(notes, "/S", {
+    peoplePages: "https://x.org/people/",
+  })
   const [{ summary, entries }] = folderPages[0].sections
   assert.equal(summary, "2 items under this folder.")
   // a folder without a note has the date of the newest note in it, at any depth
@@ -189,7 +191,7 @@ test("entries have their date, byline and tags; sections say how many there are"
     ],
   )
   assert.deepEqual(entries[1].authors, [
-    { name: "Ada Lovelace", href: "https://mathstruct.org/people/ada-lovelace" },
+    { name: "Ada Lovelace", href: "https://x.org/people/ada-lovelace" },
   ])
   assert.deepEqual(entries[1].tags, [{ title: "t", href: "/S/tags/t" }])
   const index = tagPages.find(({ slug }) => slug === "tags/index")!

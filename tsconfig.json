@@ -13,5 +13,5 @@
     "noUnusedParameters": true,
     "esModuleInterop": true
   },
-  "include": ["tools/**/*.ts", "site/*.ts", "site/flashcards/**/*.ts"]
+  "include": ["tools/**/*.ts", "mathstruct/*.ts", "site/*.ts", "site/flashcards/**/*.ts"]
 }

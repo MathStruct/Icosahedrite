@@ -29,7 +29,7 @@ section.
 | D | [[Backlog D Cards and the Split Layout]] | cards with typed edges, the split frame, the card rail, comparisons |
 | E | [[Backlog E Code and Markdown]] | code symbols as the third entity: symbol index, anchored includes, symbols in the graph, Documenter.jl |
 | F | [[Backlog F Flashcards]] | flashcards in the notes (front and back, gaps, small programs), decks as files, an app apart from the websites that works offline ([[Flashcards and Learning Data]]) |
-| G | [[Backlog G Open to Everyone]] | the engine for people outside MathStruct ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]], proposed) |
+| G | [[Backlog G Open to Everyone]] | the engine for people outside MathStruct ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]]) |
 
 Done rows: [[Backlog Done 2026-12]] (one note per month, newest first).
 
@@ -40,7 +40,7 @@ below, mark it done there or remove it.
 
 ## What depends on what
 
-G3 waits for G1, and G4 for G1 to G3.
+G4 waits for G2 and G3.
 
 ## Proposed order
 

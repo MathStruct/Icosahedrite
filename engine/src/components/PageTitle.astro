@@ -1,24 +1,26 @@
 ---
 /**
- * The site's title, with the math∫truct wordmark: small above the title, or as the title itself on
- * the organisation's own site (`pageTitle` "MathStruct"). The wordmarks are images in the
- * stylesheet (outlines of Liberation Serif and Noto Music, SIL OFL 1.1), drawn in the text colour.
+ * The site's title, with its wordmark (`wordmark`): small above the title, or as the title itself on
+ * the site whose name the wordmark says.
  */
 import { loadSite, splitBaseUrl } from "../lib/site"
+import { isTitle, wordmarkOf } from "../lib/wordmark"
+import "../styles/wordmark.css"
 
-const { pageTitle, baseUrl, icon, wordmark, wordmarkStyle, wordmarkHref } = loadSite()
+const site = loadSite()
+const { pageTitle, baseUrl, icon } = site
 const { base } = splitBaseUrl(baseUrl)
 const home = base + "/"
-const isOrganisation = wordmark && pageTitle.trim().toLowerCase() === "mathstruct"
+const wordmark = wordmarkOf(site)
 ---
 
 <div class="page-title">
   {
-    isOrganisation ? (
+    wordmark && isTitle(wordmark, pageTitle) ? (
       <a class="wordmark large" href={home} aria-label={pageTitle} />
     ) : (
       <>
-        {wordmark && <a class:list={["wordmark", wordmarkStyle]} href={wordmarkHref} aria-label="MathStruct" />}
+        {wordmark && <a class="wordmark" href={wordmark.href} aria-label={wordmark.label} />}
         <a class="site-title" href={home}>
           {icon && <img src={`${base}/${icon}`} alt="" width="28" height="28" />}
           {pageTitle}
@@ -45,21 +47,6 @@ const isOrganisation = wordmark && pageTitle.trim().toLowerCase() === "mathstruc
     text-wrap: balance;
     & > img {
       border-radius: 6px;
-    }
-  }
-  .wordmark {
-    width: 71px;
-    height: 17px;
-    background: currentcolor;
-    mask: url("../styles/wordmark.svg") center / contain no-repeat;
-    &.large {
-      width: 125px;
-      height: 30px;
-    }
-    &.clef {
-      width: 73px;
-      height: 18.8px;
-      mask-image: url("../styles/wordmark-clef.svg?no-inline");
     }
   }
 </style>

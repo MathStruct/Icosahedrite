@@ -30,4 +30,4 @@ their status line.
 | [[Q-ADR-0017 Code is read from its text]] | names of symbols in a note lead to pages with their docstrings, read from Julia's and Lean's source files | accepted 2026-12-24 |
 | [[Q-ADR-0018 Program cards run in a frame made by the app]] | The learning app runs a site's program cards in a sandboxed `srcdoc` frame, for which its content policy gets `blob:` and one hash | accepted 2026-12-24 |
 | [[Q-ADR-0019 Examples run at build time and their results are committed]] | A block ` ```julia @example ` is run when the site is built; its result is committed with a digest of what it depends on, and shown only while that fits | accepted 2026-12-25 |
-| [[Q-ADR-0020 One engine for everyone with a MathStruct preset]] | How the engine becomes usable outside MathStruct: neutral defaults and a preset, the look as options, a command, then a package on npm | proposed 2026-12-25 |
+| [[Q-ADR-0020 One engine for everyone with a MathStruct preset]] | How the engine becomes usable outside MathStruct: neutral defaults and a preset, the look as options, a command, then a package on npm | accepted 2026-12-25 |

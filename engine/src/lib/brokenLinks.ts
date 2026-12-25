@@ -36,7 +36,7 @@ export async function publishedFiles(
   const inVault = out && path.relative(site.vault, out).split(path.sep).join("/")
   const attached = await attachments(site, inVault && !inVault.startsWith("..") ? [inVault] : [])
   const fixed = await Promise.all(
-    [engineStatic, site.static].map((cwd) => globby("**", { cwd, dot: true })),
+    [engineStatic, ...site.static].map((cwd) => globby("**", { cwd, dot: true })),
   )
   return new Set([
     ...pages.map((slug) => `${slug}.html`),

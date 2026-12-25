@@ -79,7 +79,7 @@ export async function writeSiteFiles(
 ): Promise<void> {
   const target = path.join(out, "static")
   await cp(engineStatic, target, { recursive: true })
-  if (existsSync(site.static)) await cp(site.static, target, { recursive: true })
+  for (const own of site.static) if (existsSync(own)) await cp(own, target, { recursive: true })
   await writeFile(path.join(out, "favicon.ico"), await favicon(path.join(target, "icon.png")))
   if (site.cname) await writeFile(path.join(out, "CNAME"), new URL(`https://${site.baseUrl}`).host)
 }

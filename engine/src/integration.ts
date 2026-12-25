@@ -155,6 +155,8 @@ export function livePreview(site: SiteConfig): AstroIntegration {
       // a changed configuration, or a module for program cards, restarts the server
       "astro:config:setup": async ({ addWatchFile }) => {
         addWatchFile(siteFilesFromEnv().config)
+        for (const file of site.extends)
+          addWatchFile(path.resolve(path.dirname(siteFilesFromEnv().config), file))
         for (const file of await programFiles(site.flashcards))
           addWatchFile(path.join(site.flashcards, file))
       },

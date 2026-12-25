@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-25, Claude).** Related: [[Q-ADR-0001 One shared engine for every site]], [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0007 One configuration file per site]], [[Q-SPEC-001 What a Site Relies On]].
+> **Status: accepted (2026-12-25, Daniel; proposed by Claude).** Related: [[Q-ADR-0001 One shared engine for every site]], [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0007 One configuration file per site]], [[Q-SPEC-001 What a Site Relies On]].
 
 ## Context
 
@@ -23,7 +23,7 @@ Tried on 2026-12-25: `engine/` packed with `npm pack` (2.3 MB) and installed in 
 2. **Several packages:** a core (vault, links, index), one for mathematics, one for the look, one for MathStruct. Each can be used alone, but every change that crosses them needs releases in order, and their borders would have to be guessed before anyone else uses them.
 3. **A general engine in a repository of its own** and MathStruct's as a fork or a wrapper. Two places to fix one defect, which is what [[Q-ADR-0001 One shared engine for every site]] ended.
 
-## Decision (proposed)
+## Decision
 
 Option 1, in steps that are each of use alone:
 
@@ -32,6 +32,8 @@ Option 1, in steps that are each of use alone:
 3. **A command:** `icosahedrite build`, `dev` and `new`. It does what `site.sh` does with environment variables, which stay as they are for our sites.
 4. **The package on npm,** with versions. Heavy parts (Typst, MathJax, TikZ, Mermaid, social images) become optional dependencies, which a site installs when it uses them. MathStruct's sites go on building from `main`, so npm gets releases when `main` has proven itself there.
 5. **Later, when others ask for it:** a public interface for own transformers and components. Until then an own page (`pages`) is the way to extend a site.
+
+Built (G1, 2026-12-25): the preset also holds `static/`, because the default icon and the picture of a shared page were MathStruct's too. The three wordmark options became two, `wordmarks` and `wordmark`; no site set them.
 
 The repository stays one: `engine/` is the package, `mathstruct/` ours.
 
