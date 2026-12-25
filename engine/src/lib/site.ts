@@ -362,11 +362,14 @@ interface Given {
   options: Record<string, unknown>
 }
 
+/** two reads may be in the same millisecond */
+let reads = 0
+
 /** what a file of options exports, with the wordmarks' images from there */
 async function readOptions(file: string): Promise<Given> {
   if (!existsSync(file)) throw new Error(`${file} does not exist`)
   // read anew each time: the dev server reads it again when it has changed
-  const module = await import(/* @vite-ignore */ `${pathToFileURL(file)}?${Date.now()}`)
+  const module = await import(/* @vite-ignore */ `${pathToFileURL(file)}?${Date.now()}-${reads++}`)
   const options: unknown = module.default
   if (!isObject(options)) throw new Error(`${file}: the default export is not an object of options`)
   const { wordmarks } = options
