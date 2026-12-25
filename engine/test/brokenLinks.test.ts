@@ -24,7 +24,7 @@ test("published are notes, folders, tags, aliases, attachments and static files"
   try {
     const files = await publishedFiles(
       buildListings([note("index"), note("a/Note", { tags: ["x/y"], aliases: ["Old"] })], ""),
-      { vault, ignorePatterns: [], static: path.join(vault, "none"), rss: false, addedPaths: [] },
+      { vault, ignorePatterns: [], static: [path.join(vault, "none")], rss: false, addedPaths: [] },
       path.join(vault, "public"),
     )
     const yes = ["", "a", "a/", "a/Note", "tags/x", "tags/x/y", "Old", "a-pic.png"]

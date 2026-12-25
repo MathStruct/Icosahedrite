@@ -85,7 +85,8 @@ export function previewHandler(site: SiteConfig) {
     let file = (await attached(req)).get(name)
     if (name.startsWith("static/") || name === "favicon.ico") {
       const own = name === "favicon.ico" ? "icon.png" : name.slice("static/".length)
-      file = (await fileIn(site.static, own)) ?? (await fileIn(engineStatic, own))
+      file = undefined
+      for (const dir of [engineStatic, ...site.static]) file = (await fileIn(dir, own)) ?? file
       if (file && name === "favicon.ico") return favicon(file)
     }
     return file && readFile(file)

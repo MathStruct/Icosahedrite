@@ -135,7 +135,7 @@ describe("files beside the pages", () => {
     write("static/own/x.txt", "x")
     const out = path.join(dir, "out")
     fs.mkdirSync(out)
-    const options = { baseUrl: "example.org/S", static: path.join(dir, "static"), cname: true }
+    const options = { baseUrl: "example.org/S", static: [path.join(dir, "static")], cname: true }
     await writeSiteFiles(options, out)
     assert.ok(["static/og-image.png", "static/own/x.txt"].every((f) => list("out").includes(f)))
     assert.equal(read("out/CNAME"), "example.org")
@@ -147,7 +147,7 @@ describe("files beside the pages", () => {
 
     fs.rmSync(out, { recursive: true })
     fs.mkdirSync(out)
-    await writeSiteFiles({ ...options, static: path.join(dir, "none"), cname: false }, out)
+    await writeSiteFiles({ ...options, static: [path.join(dir, "none")], cname: false }, out)
     assert.ok(list("out").includes("static/icon.png") && !list("out").includes("CNAME"))
     done()
   })

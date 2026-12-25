@@ -62,9 +62,11 @@ site/
   site.config.ts    the site's options
   .tikz-cache/      rendered diagrams, committed so CI only renders new ones
   .example-cache/   what the examples gave, committed (only with the option `examples`)
-  static/           optional: replaces files in engine/static/ (e.g. the site's icon.png)
+  static/           optional: replaces files of the preset and the engine (e.g. the site's icon.png)
   flashcards/       optional: the modules of program cards
 ```
+
+The options go over those that all MathStruct sites share, `mathstruct/preset.ts`.
 
 ```ts
 // site/site.config.ts

@@ -16,8 +16,24 @@ export interface SearchSite {
   url: string
 }
 
+/** an image with a name, above a site's title */
+export interface Wordmark {
+  /** what it says; a site with this title shows it as its title */
+  label: string
+  /** where it links to */
+  href: string
+  /** an SVG file, from the file that names it; only its shape counts, the colour is the text's */
+  image: string
+  /** width and height in pixels, above a title and (default the same) as the title */
+  size: readonly [number, number]
+  titleSize?: readonly [number, number]
+}
+
 /** every option of a site, as the engine uses them; `site.config.ts` need only set some */
-interface Options {
+export interface Options {
+  /** files with options that this site's own go over, from `site.config.ts`; a later one goes over an
+   * earlier one. `static/` beside such a file is under the site's own */
+  extends: string[]
   /** where the site is served, without protocol; may have a path (`mathstruct.org/Sophia`) */
   baseUrl: string
   pageTitle: string
@@ -71,8 +87,8 @@ interface Options {
   /** write a `CNAME` from `baseUrl`; for the site that owns the domain (default false) */
   cname: boolean
   /** where bylines link to: a person's page is `<peoplePages><name-slug>`. A URL, or a path of this
-   * site (`people/`) on the site that has the people's pages */
-  peoplePages: string
+   * site (`people/`) on the site that has the people's pages (default: no links) */
+  peoplePages?: string
   /** the footer's links, by their text */
   footerLinks: Record<string, string>
   /** giscus ids (from giscus.app): a thread under every page but the tag pages, stored in the
@@ -82,16 +98,14 @@ interface Options {
   commentsEnabled: boolean
   /** an image next to the site's title, from the site's root (`static/icon.png`) */
   icon?: string
-  /** the math∫truct wordmark: above the site's title, or as the title of a site named MathStruct */
-  wordmark: boolean
-  /** `clef` for math𝄞truct above the site's title */
-  wordmarkStyle: "integral" | "clef"
-  /** where the wordmark above the title links to */
-  wordmarkHref: string
+  /** the wordmarks there are, by a name for each */
+  wordmarks: Record<string, Wordmark>
+  /** the one above this site's title (default false: none) */
+  wordmark: string | false
   /** folders the explorer lists before the others, by the last segment of their slug */
   folderOrder: string[]
-  /** the other sites the search looks through, after this one (default: the MathStruct sites; `[]`
-   * for none); this site itself is left out of the list */
+  /** the other sites the search looks through, after this one (default none); this
+   * site itself is left out of the list */
   searchSites: SearchSite[]
   /** what the site's own build script adds beside the engine's output, as paths below the site's
    * root, so that links there are not taken for broken: `about` is one page, `projects/` a folder
@@ -122,9 +136,10 @@ export interface SitePaths {
   tikzCache: string
   /** what the notes' examples gave, `.example-cache` of the site's directory */
   exampleCache: string
-  /** the site's own files for `static/`, over the engine's (`icon.png` is also the favicon):
-   * `static` of the site's directory, which need not exist */
-  static: string
+  /** the folders whose files go over the engine's `static/`, the last on top (`icon.png` is also the
+   * favicon): `static` beside each file the site extends, and in the site's directory. They need not
+   * exist */
+  static: string[]
   /** its modules for program cards, `flashcards` of the site's directory, which need not exist */
   flashcards: string
 }
@@ -137,25 +152,13 @@ export type SiteConfig = Options &
     branch?: { name: string; home: string }
   }
 
-/** the MathStruct sites whose search index is that of this engine */
-export const mathstructSites: SearchSite[] = [
-  { name: "MathStruct", url: "mathstruct.org" },
-  { name: "CT-ML Wiki", url: "mathstruct.org/CategoryTheory-ML-Wiki" },
-  { name: "Lenticulum.jl", url: "mathstruct.org/Lenticulum.jl" },
-  { name: "LenticulumLM", url: "mathstruct.org/LenticulumLM" },
-  { name: "Sophia", url: "mathstruct.org/Sophia" },
-  { name: "Moonkale", url: "mathstruct.org/Moonkale" },
-  { name: "FiniteFields", url: "mathstruct.org/FiniteFields" },
-]
-
-export const defaultPeoplePages = "https://mathstruct.org/people/"
-
 /** left out of every site's build */
 export const ignoredEverywhere = ["private", ".obsidian", ".tikz-cache", ".example-cache"]
 
 export const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..")
 
 const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
+  extends: [],
   pageTitleSuffix: "",
   locale: "en-US",
   ignorePatterns: [],
@@ -170,14 +173,12 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   statuses: ["stub", "growing", "evergreen"],
   shortcuts: [],
   cname: false,
-  peoplePages: defaultPeoplePages,
   footerLinks: {},
   commentsEnabled: true,
-  wordmark: true,
-  wordmarkStyle: "integral",
-  wordmarkHref: "https://mathstruct.org/",
+  wordmarks: {},
+  wordmark: false,
   folderOrder: [],
-  searchSites: mathstructSites,
+  searchSites: [],
   addedPaths: [],
   removedPaths: [],
 }
@@ -221,10 +222,13 @@ const fields = (...names: string[]): Check => [
   `an object with ${names.join(", ")}`,
   (v) => isObject(v) && names.every((name) => typeof v[name] === "string"),
 ]
+const size = (v: unknown) =>
+  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && n > 0)
 const engine = oneOf("katex", "typst", "mathjax")
 
 /** a site's repository does not check the types of its `site.config.ts`, so the build does */
 const checks: Record<keyof Options, Check> = {
+  extends: texts,
   baseUrl: ["an address without protocol", (v) => typeof v === "string" && /^[^/:]+(\/|$)/.test(v)],
   pageTitle: text,
   pageTitleSuffix: text,
@@ -287,9 +291,19 @@ const checks: Record<keyof Options, Check> = {
   comments: fields("repo", "repoId", "category", "categoryId"),
   commentsEnabled: flag,
   icon: text,
-  wordmark: flag,
-  wordmarkStyle: oneOf("integral", "clef"),
-  wordmarkHref: text,
+  wordmarks: [
+    "an object of wordmarks, each with `label`, `href`, `image`, `size` and maybe `titleSize`",
+    (v) =>
+      isObject(v) &&
+      Object.values(v).every(
+        (mark) =>
+          fields("label", "href", "image")[1](mark) &&
+          isObject(mark) &&
+          size(mark.size) &&
+          (mark.titleSize === undefined || size(mark.titleSize)),
+      ),
+  ],
+  wordmark: ["the name of a wordmark, or false", (v) => v === false || typeof v === "string"],
   folderOrder: texts,
   searchSites: listOf(fields("name", "url")),
   addedPaths: texts,
@@ -308,17 +322,29 @@ export function siteOptions(options: unknown): Options {
   })
   for (const key of ["baseUrl", "pageTitle"])
     if (options[key] === undefined) problems.push(`${key} is missing`)
+  const all = { ...defaults, ...(Object.fromEntries(set) as SiteOptions) }
+  if (!problems.length && all.wordmark !== false && !Object.hasOwn(all.wordmarks, all.wordmark))
+    problems.push(`there is no wordmark ${all.wordmark}`)
   if (problems.length) throw new Error(problems.join("; "))
-  return { ...defaults, ...(Object.fromEntries(set) as SiteOptions) }
+  return all
+}
+
+interface SiteFiles {
+  dir: string
+  vault: string
+  config: string
+  /** a file of options that every site extends, before those it names itself */
+  preset?: string
 }
 
 /** the files of the site built: by the environment, else this repository's own */
-export function siteFilesFromEnv(env = process.env) {
+export function siteFilesFromEnv(env = process.env): SiteFiles {
   const dir = path.resolve(env.ICOSAHEDRITE_SITE || path.join(engineRoot, "../site"))
   return {
     dir,
     vault: path.resolve(env.ICOSAHEDRITE_VAULT || path.join(engineRoot, "../vault")),
     config: path.resolve(env.ICOSAHEDRITE_CONFIG || path.join(dir, "site.config.ts")),
+    preset: env.ICOSAHEDRITE_PRESET ? path.resolve(env.ICOSAHEDRITE_PRESET) : undefined,
   }
 }
 
@@ -331,20 +357,57 @@ export const onBranch = <T extends Pick<Options, "baseUrl">>(options: T, branch:
   cname: false,
 })
 
+interface Given {
+  file: string
+  options: Record<string, unknown>
+}
+
+/** two reads may be in the same millisecond */
+let reads = 0
+
+/** what a file of options exports, with the wordmarks' images from there */
+async function readOptions(file: string): Promise<Given> {
+  if (!existsSync(file)) throw new Error(`${file} does not exist`)
+  // read anew each time: the dev server reads it again when it has changed
+  const module = await import(/* @vite-ignore */ `${pathToFileURL(file)}?${Date.now()}-${reads++}`)
+  const options: unknown = module.default
+  if (!isObject(options)) throw new Error(`${file}: the default export is not an object of options`)
+  const { wordmarks } = options
+  if (!isObject(wordmarks)) return { file, options }
+  const from = (mark: unknown) =>
+    isObject(mark) && typeof mark.image === "string"
+      ? { ...mark, image: path.resolve(path.dirname(file), mark.image) }
+      : mark
+  const resolved = Object.entries(wordmarks).map(([name, mark]) => [name, from(mark)])
+  return { file, options: { ...options, wordmarks: Object.fromEntries(resolved) } }
+}
+
+/** a site's options over those of the files it extends; an option set again replaces the other whole */
+async function extendedOptions(site: Given, first: string[]) {
+  const named = site.options.extends
+  const from = path.dirname(site.file)
+  const own = texts[1](named) ? (named as string[]).map((file) => path.resolve(from, file)) : []
+  const read = await Promise.all([...new Set([...first, ...own])].map(readOptions))
+  for (const { file, options } of read)
+    if (options.extends) throw new Error(`${file} is extended and cannot itself extend another`)
+  return {
+    options: Object.assign({}, ...read.map(({ options }) => options), site.options) as unknown,
+    static: read.map(({ file }) => path.join(path.dirname(file), "static")),
+  }
+}
+
 /** reads a site's configuration; a preview build is published at `SITE_BASEURL` instead */
 export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> {
-  const { dir, vault, config } = files
-  if (!existsSync(config)) throw new Error(`${config} does not exist`)
-  // read anew each time: the dev server reads it again when it has changed
-  const module = await import(/* @vite-ignore */ `${pathToFileURL(config)}?${Date.now()}`)
+  const { dir, vault, config, preset } = files
+  const given = await readOptions(config)
   try {
-    let options = siteOptions(module.default)
+    const extended = await extendedOptions(given, preset ? [preset] : [])
+    let options = siteOptions(extended.options)
     const siteUrl = options.baseUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")
     if (process.env.SITE_BASEURL) options.baseUrl = process.env.SITE_BASEURL
     const branch = process.env.SITE_BRANCH
     const home = options.baseUrl
     if (branch) options = onBranch(options, branch)
-    const [tikzCache, own] = [path.join(dir, ".tikz-cache"), path.join(dir, "static")]
     const { code, pages, examples } = options
     if (examples)
       options.examples = Object.fromEntries(
@@ -364,9 +427,9 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
       bibliography,
       siteUrl,
       vault,
-      tikzCache,
+      tikzCache: path.join(dir, ".tikz-cache"),
       exampleCache: path.join(dir, ".example-cache"),
-      static: own,
+      static: [...extended.static, path.join(dir, "static")],
       flashcards: path.join(dir, "flashcards"),
     }
   } catch (error) {

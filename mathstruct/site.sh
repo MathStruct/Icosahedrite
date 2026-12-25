@@ -7,7 +7,8 @@
 #   site.config.ts   the site's options (engine/src/lib/site.ts documents them)
 #   .tikz-cache/     rendered TikZ diagrams, committed (created if missing)
 #   .example-cache/  what the notes' examples gave, committed (with the option `examples`)
-#   static/          optional: files that replace the engine's (icon.png, ...)
+#   static/          optional: files that replace those of the preset and the engine (icon.png, ...)
+# Its options go over those that all MathStruct sites share (preset.ts).
 # CONTENT_DIR is the vault. OUT_DIR defaults to SITE_DIR/public.
 # --serve serves on http://localhost:8080 and shows a note again when it changes.
 #
@@ -60,7 +61,7 @@ if [[ "$(cat node_modules/.mathstruct-lock 2>/dev/null)" != "$hash" ]]; then
 fi
 
 export ICOSAHEDRITE_SITE="$SITE" ICOSAHEDRITE_CONFIG="$CONFIG" ICOSAHEDRITE_VAULT="$CONTENT"
-export ICOSAHEDRITE_OUT="$OUT" ASTRO_TELEMETRY_DISABLED=1
+export ICOSAHEDRITE_PRESET="$ENGINE/mathstruct/preset.ts" ICOSAHEDRITE_OUT="$OUT" ASTRO_TELEMETRY_DISABLED=1
 if [[ $SERVE -eq 1 ]]; then
   # (--ignore-lock keeps it in the foreground, also when a coding agent runs it)
   exec node_modules/.bin/astro dev --port 8080 --ignore-lock

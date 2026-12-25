@@ -5,6 +5,7 @@ import { live } from "./src/lib/live"
 import { subsetMathFonts } from "./src/lib/mathFonts"
 import { engineRoot, readSite, setSite, sitesOtherThan, splitBaseUrl } from "./src/lib/site"
 import { usedTikzFonts } from "./src/lib/transformers/tikz"
+import { wordmarkCss, wordmarkOf } from "./src/lib/wordmark"
 
 /** KaTeX's stylesheet names each font as woff2, woff and ttf; every browser takes the first */
 const woff2Only = () => ({
@@ -36,6 +37,14 @@ const tikzFonts = () => ({
     /tikz-fonts\/fonts\.css/.test(id) ? usedTikzFonts(code, live.tikzFonts) : undefined,
 })
 
+/** the site's wordmark is in the stylesheet all pages share */
+const wordmark = () => ({
+  name: "icosahedrite:wordmark",
+  enforce: "pre" as const,
+  transform: (_code: string, id: string) =>
+    /styles\/wordmark\.css/.test(id) ? wordmarkCss(wordmarkOf(site)) : undefined,
+})
+
 const fontCache = path.join(engineRoot, "node_modules/.icosahedrite/fonts")
 
 const site = await readSite()
@@ -57,7 +66,7 @@ export default defineConfig({
   vite: {
     // a second server of the same checkout would overwrite the first one's notes
     server: { strictPort: true },
-    plugins: [woff2Only(), mathFonts(), tikzFonts()],
+    plugins: [wordmark(), woff2Only(), mathFonts(), tikzFonts()],
     define: { __SEARCH_SITES__: JSON.stringify(sitesOtherThan(site.searchSites, site.baseUrl)) },
     // scripts are files, which the pages share; small images may be in the stylesheet
     build: { assetsInlineLimit: (file) => (file.endsWith(".svg") ? undefined : false) },

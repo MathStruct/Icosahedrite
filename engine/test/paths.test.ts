@@ -46,7 +46,7 @@ test("a note has its place in each path", () => {
     ...siteOptions({ pageTitle: "S", baseUrl: "x.org/S" }),
     ...{
       vault: "",
-      static: "",
+      static: [],
       tikzCache: "",
       exampleCache: "",
       flashcards: "",

@@ -42,9 +42,12 @@ it):
   or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `feeds`, `peoplePages`,
   `addedPaths` (what the site's own script adds after the build, so that links there count as working),
   `removedPaths` (published URLs that are to go);
-- **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark`,
-  `wordmarkStyle` (`integral`, `clef`), `wordmarkHref`, `folderOrder` (of the explorer),
-  `recentNotes`, `searchSites` (other sites the search looks through; default all MathStruct sites).
+- **shared options:** `extends`, files whose options the site's own go over, with a `static/` beside each. `site.sh` puts
+  `mathstruct/preset.ts` under every site: `peoplePages`, `searchSites` (all MathStruct sites), the wordmark, the icon
+  and the picture of a shared page. The engine's own defaults name no organisation ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]]);
+- **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark` (a name of
+  `wordmarks`, in the preset `integral` or `clef`; `false` for none), `folderOrder` (of the explorer),
+  `recentNotes`, `searchSites` (other sites the search looks through).
   There are no components of a site's own ([[Q-ADR-0005 The page shell without scripts]]).
 
 ### §3 Markdown syntax in use
