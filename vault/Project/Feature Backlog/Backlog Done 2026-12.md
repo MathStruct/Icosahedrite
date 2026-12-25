@@ -7,7 +7,7 @@
 
 ## 2026-12-25
 
-E7: examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], proposed). With the option `examples`, a block ` ```julia @example name ` is run when the site is built and what it prints and gives is shown below it, a picture if it has one (`engine/src/lib/transformers/examples.ts`, `engine/src/lib/examples/run.jl`). The results are committed in `.example-cache/`, so that a build job needs no Julia; one that fits neither the blocks nor the files they depend on is not shown.
+E7: examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], accepted). With the option `examples`, a block ` ```julia @example name ` is run when the site is built and what it prints and gives is shown below it, a picture if it has one (`engine/src/lib/transformers/examples.ts`, `engine/src/lib/examples/run.jl`). The results are committed in `.example-cache/`, so that a build job needs no Julia; one that fits neither the blocks nor the files they depend on is not shown.
 
 Checked: with Julia 1.13.4, text, warnings, errors, a picture, `include`, loops and a module; a small site built twice, the second time without running anything; in Chromium. Without the option the CT-ML Wiki, LenticulumLM and Sophia are built as before, but for 0.16 KB more (58 bytes compressed) in the stylesheet of code.
 Not checked: a real package, since Julia's package server cannot be reached from here; Windows. No site has the option on.
