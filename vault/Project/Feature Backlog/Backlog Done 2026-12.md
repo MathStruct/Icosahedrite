@@ -7,6 +7,11 @@
 
 ## 2026-12-25
 
+C24: a table too wide for its column goes on over the right bar, up to the window's edge, instead of scrolling in the middle of an empty screen. Only a table whose words cannot be narrower does so; it hides the bar beside it while it passes. What still does not fit scrolls as before (`article.css`, a few lines in `page.ts`).
+
+Checked: this site in Chromium, light and dark, 1100 to 1920 px wide. At 1920 px 8 of its 54 tables scrolled, now none; at 1440 px two still do, by up to 59 px. The CT-ML Wiki has one such table in 91, inside an exercise.
+Not checked: Firefox, Safari. Tables inside a box (an exercise, a callout, a list), in side-by-side pages and beside a rail of cards scroll as before, and so do all below 1200 px.
+
 G1: what is MathStruct's is in a preset ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]], accepted). `mathstruct/preset.ts` holds the search sites, the people's pages and the wordmarks, `mathstruct/static/` the icon and the picture of a shared page; `site.sh` puts them under every site's own options, so no site changes. An option `extends` does the same for anyone's shared options. The engine's defaults name no organisation: no wordmark, no other sites, bylines without links, an icosahedron as the icon. `wordmarkStyle` and `wordmarkHref`, which no site set, went; a wordmark is now an SVG file with a label, an address and a size.
 
 Checked: this site, mathstruct.org, wiki-template and the CT-ML Wiki built before and after. All 613 pages are the same but for a class name without a use, and so is every other file but the stylesheet, which is 0.8 KB smaller. A site without the preset names MathStruct only in the footer's link to the engine's repository. Looked at in Chromium, light and dark.

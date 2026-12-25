@@ -106,6 +106,22 @@ article {
   /* tables: mono column heads, hairline rows */
   .table-container {
     overflow-x: auto;
+    /* one too wide for the column goes on over the right bar, up to the window's edge */
+    .page:not(.split, .compares) article > & {
+      @media (min-width: 1200.02px) {
+        --page: min(1500px, 100vw);
+        --column: calc(var(--page) - 650px);
+        position: relative;
+        z-index: 1;
+        width: min-content;
+        min-width: 100%;
+        max-width: calc(50vw + var(--page) / 2 - 325px - 2rem);
+        background: linear-gradient(90deg, transparent var(--column), var(--light) 0);
+        &.wide {
+          box-shadow: 320px 0 var(--light);
+        }
+      }
+    }
     & > table {
       margin: 1rem;
       padding: 1.5rem;

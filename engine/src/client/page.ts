@@ -70,6 +70,13 @@ const observer = new IntersectionObserver(() =>
 )
 for (const heading of headings) if (heading) observer.observe(heading)
 
+// a table that goes on over the right bar hides all of the bar beside it (`article.css`)
+const tables = new ResizeObserver((entries) => {
+  for (const { target } of entries)
+    target.classList.toggle("wide", target.clientWidth > target.parentElement!.clientWidth)
+})
+for (const table of document.querySelectorAll("article > .table-container")) tables.observe(table)
+
 // a preview of the page a link leads to, for a mouse that rests on it
 let timer = 0
 document.addEventListener("pointerover", ({ target, pointerType, clientX, clientY }) => {
