@@ -40,7 +40,7 @@ below, mark it done there or remove it.
 
 ## What depends on what
 
-G4 waits for a decision.
+G4 is put off.
 
 ## Proposed order
 

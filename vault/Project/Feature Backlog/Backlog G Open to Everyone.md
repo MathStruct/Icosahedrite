@@ -6,4 +6,4 @@
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| G4 | The package on npm, heavy parts optional, releases, documentation for strangers | proposed | — | low | none | `npm install`; the lasting cost is support |
+| G4 | The package on npm, heavy parts optional, releases, documentation for strangers | put off (Daniel, 2026-12-25) | — | low | none | `npm install`; the lasting cost is support. Quartz is not on npm either: people clone it and run `npx quartz create` |
