@@ -29,4 +29,4 @@ their status line.
 | [[Q-ADR-0016 Cards have ids and typed edges]] | `.card` files are listed by tag, linked by name, and related to cards and pages by edges of any type | accepted 2026-12-24 |
 | [[Q-ADR-0017 Code is read from its text]] | names of symbols in a note lead to pages with their docstrings, read from Julia's and Lean's source files | accepted 2026-12-24 |
 | [[Q-ADR-0018 Program cards run in a frame made by the app]] | The learning app runs a site's program cards in a sandboxed `srcdoc` frame, for which its content policy gets `blob:` and one hash | accepted 2026-12-24 |
-| [[Q-ADR-0019 Examples run at build time and their results are committed]] | A block ` ```julia @example ` is run when the site is built; its result is committed with a digest of what it depends on, and shown only while that fits | proposed 2026-12-25 |
+| [[Q-ADR-0019 Examples run at build time and their results are committed]] | A block ` ```julia @example ` is run when the site is built; its result is committed with a digest of what it depends on, and shown only while that fits | accepted 2026-12-25 |

@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-25, Claude).** Related: [[Backlog E Code and Markdown]] (E7), [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0002 Static, small and not bound to Obsidian]].
+> **Status: accepted (2026-12-25, Daniel; proposed by Claude).** Related: [[Backlog E Code and Markdown]] (E7), [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0002 Static, small and not bound to Obsidian]].
 
 ## Context
 
