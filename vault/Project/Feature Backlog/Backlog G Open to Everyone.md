@@ -6,5 +6,4 @@
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| G3 | A command: `icosahedrite build`, `dev`, `new` | planned | — | medium | none | a site without our scripts |
-| G4 | The package on npm, heavy parts optional, releases, documentation for strangers | proposed | G3 | low | none | `npm install`; the lasting cost is support |
+| G4 | The package on npm, heavy parts optional, releases, documentation for strangers | proposed | — | low | none | `npm install`; the lasting cost is support |

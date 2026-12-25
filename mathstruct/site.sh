@@ -43,12 +43,6 @@ if [[ ! -f "$CONFIG" ]]; then
 fi
 mkdir -p "$SITE/.tikz-cache"
 
-# site.config.ts is TypeScript, which Node reads itself since 22.18
-if ! node -e 'const [a, b] = process.versions.node.split("."); process.exit(a > 22 || (a == 22 && b >= 18) ? 0 : 1)'; then
-  echo "!! Node 22.18 or newer is needed, this is $(node --version)" >&2
-  exit 1
-fi
-
 cd "$ENGINE/engine"
 # dependencies, reinstalled whenever the lockfile changes
 hash="$(sha1sum package-lock.json | cut -d' ' -f1)"
@@ -60,19 +54,11 @@ if [[ "$(cat node_modules/.mathstruct-lock 2>/dev/null)" != "$hash" ]]; then
   echo "$hash" > node_modules/.mathstruct-lock
 fi
 
-export ICOSAHEDRITE_SITE="$SITE" ICOSAHEDRITE_CONFIG="$CONFIG" ICOSAHEDRITE_VAULT="$CONTENT"
-export ICOSAHEDRITE_PRESET="$ENGINE/mathstruct/preset.ts" ICOSAHEDRITE_OUT="$OUT" ASTRO_TELEMETRY_DISABLED=1
+export ICOSAHEDRITE_PRESET="$ENGINE/mathstruct/preset.ts"
 if [[ $SERVE -eq 1 ]]; then
-  # (--ignore-lock keeps it in the foreground, also when a coding agent runs it)
-  exec node_modules/.bin/astro dev --port 8080 --ignore-lock
+  exec node bin/icosahedrite.mjs dev "$SITE" --vault "$CONTENT"
 fi
-node_modules/.bin/astro build
-
-# KaTeX renders a bad formula as red text rather than failing; say where
-if grep -rlq 'class="katex-error"' "$OUT" --include='*.html'; then
-  echo "!! KaTeX parse errors in:"
-  grep -rl 'class="katex-error"' "$OUT" --include='*.html' | sed "s#^$OUT/#   #"
-fi
+node bin/icosahedrite.mjs build "$SITE" --vault "$CONTENT" --out "$OUT"
 
 if [[ -n "${SITE_BRANCHES:-}" ]]; then
   "$ENGINE/mathstruct/branches.sh" "$SITE" "$CONTENT" "$OUT"

@@ -1,7 +1,7 @@
 /**
  * A site's configuration (Q-SPEC-001 §2): the options its `site.config.ts` exports, and where its
- * files are. `mathstruct/site.sh` names the site's directory (`ICOSAHEDRITE_SITE`) and its vault
- * (`ICOSAHEDRITE_VAULT`); without them, this repository's own site (`site/`, `vault/`) is built.
+ * files are. The command (`bin/icosahedrite.mjs`) names the site's directory (`ICOSAHEDRITE_SITE`) and
+ * maybe its vault (`ICOSAHEDRITE_VAULT`); without them, this repository's own site (`site/`, `vault/`) is built.
  */
 import { existsSync } from "node:fs"
 import path from "node:path"
@@ -65,6 +65,9 @@ export interface Options {
   /** files with options that this site's own go over, from `site.config.ts`; a later one goes over an
    * earlier one. `static/` beside such a file is under the site's own */
   extends: string[]
+  /** the folder of the notes, from `site.config.ts` (default `notes`); one given to the command, as
+   * the MathStruct sites do, goes before it */
+  vault: string
   /** where the site is served, without protocol; may have a path (`mathstruct.org/Sophia`) */
   baseUrl: string
   pageTitle: string
@@ -197,6 +200,7 @@ export const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..
 
 const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   extends: [],
+  vault: "notes",
   pageTitleSuffix: "",
   locale: "en-US",
   ignorePatterns: [],
@@ -275,6 +279,7 @@ const engine = oneOf("katex", "typst", "mathjax")
 /** a site's repository does not check the types of its `site.config.ts`, so the build does */
 const checks: Record<keyof Options, Check> = {
   extends: texts,
+  vault: text,
   baseUrl: ["an address without protocol", (v) => typeof v === "string" && /^[^/:]+(\/|$)/.test(v)],
   pageTitle: text,
   pageTitleSuffix: text,
@@ -386,7 +391,8 @@ export function siteOptions(options: unknown): Options {
 
 interface SiteFiles {
   dir: string
-  vault: string
+  /** default the option `vault` */
+  vault?: string
   config: string
   /** a file of options that every site extends, before those it names itself */
   preset?: string
@@ -395,9 +401,11 @@ interface SiteFiles {
 /** the files of the site built: by the environment, else this repository's own */
 export function siteFilesFromEnv(env = process.env): SiteFiles {
   const dir = path.resolve(env.ICOSAHEDRITE_SITE || path.join(engineRoot, "../site"))
+  const vault =
+    env.ICOSAHEDRITE_VAULT || (env.ICOSAHEDRITE_SITE ? "" : path.join(engineRoot, "../vault"))
   return {
     dir,
-    vault: path.resolve(env.ICOSAHEDRITE_VAULT || path.join(engineRoot, "../vault")),
+    vault: vault ? path.resolve(vault) : undefined,
     config: path.resolve(env.ICOSAHEDRITE_CONFIG || path.join(dir, "site.config.ts")),
     preset: env.ICOSAHEDRITE_PRESET ? path.resolve(env.ICOSAHEDRITE_PRESET) : undefined,
   }
@@ -456,7 +464,7 @@ async function extendedOptions(site: Given, first: string[]) {
 
 /** reads a site's configuration; a preview build is published at `SITE_BASEURL` instead */
 export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> {
-  const { dir, vault, config, preset } = files
+  const { dir, config, preset } = files
   const given = await readOptions(config)
   try {
     const extended = await extendedOptions(given, preset ? [preset] : [])
@@ -466,6 +474,11 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const branch = process.env.SITE_BRANCH
     const home = options.baseUrl
     if (branch) options = onBranch(options, branch)
+    const vault = files.vault ?? path.resolve(dir, options.vault)
+    if (!existsSync(vault)) throw new Error(`there is no folder of notes ${vault}`)
+    // the built site is in there, and would be published with the notes
+    if (!files.vault && !path.relative(vault, dir).startsWith(".."))
+      throw new Error("vault is a folder of its own, not one that has the site's folder in it")
     const { code, pages, examples } = options
     if (examples)
       options.examples = Object.fromEntries(

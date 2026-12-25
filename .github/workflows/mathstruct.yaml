@@ -32,6 +32,11 @@ jobs:
           ../mathstruct/site.sh ../site ../vault dist
           npm run check
           npm test
+      - name: A new site, with the command alone
+        run: |
+          node engine/bin/icosahedrite.mjs new "$RUNNER_TEMP/notes"
+          node engine/bin/icosahedrite.mjs build "$RUNNER_TEMP/notes"
+          grep -q 'class="theorem"' "$RUNNER_TEMP/notes/public/Euler's-identity.html"
 
   budget:
     name: Size budget

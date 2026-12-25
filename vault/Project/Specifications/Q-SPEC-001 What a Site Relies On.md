@@ -36,7 +36,7 @@ The site's configuration, `site.config.ts`, sets (the doc comments of `Options` 
 `engine/src/lib/site.ts` are authoritative; a build with an unknown or wrong option stops and names
 it):
 
-- **site:** `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
+- **site:** `vault` (the notes' folder, default `notes`; the build scripts of the MathStruct sites name it instead), `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
   e.g. `mathstruct.org/Sophia`), `locale`, `ignorePatterns` (added to `private`, `.obsidian`,
   `.tikz-cache`, `.example-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
   or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `feeds`, `peoplePages`,
