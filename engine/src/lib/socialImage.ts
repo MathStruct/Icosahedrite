@@ -18,7 +18,8 @@ import sharp from "sharp"
 import subsetFont from "subset-font"
 import { EXIT, visit } from "unist-util-visit"
 import { unescapeHTML } from "./escape"
-import { engineRoot } from "./site"
+import { colorOf } from "./look"
+import { engineRoot, type Colors, type SiteConfig } from "./site"
 
 const width = 1200
 const height = 630
@@ -142,8 +143,8 @@ export function formulaSvg(tex: string): string | undefined {
 
 /** writes the pages' pictures below `out`; the site's own where one cannot be made */
 export async function writeSocialImages(
-  pictures: ReadonlyMap<string, Omit<SocialImage, "site">>,
-  site: string,
+  pictures: ReadonlyMap<string, Omit<SocialImage, "site" | "colors">>,
+  { pageTitle, colors }: Pick<SiteConfig, "pageTitle" | "colors">,
   out: string,
 ): Promise<number> {
   const left = [...pictures]
@@ -152,7 +153,7 @@ export async function writeSocialImages(
     for (let next = left.pop(); next; next = left.pop()) {
       const [slug, image] = next
       const png =
-        (await socialImage({ ...image, site })) ??
+        (await socialImage({ ...image, site: pageTitle, colors })) ??
         (await readFile(path.join(out, "static/og-image.png")))
       const file = path.join(out, "static/og", `${slug}.png`)
       await mkdir(path.dirname(file), { recursive: true })
@@ -185,6 +186,8 @@ function placed(svg: string, box: { width: number; height: number }): string {
 export interface SocialImage {
   title: string
   site: string
+  /** the site's own (default none) */
+  colors?: Colors
   picture?: { svg: string } | { tex: string }
 }
 
@@ -192,6 +195,7 @@ export interface SocialImage {
 export async function socialImage({
   title,
   site,
+  colors = {},
   picture,
 }: SocialImage): Promise<Buffer | undefined> {
   const font = await loadFont()
@@ -200,6 +204,7 @@ export async function socialImage({
   const lines = wrap(font, title, size, width - 2 * margin).slice(0, 3)
   const outline = (text: string, x: number, y: number, size: number) =>
     font.getPath(text, x, y, size).toPathData(1)
+  const color = (name: "strong" | "background" | "quiet") => colorOf(colors, name, "light")
   const below = margin + size * 1.12 * lines.length
   const box = { width: width - 2 * margin, height: height - margin - 60 - below - 40 }
   let drawing = ""
@@ -209,13 +214,14 @@ export async function socialImage({
   }
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-    `width="${width}" height="${height}" color="#0b0b0b"><rect width="100%" height="100%" fill="#fafaf9"/>` +
+    `width="${width}" height="${height}" color="${color("strong")}"><rect width="100%" height="100%" fill="${color("background")}"/>` +
     lines
       .map(
-        (line, i) => `<path d="${outline(line, margin, margin + size * (0.8 + 1.12 * i), size)}"/>`,
+        (line, i) =>
+          `<path fill="currentColor" d="${outline(line, margin, margin + size * (0.8 + 1.12 * i), size)}"/>`,
       )
       .join("") +
     drawing +
-    `<path fill="#6b6b6b" d="${outline(site, margin, height - margin + 20, 28)}"/></svg>`
+    `<path fill="${color("quiet")}" d="${outline(site, margin, height - margin + 20, 28)}"/></svg>`
   return sharp(Buffer.from(svg)).png({ palette: true, colours: 32 }).toBuffer()
 }

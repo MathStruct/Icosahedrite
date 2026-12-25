@@ -8,6 +8,9 @@
   "engines": {
     "node": ">=22.18"
   },
+  "bin": {
+    "icosahedrite": "bin/icosahedrite.mjs"
+  },
   "scripts": {
     "build": "astro build",
     "check": "astro check && tsc --noEmit",

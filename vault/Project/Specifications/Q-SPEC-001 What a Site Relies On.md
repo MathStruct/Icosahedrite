@@ -36,7 +36,7 @@ The site's configuration, `site.config.ts`, sets (the doc comments of `Options` 
 `engine/src/lib/site.ts` are authoritative; a build with an unknown or wrong option stops and names
 it):
 
-- **site:** `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
+- **site:** `vault` (the notes' folder, default `notes`; the build scripts of the MathStruct sites name it instead), `pageTitle`, `pageTitleSuffix`, `baseUrl` (no protocol; may have a path,
   e.g. `mathstruct.org/Sophia`), `locale`, `ignorePatterns` (added to `private`, `.obsidian`,
   `.tikz-cache`, `.example-cache`), `defaultDateType`, `dateSources` (frontmatter, git, filesystem), `math` (engine
   or chain of `typst`, `katex`, `mathjax`), `rss`, `cname`, `feeds`, `peoplePages`,
@@ -47,7 +47,10 @@ it):
   and the picture of a shared page. The engine's own defaults name no organisation ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]]);
 - **layout:** `footerLinks`, `comments` (giscus ids), `commentsEnabled`, `icon`, `wordmark` (a name of
   `wordmarks`, in the preset `integral` or `clef`; `false` for none), `folderOrder` (of the explorer),
-  `recentNotes`, `searchSites` (other sites the search looks through).
+  `recentNotes`, `searchSites` (other sites the search looks through);
+- **look:** `colors` (`background`, `strong`, `text`, `quiet`, `faint`, `lines`, `accent`, `highlight`, `marker`; each one
+  hex colour or a pair for light and dark), `fonts` (`body`, `headings`, `title`, `code`) and `stylesheet`, a file that
+  every page loads after the engine's. TikZ diagrams and the pictures for shared links take the colours too, not the fonts.
   There are no components of a site's own ([[Q-ADR-0005 The page shell without scripts]]).
 
 ### §3 Markdown syntax in use

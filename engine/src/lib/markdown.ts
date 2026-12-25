@@ -57,6 +57,8 @@ import {
   remarkVideoEmbed,
 } from "./transformers/ofm"
 import { rehypeMermaid, remarkMermaid } from "./transformers/mermaid"
+import { colorOf } from "./look"
+import type { Colors } from "./site"
 import { remarkExamples, type ExampleContext } from "./transformers/examples"
 import { remarkPrograms } from "./transformers/programs"
 import { remarkTabs } from "./transformers/tabs"
@@ -85,6 +87,8 @@ export interface RenderContext {
   bibliography?: Bibliography
   /** the modules for program cards (default none) */
   programs?: Programs
+  /** the site's own, which TikZ diagrams have in the dark theme (default none) */
+  colors?: Colors
   /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
   tikzCache?: string
   /** how the examples of the notes are run (default: they are not) */
@@ -127,9 +131,6 @@ export interface RenderedNote {
   messages: string[]
 }
 
-/** the dark theme's text and background colours (`mathstruct/config.ts`), for TikZ */
-const darkPalette = { foreground: "#f4f4f3", background: "#0a0a0a" }
-
 /** code blocks, highlighted or not, and highlighted code in the text, which needs only the style */
 function rehypeCodeFeature() {
   return (tree: Hast, file: VFile) => {
@@ -144,7 +145,11 @@ function rehypeCodeFeature() {
 
 export function createPipeline(ctx: RenderContext): Processor<any, any, any, any, any> {
   const engines = ctx.math ?? ["katex"]
-  const { macros = noMacros, index, base } = ctx
+  const { macros = noMacros, index, base, colors = {} } = ctx
+  const palette = {
+    foreground: colorOf(colors, "strong", "dark"),
+    background: colorOf(colors, "background", "dark"),
+  }
   const locale = ctx.locale ?? "en"
   const plainMacros = katexMacros(macros.tex)
   const slugs = ctx.slugs ?? new Set([...ctx.index.values()].flat())
@@ -152,7 +157,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
     unified()
       .use(remarkParse)
       .use(remarkDropTitleHeading)
-      .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
+      .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette }))
       .use(ctx.examples ? remarkExamples(ctx.examples) : () => {})
       .use(remarkTabs)
       .use(remarkCards)

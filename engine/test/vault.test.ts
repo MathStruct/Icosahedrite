@@ -86,6 +86,8 @@ describe("the vault", () => {
       config,
       'const url: string = "example.org/x"\nexport default { pageTitle: "X", baseUrl: url }',
     )
+    await assert.rejects(read, /there is no folder of notes/)
+    fs.mkdirSync(path.join(dir, "notes"))
     const site = await read()
     assert.equal(site.vault, path.join(dir, "notes"))
     assert.equal(site.tikzCache, path.join(dir, ".tikz-cache"))

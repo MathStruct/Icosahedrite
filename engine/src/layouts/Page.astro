@@ -45,6 +45,8 @@ import listingCss from "../styles/listing.css?url"
 import "../styles/base.css"
 import "../styles/article.css"
 import "../styles/layout.css"
+import "../styles/look.css"
+import siteCss from "virtual:site-stylesheet"
 
 interface Props {
   title: string
@@ -81,6 +83,9 @@ const relations = isNote ? shell.relations(slug) : []
 if (relations.length) for (const href of stylesheets.cards) styles.add(href)
 const paths = shell.paths(slug)
 if (paths.places.length) styles.add(pathsCss)
+
+// the engine's fonts that the site shows
+const fonts = [site.fonts.body ? [] : inter, site.fonts.headings ? [] : interTight].flat()
 
 // a translation has its own words and dates around it too
 const locale = translation ? translationLocales[translation.lang] : site.locale
@@ -147,7 +152,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
         />
       )
     }
-    {[inter, interTight].map((font) => (
+    {fonts.map((font) => (
       <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
     ))}
     {[...styles].map((href) => <link rel="stylesheet" href={href} />)}
@@ -162,6 +167,8 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     </script>
   </head>
   <body data-slug={slug}>
+    {/* here because Astro writes the shared stylesheet at the end of the head, and this goes over it */}
+    {siteCss && <link rel="stylesheet" href={siteCss} />}
     {
       site.branch && (
         <BranchBanner

@@ -13,6 +13,15 @@ quasicrystal.
 mathstruct/site.sh site vault --serve    # http://localhost:8080/Icosahedrite/
 ```
 
+For notes of your own, without anything of MathStruct's:
+
+```sh
+npm ci --prefix engine
+node engine/bin/icosahedrite.mjs new ../my-notes
+node engine/bin/icosahedrite.mjs dev ../my-notes      # http://localhost:8080
+node engine/bin/icosahedrite.mjs build ../my-notes    # -> ../my-notes/public/
+```
+
 It needs Node 22.18 or newer.
 
 Until December 2026 this repository was MathStruct's version of

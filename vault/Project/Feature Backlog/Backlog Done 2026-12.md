@@ -7,6 +7,16 @@
 
 ## 2026-12-25
 
+G3: the command (`engine/bin/icosahedrite.mjs`). `icosahedrite new DIR` begins a site with two notes, `dev` serves it, `build` writes it to `DIR/public`. The folder of the notes is an option now, `vault`. `mathstruct/site.sh` builds our sites with the same command, so it is tried with each of them; it still installs the engine's packages and applies the preset. It does not empty a folder that has the site or its notes in it.
+
+Checked: a new site, built and served; mathstruct.org, wiki-template and the CT-ML Wiki through `site.sh` are the same byte for byte, and this site but for the notes changed with it. The search index was not compared. CI builds a new site.
+Not checked: Windows and macOS. Until G4 it runs from a checkout of this repository, not from npm.
+
+G2: a site's own look. `colors` and `fonts` set the engine's nine colours, for one theme or both, and its four fonts; `stylesheet` names a CSS file that every page loads last, with the font files it names (`engine/src/lib/look.ts`). A font that is replaced is neither loaded ahead nor in the stylesheet. TikZ diagrams in the dark theme and the pictures for shared links have the site's colours.
+
+Checked: this site, mathstruct.org, wiki-template and the CT-ML Wiki are the same byte for byte, but for the search index, which was not compared. A small site with its own colours, a font file and a stylesheet: built and in the dev server, in Chromium, light and dark.
+Not checked: a TikZ diagram and a Mermaid diagram in other colours. Highlighted code keeps GitHub's colours, Mermaid its font, and the shared pictures Inter Tight.
+
 C24: a table too wide for its column goes on over the right bar, up to the window's edge, instead of scrolling in the middle of an empty screen. Only a table whose words cannot be narrower does so; it hides the bar beside it while it passes. What still does not fit scrolls as before (`article.css`, a few lines in `page.ts`).
 
 Checked: this site in Chromium, light and dark, 1100 to 1920 px wide. At 1920 px 8 of its 54 tables scrolled, now none; at 1440 px two still do, by up to 59 px. The CT-ML Wiki has one such table in 91, inside an exercise.

@@ -1,7 +1,7 @@
 /**
  * A site's configuration (Q-SPEC-001 §2): the options its `site.config.ts` exports, and where its
- * files are. `mathstruct/site.sh` names the site's directory (`ICOSAHEDRITE_SITE`) and its vault
- * (`ICOSAHEDRITE_VAULT`); without them, this repository's own site (`site/`, `vault/`) is built.
+ * files are. The command (`bin/icosahedrite.mjs`) names the site's directory (`ICOSAHEDRITE_SITE`) and
+ * maybe its vault (`ICOSAHEDRITE_VAULT`); without them, this repository's own site (`site/`, `vault/`) is built.
  */
 import { existsSync } from "node:fs"
 import path from "node:path"
@@ -29,11 +29,45 @@ export interface Wordmark {
   titleSize?: readonly [number, number]
 }
 
+/** a colour for both themes, or for the light and the dark one: `#rgb`, `#rrggbb`, `#rrggbbaa` */
+export type Color = string | readonly [light: string, dark: string]
+
+export interface Colors {
+  background?: Color
+  /** headings, links and what is chosen */
+  strong?: Color
+  text?: Color
+  /** dates, labels, the headings of the side bars */
+  quiet?: Color
+  /** what is done or hardly there */
+  faint?: Color
+  /** borders and rules */
+  lines?: Color
+  /** links in the text and ticked boxes (default `strong`) */
+  accent?: Color
+  /** behind tags and what the mouse is on */
+  highlight?: Color
+  /** behind ==marked== text and what a search has found */
+  marker?: Color
+}
+
+/** lists as in CSS's `font-family`; the files of a font come with the site's `stylesheet` */
+export interface Fonts {
+  body?: string
+  headings?: string
+  /** the site's title (default that of the headings) */
+  title?: string
+  code?: string
+}
+
 /** every option of a site, as the engine uses them; `site.config.ts` need only set some */
 export interface Options {
   /** files with options that this site's own go over, from `site.config.ts`; a later one goes over an
    * earlier one. `static/` beside such a file is under the site's own */
   extends: string[]
+  /** the folder of the notes, from `site.config.ts` (default `notes`); one given to the command, as
+   * the MathStruct sites do, goes before it */
+  vault: string
   /** where the site is served, without protocol; may have a path (`mathstruct.org/Sophia`) */
   baseUrl: string
   pageTitle: string
@@ -102,6 +136,13 @@ export interface Options {
   wordmarks: Record<string, Wordmark>
   /** the one above this site's title (default false: none) */
   wordmark: string | false
+  /** the site's own colours; those not named stay the engine's (default none) */
+  colors: Colors
+  /** the site's own fonts; those not named stay the engine's, which a page then loads (default none) */
+  fonts: Fonts
+  /** a stylesheet that every page loads after the engine's, from the file that names it. What it names
+   * with a relative `url()` is published with it */
+  stylesheet?: string
   /** folders the explorer lists before the others, by the last segment of their slug */
   folderOrder: string[]
   /** the other sites the search looks through, after this one (default none); this
@@ -159,6 +200,7 @@ export const engineRoot = path.resolve(fileURLToPath(import.meta.url), "../../..
 
 const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   extends: [],
+  vault: "notes",
   pageTitleSuffix: "",
   locale: "en-US",
   ignorePatterns: [],
@@ -177,6 +219,8 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   commentsEnabled: true,
   wordmarks: {},
   wordmark: false,
+  colors: {},
+  fonts: {},
   folderOrder: [],
   searchSites: [],
   addedPaths: [],
@@ -224,11 +268,18 @@ const fields = (...names: string[]): Check => [
 ]
 const size = (v: unknown) =>
   Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && n > 0)
+const hex = (v: unknown) =>
+  typeof v === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)
+const someOf = (names: string[], holds: (value: unknown) => boolean) => (v: unknown) =>
+  isObject(v) && Object.entries(v).every(([key, value]) => names.includes(key) && holds(value))
+const colorNames = "background strong text quiet faint lines accent highlight marker".split(" ")
+const fontNames = ["body", "headings", "title", "code"]
 const engine = oneOf("katex", "typst", "mathjax")
 
 /** a site's repository does not check the types of its `site.config.ts`, so the build does */
 const checks: Record<keyof Options, Check> = {
   extends: texts,
+  vault: text,
   baseUrl: ["an address without protocol", (v) => typeof v === "string" && /^[^/:]+(\/|$)/.test(v)],
   pageTitle: text,
   pageTitleSuffix: text,
@@ -304,6 +355,15 @@ const checks: Record<keyof Options, Check> = {
       ),
   ],
   wordmark: ["the name of a wordmark, or false", (v) => v === false || typeof v === "string"],
+  colors: [
+    `an object with some of ${colorNames.join(", ")}, each a colour as #rrggbb or two, for light and dark`,
+    someOf(colorNames, (v) => hex(v) || (Array.isArray(v) && v.length === 2 && v.every(hex))),
+  ],
+  fonts: [
+    `an object with some of ${fontNames.join(", ")}, each a list of fonts as in CSS`,
+    someOf(fontNames, (v) => typeof v === "string" && /^[^;{}<>]+$/.test(v)),
+  ],
+  stylesheet: text,
   folderOrder: texts,
   searchSites: listOf(fields("name", "url")),
   addedPaths: texts,
@@ -331,7 +391,8 @@ export function siteOptions(options: unknown): Options {
 
 interface SiteFiles {
   dir: string
-  vault: string
+  /** default the option `vault` */
+  vault?: string
   config: string
   /** a file of options that every site extends, before those it names itself */
   preset?: string
@@ -340,9 +401,11 @@ interface SiteFiles {
 /** the files of the site built: by the environment, else this repository's own */
 export function siteFilesFromEnv(env = process.env): SiteFiles {
   const dir = path.resolve(env.ICOSAHEDRITE_SITE || path.join(engineRoot, "../site"))
+  const vault =
+    env.ICOSAHEDRITE_VAULT || (env.ICOSAHEDRITE_SITE ? "" : path.join(engineRoot, "../vault"))
   return {
     dir,
-    vault: path.resolve(env.ICOSAHEDRITE_VAULT || path.join(engineRoot, "../vault")),
+    vault: vault ? path.resolve(vault) : undefined,
     config: path.resolve(env.ICOSAHEDRITE_CONFIG || path.join(dir, "site.config.ts")),
     preset: env.ICOSAHEDRITE_PRESET ? path.resolve(env.ICOSAHEDRITE_PRESET) : undefined,
   }
@@ -365,14 +428,17 @@ interface Given {
 /** two reads may be in the same millisecond */
 let reads = 0
 
-/** what a file of options exports, with the wordmarks' images from there */
+/** what a file of options exports, with the stylesheet and the wordmarks' images from there */
 async function readOptions(file: string): Promise<Given> {
   if (!existsSync(file)) throw new Error(`${file} does not exist`)
   // read anew each time: the dev server reads it again when it has changed
   const module = await import(/* @vite-ignore */ `${pathToFileURL(file)}?${Date.now()}-${reads++}`)
-  const options: unknown = module.default
-  if (!isObject(options)) throw new Error(`${file}: the default export is not an object of options`)
-  const { wordmarks } = options
+  if (!isObject(module.default))
+    throw new Error(`${file}: the default export is not an object of options`)
+  const options = { ...module.default }
+  const { wordmarks, stylesheet } = options
+  if (typeof stylesheet === "string")
+    options.stylesheet = path.resolve(path.dirname(file), stylesheet)
   if (!isObject(wordmarks)) return { file, options }
   const from = (mark: unknown) =>
     isObject(mark) && typeof mark.image === "string"
@@ -398,7 +464,7 @@ async function extendedOptions(site: Given, first: string[]) {
 
 /** reads a site's configuration; a preview build is published at `SITE_BASEURL` instead */
 export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> {
-  const { dir, vault, config, preset } = files
+  const { dir, config, preset } = files
   const given = await readOptions(config)
   try {
     const extended = await extendedOptions(given, preset ? [preset] : [])
@@ -408,6 +474,11 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const branch = process.env.SITE_BRANCH
     const home = options.baseUrl
     if (branch) options = onBranch(options, branch)
+    const vault = files.vault ?? path.resolve(dir, options.vault)
+    if (!existsSync(vault)) throw new Error(`there is no folder of notes ${vault}`)
+    // the built site is in there, and would be published with the notes
+    if (!files.vault && !path.relative(vault, dir).startsWith(".."))
+      throw new Error("vault is a folder of its own, not one that has the site's folder in it")
     const { code, pages, examples } = options
     if (examples)
       options.examples = Object.fromEntries(
@@ -421,6 +492,8 @@ export async function readSite(files = siteFilesFromEnv()): Promise<SiteConfig> 
     const bibliography = options.bibliography?.map((file) => path.resolve(dir, file))
     for (const file of bibliography ?? [])
       if (!existsSync(file)) throw new Error(`there is no bibliography ${file}`)
+    if (options.stylesheet && !existsSync(options.stylesheet))
+      throw new Error(`there is no stylesheet ${options.stylesheet}`)
     return {
       ...options,
       branch: branch ? { name: branch, home } : undefined,
