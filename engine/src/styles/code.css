@@ -81,6 +81,20 @@ code[data-theme*=" "] span {
   color: light-dark(var(--shiki-light), var(--shiki-dark));
 }
 
+/* what an example gave, below its code (`examples.ts`) */
+.example-output {
+  margin-top: 0.4rem;
+  border-style: dashed;
+  background: none;
+  &.example-error {
+    border-color: var(--secondary);
+  }
+}
+.example-picture {
+  display: block;
+  margin: 0.4rem auto;
+}
+
 figure[data-rehype-pretty-code-figure] {
   position: relative;
   margin: 0;

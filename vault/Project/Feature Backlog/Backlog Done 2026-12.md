@@ -5,9 +5,16 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-25
+
+E7: examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], proposed). With the option `examples`, a block ` ```julia @example name ` is run when the site is built and what it prints and gives is shown below it, a picture if it has one (`engine/src/lib/transformers/examples.ts`, `engine/src/lib/examples/run.jl`). The results are committed in `.example-cache/`, so that a build job needs no Julia; one that fits neither the blocks nor the files they depend on is not shown.
+
+Checked: with Julia 1.13.4, text, warnings, errors, a picture, `include`, loops and a module; a small site built twice, the second time without running anything; in Chromium. Without the option the CT-ML Wiki, LenticulumLM and Sophia are built as before, but for 0.16 KB more (58 bytes compressed) in the stylesheet of code.
+Not checked: a real package, since Julia's package server cannot be reached from here; Windows. No site has the option on.
+
 ## 2026-12-24
 
-F11: program cards in the learning app, built on its branch `claude/sharp-cannon-8yw2cq` and not merged yet, as [[Q-ADR-0018 Program cards run in a frame made by the app]] has it. *Start* runs the site's module in a sandboxed frame that the app writes; its grade is stored at once with the seed, the card stays to show what was right, and *Next* goes on. The module is kept for a life without a network. The app's script grows from 35.9 to 38.9 KB, before compression.
+F11: program cards in the learning app, live since 2026-12-24, as [[Q-ADR-0018 Program cards run in a frame made by the app]] has it. *Start* runs the site's module in a sandboxed frame that the app writes; its grade is stored at once with the seed, the card stays to show what was right, and *Next* goes on. The module is kept for a life without a network. The app's script grows from 35.9 to 38.9 KB, before compression.
 
 Checked: a browser test there with a card that tries to reach the app and the network, online and offline, in Chromium; this site's two cards played in the built app in Chromium (light, dark, a phone's width), Firefox 162 and WebKitGTK 2.52.
 Not checked: Safari itself, phones, screen readers. The app does not list this project's site, the only one with such cards.

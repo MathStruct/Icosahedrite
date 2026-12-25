@@ -20,6 +20,7 @@ import { datesOf, gitDates } from "./lib/transformers/dates"
 import { mathCharacters as mathCharactersOf } from "./lib/mathFonts"
 import { readMacros } from "./lib/transformers/macros"
 import { mathEngines } from "./lib/transformers/math"
+import type { ExampleContext } from "./lib/transformers/examples"
 import { tikzFontsOf } from "./lib/transformers/tikz"
 import { compareSlug, comparedPairs, halfOf } from "./lib/compare"
 import { addCode, readCode, type CodeIndex } from "./lib/code"
@@ -87,6 +88,10 @@ export function vaultLoader(site: SiteConfig): Loader {
             bibliography,
             programs,
             tikzCache: site.tikzCache,
+            examples: site.examples && {
+              cacheDir: site.exampleCache,
+              languages: site.examples as ExampleContext["languages"],
+            },
           })
         }
 

@@ -7,18 +7,18 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-24: Daniel: "Just continue implementing all of them": the backlog's rows are worked through on `claude/sharp-cannon-8yw2cq`, one commit each: A16, C3–C5, C7, C8, C10–C12, C14, C15, C17–C20, C21, C23, D1–D5, D7, E1, E3–E6, F3, F5 and A12 are done; [[Q-ADR-0014 Macros are a file of the vault]], [[Q-ADR-0015 Citations as Pandoc writes them]], [[Q-ADR-0016 Cards have ids and typed edges]] and [[Q-ADR-0017 Code is read from its text]] are accepted.
+**Last updated:** 2026-12-25: every row of the backlog that is worth doing now is done; the last was E7, examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], proposed). Before it, F11 (the learning app runs program cards, live), Dependabot's updates and those for known vulnerabilities (pull request 41, deployed).
 
-What is open and why: F5 is done in the engine ([[Program Cards]]), Q-SPEC-003 §8 is accepted, and the app runs such cards on its branch, not merged (F11, [[Q-ADR-0018 Program cards run in a frame made by the app]], accepted); the only two are on this project's own site, which the app does not offer; F9 is done, live in the app, and Q-SPEC-003 §9 accepted; the wiki's repository runs GitHub's own Pages build from the branch beside `deploy.yml`, and whichever ends last is what is served: its Pages source should be "GitHub Actions" (Daniel's setting); the CT-ML Wiki declares `requires` for its 30 chapters of exercises, live since 2026-12-24; F7 is the app's; F10 is built on Moonkale's branch `claude/sharp-cannon-8yw2cq`, not merged, and its ADR-0033 is accepted; E2, E7 (which needs Julia) and D6 are put off by their own rows. All of this is merged (pull request 36), and mathstruct.org builds its landing pages with the engine. `wiki-template` has switched too (options `statuses`, `sourceUrl`, `shortcuts`); its `site/build.sh` pins the engine to a commit. No site has switched on `split`, `related`, `socialImages`, `code` or `SITE_BRANCHES` yet.
+What is open and why: F7 waits for something the web app cannot do; D6 for D4 and D5 to prove too little; E2 was put off by Daniel. F10 is in Moonkale's pull request 67, with the fixes of its audit. No site has switched on `split`, `related`, `socialImages`, `code`, `examples` or `SITE_BRANCHES` yet. Major versions not taken: rehype-typst 0.7, globby 17, js-yaml 5, KaTeX 0.19, Shiki 4, TypeScript 7; `npm audit` names 12 findings in the engine, all in packages only the build uses, which need two of them.
 
-Checked with the branch at 2702189 against `main`: Moonkale, Sophia, LenticulumLM and mathstruct.github.io (no address missing, no link newly broken, no text changed; the 32 files that differ in name are bundles), Lenticulum.jl and the CT-ML Wiki at earlier commits of it, `tools/budget.sh` (at most 5.6 KB of script on a page). Not checked: FiniteFields, ModularEIT.jl, mage-game; Safari, Firefox, phones.
+Checked for E7: the CT-ML Wiki, LenticulumLM and Sophia built with `main` and with the branch. Not checked: the other sites, a Julia package, Safari, phones.
 
 ## Branches
 
 | branch | state |
 |---|---|
-| `main` | what the sites build from (FiniteFields: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | notes since pull request 39 |
+| `main` | what the sites build from (FiniteFields, wiki-template and Moonkale: from a commit of it) |
+| `claude/sharp-cannon-8yw2cq` | E7, by pull request |
 
 ## Done last
 

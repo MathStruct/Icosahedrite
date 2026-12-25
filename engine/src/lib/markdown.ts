@@ -5,7 +5,7 @@
  * (`mathstruct/config.ts`) and run in the same order, so that a note renders as it does today:
  *
  * - before parsing: comments, callout titles, wikilinks (`ofmText`);
- * - markdown: the title heading, TikZ, tabs, wikilinks and embeds, highlights, arrows, tags,
+ * - markdown: the title heading, TikZ, examples, tabs, wikilinks and embeds, highlights, arrows, tags,
  *   video embeds, theorems, program cards, callouts, Mermaid, GFM and smart quotes, the table of contents, ```typst
  *   fences; math is a syntax extension, parsed with the rest, so `$[[a,b]]$` stays math;
  * - HTML: syntax highlighting, raw HTML, block ids, YouTube, Mermaid, heading ids and anchors,
@@ -57,6 +57,7 @@ import {
   remarkVideoEmbed,
 } from "./transformers/ofm"
 import { rehypeMermaid, remarkMermaid } from "./transformers/mermaid"
+import { remarkExamples, type ExampleContext } from "./transformers/examples"
 import { remarkPrograms } from "./transformers/programs"
 import { remarkTabs } from "./transformers/tabs"
 import {
@@ -86,6 +87,8 @@ export interface RenderContext {
   programs?: Programs
   /** where rendered TikZ diagrams are cached (default `.tikz-cache` in the working directory) */
   tikzCache?: string
+  /** how the examples of the notes are run (default: they are not) */
+  examples?: ExampleContext
 }
 
 export interface NoteInput {
@@ -150,6 +153,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(remarkParse)
       .use(remarkDropTitleHeading)
       .use(remarkTikz({ cacheDir: ctx.tikzCache ?? ".tikz-cache", palette: darkPalette }))
+      .use(ctx.examples ? remarkExamples(ctx.examples) : () => {})
       .use(remarkTabs)
       .use(remarkCards)
       .use(remarkOfm)

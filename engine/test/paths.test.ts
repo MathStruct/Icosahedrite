@@ -44,7 +44,14 @@ test("a note has its place in each path", () => {
   })
   const site = {
     ...siteOptions({ pageTitle: "S", baseUrl: "x.org/S" }),
-    ...{ vault: "", static: "", tikzCache: "", flashcards: "", siteUrl: "x.org/S" },
+    ...{
+      vault: "",
+      static: "",
+      tikzCache: "",
+      exampleCache: "",
+      flashcards: "",
+      siteUrl: "x.org/S",
+    },
   }
   const shell = buildShell(
     [note("i", [{ parts: ["a", "b"] }, { name: "N", parts: ["b"] }]), note("a"), note("b")],

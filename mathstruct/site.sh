@@ -6,6 +6,7 @@
 # SITE_DIR holds the site's own files:
 #   site.config.ts   the site's options (engine/src/lib/site.ts documents them)
 #   .tikz-cache/     rendered TikZ diagrams, committed (created if missing)
+#   .example-cache/  what the notes' examples gave, committed (with the option `examples`)
 #   static/          optional: files that replace the engine's (icon.png, ...)
 # CONTENT_DIR is the vault. OUT_DIR defaults to SITE_DIR/public.
 # --serve serves on http://localhost:8080 and shows a note again when it changes.

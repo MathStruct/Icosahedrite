@@ -15,5 +15,4 @@ deferred: the engine renders the docstring pages itself, with one search and one
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| E7 | `@example` blocks run at build time, outputs cached by content hash as TikZ is | proposed | E1 | low | none | examples that cannot go stale; optional, last |
 | E2 | Replacement of Documenter.jl: the engine renders the docstring pages, one search and one graph for API, tutorials and notes | proposed | E1, E4 | low | none | one stack per repository; deferred |
