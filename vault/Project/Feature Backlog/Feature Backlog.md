@@ -27,7 +27,7 @@ section.
 | B | [[Backlog B Bridge]] | dropped with Quartz (A13): fixes to the Quartz engine for the time until the sites switched |
 | C | [[Backlog C Site Improvements]] | beyond parity: the two-pass build, theorem environments, macros, bibliography, contextual backlinks, popovers, dual-format math and diagrams, branch previews |
 | D | [[Backlog D Cards and the Split Layout]] | cards with typed edges, the split frame, the card rail, comparisons |
-| E | [[Backlog E Code and Markdown]] | code symbols as the third entity: symbol index, anchored includes, symbols in the graph, Documenter.jl |
+| E | [[Backlog E Code and Markdown]] | code symbols as the third entity: symbol index, anchored includes, symbols in the graph, Documenter.jl and its counterpart for Lean, statements and their formalizations |
 | F | [[Backlog F Flashcards]] | flashcards in the notes (front and back, gaps, small programs), decks as files, an app apart from the websites that works offline ([[Flashcards and Learning Data]]) |
 | G | [[Backlog G Open to Everyone]] | the engine for people outside MathStruct ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]]) |
 
@@ -60,7 +60,7 @@ collections and a pass, not as template rewrites.
 | 2 index and math | (all done; the fonts are cut by C17) | shared macros, theorems, one index in two passes |
 | 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | D6, E2 (E7 is done) | docking if needed, Documenter.jl replaced |
+| 5 polish and deferred | D6, E2, E8, E9 (E7 is done) | docking if needed, Documenter.jl replaced, names and statements linked to their code |
 
 Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1–F6 and F8–F11 are done. F7 waits for what the web app proves unable to do.
 

@@ -105,7 +105,9 @@ at a time for each checkout: builds and the dev server share
 - Comments were not seen working on any switched site: giscus cannot be reached from the container.
 - FiniteFields shows the date of the build on every note: its `build.sh` copies the notes out of the
   repository first.
-- Switching on `code` for Lenticulum.jl is for Daniel to decide: each symbol that a note names gets a
+- Names of functions in a vault should lead to their code, and statements to their formalizations (Daniel, 2026-12-25, for later): E8 and
+  E9 in [[Backlog E Code and Markdown]], with counts from Lenticulum.jl.
+- Switching on `code` for Lenticulum.jl is for Daniel to decide, and links few names before E8: each symbol that a note names gets a
   published address, and a build in CI stops when one would go, so renaming a function in the code
   then needs an entry in `removedPaths`.
 - A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two
