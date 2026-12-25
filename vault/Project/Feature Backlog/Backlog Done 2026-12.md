@@ -19,7 +19,7 @@ F11: program cards in the learning app, live since 2026-12-24, as [[Q-ADR-0018 P
 Checked: a browser test there with a card that tries to reach the app and the network, online and offline, in Chromium; this site's two cards played in the built app in Chromium (light, dark, a phone's width), Firefox 162 and WebKitGTK 2.52.
 Not checked: Safari itself, phones, screen readers. The app does not list this project's site, the only one with such cards.
 
-F10: reviews in Moonkale, built there on its branch `claude/sharp-cannon-8yw2cq` and not merged yet. An opt-in extension asks the collections the sites publish (`static/items.json`, [[Q-SPEC-003 Items, Decks and Events]]), with the app's dates and grades; its history is exported and imported as the app's file. The shared histories of `MathStruct/Learning` are a test there too. Published HTML is rebuilt from a list of what is allowed before it is shown (Moonkale's ADR-0033, proposed).
+F10: reviews in Moonkale, merged there on 2026-12-25. An opt-in extension asks the collections the sites publish (`static/items.json`, [[Q-SPEC-003 Items, Decks and Events]]), with the app's dates and grades; its history is exported and imported as the app's file. The shared histories of `MathStruct/Learning` are a test there too. Published HTML is rebuilt from a list of what is allowed before it is shown (Moonkale's ADR-0033, proposed).
 
 Checked: a browser suite in Chromium against made-up collections, and 30 exercises of the CT-ML Wiki's built files answered there. What else was run is in Moonkale's backlog.
 Not checked: its desktop and Android apps, Firefox, Safari, the live sites.
