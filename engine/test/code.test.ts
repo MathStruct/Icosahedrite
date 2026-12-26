@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { addCode, codeIndex, docMarkdown, excerpt, linkCode, symbolOf } from "../src/lib/code"
+import { addCode, codeIndex, excerpt, linkCode, symbolOf } from "../src/lib/code"
+import { docMarkdown } from "../src/lib/documenter"
 import { slugIndex } from "../src/lib/path"
 import { definitionsIn, juliaBlocks, maskJulia } from "../src/lib/sources"
 import { buildTree, explorerTree } from "../src/lib/tree"

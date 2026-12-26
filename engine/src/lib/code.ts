@@ -23,6 +23,7 @@ import { existsSync } from "node:fs"
 import { mkdir, readFile } from "node:fs/promises"
 import path from "node:path"
 import { globby } from "globby"
+import { docMarkdown, readDocumenter } from "./documenter"
 import { addFormalizations } from "./formalizations"
 import { slugifyFilePath } from "./path"
 import type { CodeOptions } from "./site"
@@ -295,7 +296,13 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
         .replace(/^`+|`+$/g, "")
         .replace(/\(.*$/, "")
         .trim()
-      const linked = isSymbol.test(name) && link(refText, name)
+      const known = isSymbol.test(name)
+      const list = () => {
+        const meanings = known ? meaningsOf(name, code, { from }) : []
+        const href = meanings.length > 1 && listOf?.(name, meanings)
+        return href && `[${refText}](${href})`
+      }
+      const linked = known && (link(refText, name) || list())
       if (!linked) warn(`@ref: there is no ${name} in the site's code`)
       return linked || refText
     }
@@ -320,32 +327,6 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
   })
 }
 
-/** Documenter's markdown as the engine's */
-export function docMarkdown(doc: string): string {
-  const fences = doc.split(/^(```[\s\S]*?^```[ \t]*$)/m)
-  return fences
-    .map((part, i) => {
-      if (i % 2)
-        return part
-          .replace(/^```math\s*\n([\s\S]*?)^```/m, (_all, tex: string) => `$$\n${tex}$$`)
-          .replace(/^```(?:jldoctest|@example|@repl)[^\n]*/, "```julia")
-      return (
-        part
-          .replace(/(?<!`)``(?!`)([^`]+?)``(?!`)/g, (_all, tex: string) => `$${tex.trim()}$`)
-          // a title in a docstring is within the symbol's page
-          .replace(/^(#{1,4}) /gm, "##$1 ")
-          .replace(
-            /^!!! *(\w+)(?: +"([^"]*)")?[^\n]*\n((?:(?: {4}|\t)[^\n]*(?:\n|$)|[ \t]*\n(?= {4}|\t))*)/gm,
-            (_all, kind: string, title = "", text: string) =>
-              `> [!${kind}] ${title}\n` +
-              text.replace(/\n$/, "").replace(/^(?: {4}|\t)?/gm, "> ") +
-              "\n",
-          )
-      )
-    })
-    .join("")
-}
-
 /** the definition that says what a symbol is: with a docstring, in its own module, a type */
 function mainOf(all: readonly Definition[]): Definition {
   const own = all.filter(({ added }) => !added)
@@ -363,34 +344,43 @@ function mainOf(all: readonly Definition[]): Definition {
 const fileFrom = (vault: string, code: CodeIndex, { file }: Definition) =>
   path.relative(vault, path.join(code.dir, file)).split(path.sep).join("/")
 
+/** a docstring as markdown, with its links; `refs` makes those to pages with an address of their own */
+function linkedDoc(
+  name: string,
+  doc: string,
+  code: CodeIndex,
+  hrefOf: (name: string) => string | undefined,
+  refs: (text: string) => string,
+): string {
+  const from = name.split(".").slice(0, -1).join(".")
+  return linkCode(refs(docMarkdown(doc)), code, {
+    // a symbol without a page is shown where it is defined
+    hrefOf: (other) => {
+      if (other === name) return undefined
+      const [first] = code.symbols.get(other)!
+      return hrefOf(other) ?? sourceUrl(code, first.file, first.line, first.end)
+    },
+    isNote: () => false,
+    warn: () => {},
+    from: code.symbols.get(name)![0].kind === "module" ? name : from,
+  })
+}
+
 function symbolNote(
   name: string,
   code: CodeIndex,
   hrefOf: (name: string) => string | undefined,
   { vault, locale }: { vault: string; locale: string },
-  formalizes: readonly string[] = [],
+  { formalizes = [], refs }: { formalizes?: readonly string[]; refs: (text: string) => string },
 ): Note {
   const strings = stringsFor(locale)
   const all = code.symbols.get(name)!
   const main = mainOf(all)
   const documented = [main, ...all.filter((d) => d !== main)].filter(({ doc }) => doc)
   const { language } = main
-  const from = name.split(".").slice(0, -1).join(".")
   const place = ({ file, line, end }: Definition) =>
     `[\`${file}:${line}\`](${sourceUrl(code, file, line, end)})`
-  const docs = documented.map(({ doc }) =>
-    linkCode(docMarkdown(doc), code, {
-      // a symbol without a page is shown where it is defined
-      hrefOf: (other) => {
-        if (other === name) return undefined
-        const [first] = code.symbols.get(other)!
-        return hrefOf(other) ?? sourceUrl(code, first.file, first.line, first.end)
-      },
-      isNote: () => false,
-      warn: () => {},
-      from: main.kind === "module" ? name : from,
-    }),
-  )
+  const docs = documented.map(({ doc }) => linkedDoc(name, doc, code, hrefOf, refs))
   const signed = docs[0] && /^(?: {4}|\t)/.test(docs[0])
   const others = all.filter((definition) => definition !== main)
   const shown = others.slice(0, 20)
@@ -482,20 +472,44 @@ export function addCode(
       ? `[[${use(symbol).slice(1)}]]`
       : value
   }
+  const hrefOf = (name: string) => (used.has(name) ? use(name, true) : undefined)
+  const documenter = readDocumenter(vault.notes, {
+    ...{ code, warn, use: (name: string) => use(name, true) },
+    symbolOf: (name, from) => symbolOf(name, code, from),
+    mainOf: (name) => mainOf(code.symbols.get(name)!),
+  })
+  // `[[factors]]` in a note is the note of that name, if a page of Documenter's has it too
+  const theirs = new Set(documenter.pages.map(({ slug }) => slug))
+  if (theirs.size)
+    vault.index = new Map(
+      Array.from(vault.index, ([name, all]) => {
+        const notes = all.filter((slug) => !theirs.has(slug))
+        return [name, notes.length ? notes : all]
+      }),
+    )
   const formalized = addFormalizations(vault.notes, code, (name) => use(name, true), locale, warn)
   for (const note of [...vault.notes, ...vault.cards]) {
-    note.body = linkCode(note.body, code, {
-      ...{ hrefOf: use, listOf, plain: stays, isNote, from: moduleOf(note.file, code) },
+    const from = documenter.from.get(note) ?? moduleOf(note.file, code)
+    note.body = linkCode(documenter.refs(note.body), code, {
+      ...{ hrefOf: use, listOf, plain: stays, isNote, from },
       warn: (message) => warn(`${note.file}: ${message}`),
     })
     if (note.frontmatter.edges) note.frontmatter.edges = inEdges(note.frontmatter.edges)
   }
   const slugs = new Set(vault.notes.map(({ slug }) => slug))
   const pages = [...used].sort()
-  const hrefOf = (name: string) => (used.has(name) ? use(name, true) : undefined)
   const made = [
     ...pages.map((name) =>
-      symbolNote(name, code, hrefOf, { vault: vault.dir, locale }, formalized.of.get(name)),
+      symbolNote(
+        name,
+        code,
+        hrefOf,
+        { vault: vault.dir, locale },
+        {
+          formalizes: formalized.of.get(name),
+          refs: documenter.refs,
+        },
+      ),
     ),
     ...[...lists]
       .sort()
