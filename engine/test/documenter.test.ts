@@ -139,6 +139,14 @@ test("a page of Documenter's: its title, links, pictures, admonitions, works and
   assert.deepEqual(vault.index.get("page"), ["page"])
 })
 
+test("a tutorial as Literate writes it: code with four ticks is left alone", () => {
+  const code = "````julia\nf[1](x) # ``y`` [a](b.md)\n````\n\n````\n[2](z)\n````\n"
+  const { note } = build({
+    "t/one.md": `# [One](@id one)\n\n\`\`x\`\`\n\n${code}![](one-3.png)\n`,
+  })
+  assert.equal(note("t/one").body, `\n\n$x$\n\n${code}![](/t/one-3.png)\n`)
+})
+
 test("other notes are left alone", () => {
   const body = "# T\n\n``x``, [a](b.md)\n\n```@example\n1\n```\n"
   assert.equal(build({ "a/n.md": body }).note("a/n").body, body)

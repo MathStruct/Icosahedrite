@@ -22,13 +22,9 @@ import type { Note } from "./vault"
 
 /** Documenter's markdown as the engine's; in a docstring a title is within the symbol's page */
 export function docMarkdown(doc: string, { docstring = true } = {}): string {
-  const fences = doc.split(/^(```[\s\S]*?^```[ \t]*$)/m)
-  return fences
-    .map((part, i) => {
-      if (i % 2)
-        return part
-          .replace(/^```math\s*\n([\s\S]*?)^```/m, (_all, tex: string) => `$$\n${tex}$$`)
-          .replace(/^```(?:jldoctest|@example|@repl)[^\n]*/, "```julia")
+  return outsideCode(
+    doc,
+    (part) => {
       return cited(
         (docstring ? part.replace(/^(#{1,4}) /gm, "##$1 ") : part)
           .replace(/(?<!`)``(?!`)([^`]+?)``(?!`)/g, (_all, tex: string) => `$${tex.trim()}$`)
@@ -40,8 +36,28 @@ export function docMarkdown(doc: string, { docstring = true } = {}): string {
               "\n",
           ),
       )
-    })
-    .join("")
+    },
+    (fence) =>
+      fence
+        .replace(/^```math\s*\n([\s\S]*?)^```/m, (_all, tex: string) => `$$\n${tex}$$`)
+        .replace(/^```(?:jldoctest|@example|@repl)[^\n]*/, "```julia"),
+  )
+}
+
+/** a text with what stands between its fences changed, and the fences; Literate's have four ticks */
+function outsideCode(
+  text: string,
+  change: (part: string) => string,
+  changeFence = (fence: string) => fence,
+): string {
+  const fence = /^(`{3,})[\s\S]*?^\1`*[ \t]*$/gm
+  let at = 0
+  let out = ""
+  for (const { 0: all, index } of text.matchAll(fence)) {
+    out += change(text.slice(at, index)) + changeFence(all)
+    at = index + all.length
+  }
+  return out + change(text.slice(at))
 }
 
 /** `[a, b](@cite)`, `[a](@citet)`, `[a; Theorem 3](@cite)` as `[@a; @b]`, `@a`, `[@a, Theorem 3]` */
@@ -264,10 +280,12 @@ export function readDocumenter(
     // the blocks of formulas and the like; an example has been made one of the engine's
     note.body = docMarkdown(text, { docstring: false })
     // its links and pictures are given from the page's own folder
-    note.body = note.body.replace(relative, (_all, before: string, target: string, rest = "") => {
-      const place = path.posix.join(path.posix.dirname(note.file), decodeURI(target))
-      return `${before}(/${slugifyFilePath(place)}${rest})`
-    })
+    note.body = outsideCode(note.body, (part) =>
+      part.replace(relative, (_all, before: string, target: string, rest = "") => {
+        const place = path.posix.join(path.posix.dirname(note.file), decodeURI(target))
+        return `${before}(/${slugifyFilePath(place)}${rest})`
+      }),
+    )
     // Documenter names a page after its first title
     const title = note.body.match(/^\s*# (.+?)[ \t]*$/m)
     if (title && !note.body.slice(0, title.index).trim()) {
