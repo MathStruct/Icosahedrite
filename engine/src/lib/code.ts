@@ -13,6 +13,8 @@
  * `code/<module>/<name>`, with its signature and docstring. It is a note like any other from there
  * on: it has backlinks and a preview, can have typed edges to it, and is in the graph.
  *
+ * A table of formalizations is put where its statements are (E9, `formalizations.ts`).
+ *
  * All this is done in the text of the notes, before they are parsed.
  */
 import { execFileSync } from "node:child_process"
@@ -21,6 +23,7 @@ import { existsSync } from "node:fs"
 import { mkdir, readFile } from "node:fs/promises"
 import path from "node:path"
 import { globby } from "globby"
+import { addFormalizations } from "./formalizations"
 import { slugifyFilePath } from "./path"
 import type { CodeOptions } from "./site"
 import { definitionsIn, type Definition } from "./sources"
@@ -365,6 +368,7 @@ function symbolNote(
   code: CodeIndex,
   hrefOf: (name: string) => string | undefined,
   { vault, locale }: { vault: string; locale: string },
+  formalizes: readonly string[] = [],
 ): Note {
   const strings = stringsFor(locale)
   const all = code.symbols.get(name)!
@@ -395,6 +399,7 @@ function symbolNote(
     `${main.kind} · ${strings.definedIn} ${place(main)}`,
     ...(signed || main.kind === "module" ? [] : [`\`\`\`${language}\n${main.signature}\n\`\`\``]),
     ...docs,
+    ...formalizes,
     ...(others.length
       ? [
           `### ${strings.otherDefinitions}`,
@@ -477,6 +482,7 @@ export function addCode(
       ? `[[${use(symbol).slice(1)}]]`
       : value
   }
+  const formalized = addFormalizations(vault.notes, code, (name) => use(name, true), locale, warn)
   for (const note of [...vault.notes, ...vault.cards]) {
     note.body = linkCode(note.body, code, {
       ...{ hrefOf: use, listOf, plain: stays, isNote, from: moduleOf(note.file, code) },
@@ -488,7 +494,9 @@ export function addCode(
   const pages = [...used].sort()
   const hrefOf = (name: string) => (used.has(name) ? use(name, true) : undefined)
   const made = [
-    ...pages.map((name) => symbolNote(name, code, hrefOf, { vault: vault.dir, locale })),
+    ...pages.map((name) =>
+      symbolNote(name, code, hrefOf, { vault: vault.dir, locale }, formalized.of.get(name)),
+    ),
     ...[...lists]
       .sort()
       .map(([name, meanings]) => listNote(name, meanings, code, { vault: vault.dir, locale })),

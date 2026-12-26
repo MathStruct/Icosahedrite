@@ -7,6 +7,8 @@
 
 ## 2026-12-26
 
+E9: a statement and its formalization lead to each other ([[Q-ADR-0022 Formalizations are kept in one table]], proposed). A note with `formalizations: true` keeps them in a table; the engine shows each row at its theorem, in its note and on the declaration's page, with what differs, and reports names that the code does not have (`engine/src/lib/formalizations.ts`).
+
 E8: a name in a note leads to its code ([[Q-ADR-0021 A name alone leads to its code]], accepted). With the option `code`, `` `lens` `` alone is a link in Julia and Lean, to the symbol's page or to a list of those of that name (`engine/src/lib/code.ts`). The reader follows import aliases (`engine/src/lib/sources.ts`), so `LC._chol` and `LenticulumCore._chol` are one function. The explorer and the graph leave out what is only mentioned.
 
 Checked: Lenticulum.jl at `e6952e53` built with `code` on: 515 pages and 2,975 of symbols, no link newly broken by the build's own check, names tried in Chromium. About 13,300 mentions are linked, where the rule before linked those with a module only. LenticulumLM, which has no `code`, is the same file for file as with `main`.
