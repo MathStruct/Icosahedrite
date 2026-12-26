@@ -137,6 +137,8 @@ describe("files beside the pages", () => {
     fs.mkdirSync(out)
     const options = { baseUrl: "example.org/S", static: [path.join(dir, "static")], cname: true }
     await writeSiteFiles(options, out)
+    // without it GitHub Pages leaves out pages such as code/M/_f
+    assert.ok(list("out").includes(".nojekyll"))
     assert.ok(["static/og-image.png", "static/own/x.txt"].every((f) => list("out").includes(f)))
     assert.equal(read("out/CNAME"), "example.org")
     // made from the site's icon, not the engine's
