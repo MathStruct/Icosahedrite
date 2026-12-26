@@ -31,6 +31,13 @@
    Eleventy and a custom one would keep them, without Astro's components, i18n routing and the
    existing landing site.
 
+**Missed (added 2026-12-26):** Quartz 5 was out when this was decided (5.0 on 2026-03-14, 5.1 on 2026-11-09) and was not among the options.
+The fork was of 4.5.2. Version 5 has page frames besides the slots, loads less on each page, and has its features in packages,
+so two of the reasons above hold less for it. For it would have spoken upstream's fixes; against it a second stack beside
+mathstruct.org's front page, its aim of matching Obsidian, and that our transformers needed moving into its plugins. What it has that
+the engine could use is in [[Quartz 5 Reviewed]]. Going back would mean writing theorems, proofs, cards and code pages again
+as its plugins.
+
 ## Decision
 
 Option 2, accepted by Daniel on 2026-12-17, in phases ([[Backlog A Astro Rebuild]]):

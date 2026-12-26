@@ -114,7 +114,10 @@ function bump(rec: Record<string, { files: number; uses: number }>, key: string,
 export function surveyNote(src: string, s: SiteSurvey, file: string) {
   let body = src
   try {
-    const fm = matter(src)
+    const noCode = () => {
+      throw new Error("a note runs no code")
+    }
+    const fm = matter(src, { engines: { javascript: noCode } })
     body = fm.content
     for (const k of Object.keys(fm.data)) s.frontmatter[k] = (s.frontmatter[k] ?? 0) + 1
   } catch (e) {

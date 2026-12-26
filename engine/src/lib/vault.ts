@@ -83,7 +83,13 @@ export function parseNote(file: string, source: string): Note {
   let body = source
   try {
     const parsed = matter(source, {
-      engines: { yaml: (s) => (yaml.load(s, { schema: yaml.JSON_SCHEMA }) ?? {}) as object },
+      engines: {
+        yaml: (s) => (yaml.load(s, { schema: yaml.JSON_SCHEMA }) ?? {}) as object,
+        // gray-matter would run what stands between `---js` and `---`
+        javascript: () => {
+          throw new Error("a note runs no code")
+        },
+      },
     })
     data = parsed.data ?? {}
     body = parsed.content

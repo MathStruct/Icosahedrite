@@ -7,6 +7,8 @@
 
 ## 2026-12-26
 
+Two faults found with the review of Quartz 5 ([[Quartz 5 Reviewed]]), without a row. A note that begins with `---js` had its frontmatter run as code by the build; it is text now (`engine/src/lib/vault.ts`). A displayed formula wider than a phone's screen made the phone show the whole page smaller; it scrolls by itself now (`engine/src/styles/math.css`).
+
 E2: the engine reads the pages of Documenter.jl ([[Q-ADR-0023 The engine reads Documenter's pages]], accepted): `@autodocs`, `@docs`, `@index`, `@id`, citations and the rest (`engine/src/lib/documenter.ts`), and reports exported names without a docstring. Lenticulum.jl has switched (its pull request 234); so has LenticulumLM (its pull request 4).
 
 E9: a statement and its formalization lead to each other ([[Q-ADR-0022 Formalizations are kept in one table]], accepted). A note with `formalizations: true` keeps them in a table; the engine shows each row at its theorem, in its note and on the declaration's page, with what differs, and reports names that the code does not have (`engine/src/lib/formalizations.ts`).

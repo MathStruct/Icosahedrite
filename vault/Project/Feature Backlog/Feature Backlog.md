@@ -62,6 +62,8 @@ collections and a pass, not as template rewrites.
 | 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | D6, E10 (E2 and E7 to E9 are done) | docking if needed, Documenter.jl replaced, names and statements linked to their code |
 
+C24 to C27 (2026-12-26) come from the review of Quartz 5 ([[Quartz 5 Reviewed]]) and have no phase.
+
 Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1–F6 and F8–F11 are done. F7 waits for what the web app proves unable to do.
 
 Daniel's highest by impact per byte: C1, C6, C10, C19 and C21, all done. C3 and C21 needed nothing open and
