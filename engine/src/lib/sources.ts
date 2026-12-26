@@ -23,6 +23,10 @@ export interface Definition {
   foreign?: boolean
   /** a method added in another module than the function's own */
   added?: boolean
+  /** the module it is written in */
+  module?: string
+  /** whether its module exports it or declares it public */
+  exported?: boolean
 }
 
 const lineOf = (text: string, at: number) => {
@@ -231,6 +235,7 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
   const seen = new Set<string>()
   const allModules = new Set<string>()
   const imports = new Map<string, JuliaImports>()
+  const exports = new Map<string, Set<string>>()
   /** definitions with the name still as it is written in a module */
   const written: { definition: Definition; scope: string; name: string; own: boolean }[] = []
 
@@ -260,6 +265,12 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
       at += line.length + 1
     }
     for (const [scope, text] of texts) {
+      const names = exports.get(scope) ?? new Set()
+      exports.set(scope, names)
+      for (const [, list] of text.matchAll(
+        /^[ \t]*(?:export|public)[ \t]+((?:[^=(\n]*,[ \t]*\n)*[^=(\n]+)/gm,
+      ))
+        for (const name of list.split(",")) names.add(name.trim())
       const known = imports.get(scope) ?? { aliases: new Map(), extended: new Map() }
       juliaImports(text, known)
       imports.set(scope, known)
@@ -387,6 +398,8 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
     definition.name =
       extended || name.includes(".") ? pathOf(extended ?? name, scope) : `${scope}.${name}`
     if (!definition.name.startsWith(`${scope}.`)) definition.added = true
+    definition.module = scope
+    if (exports.get(scope)?.has(name)) definition.exported = true
     if (!allModules.has(definition.name.split(".").slice(0, -1).join(".")))
       definition.foreign = true
   }

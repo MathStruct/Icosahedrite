@@ -33,3 +33,4 @@ their status line.
 | [[Q-ADR-0020 One engine for everyone with a MathStruct preset]] | How the engine becomes usable outside MathStruct: neutral defaults and a preset, the look as options, a command, then a package on npm | accepted 2026-12-25 |
 | [[Q-ADR-0021 A name alone leads to its code]] | `` `lens` `` in a note leads to the symbol it means, or to a list of those it may mean; such pages may go without stopping a build | accepted 2026-12-26 |
 | [[Q-ADR-0022 Formalizations are kept in one table]] | the table of statements and Lean names is read, and each row shown at its theorem, in its note and at the declaration | accepted 2026-12-26 |
+| [[Q-ADR-0023 The engine reads Documenter's pages]] | pages written for Documenter.jl are read as they are; `@autodocs` is a list that leads to the symbols' pages | accepted 2026-12-26 |
