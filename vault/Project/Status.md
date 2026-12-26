@@ -7,7 +7,7 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-26: E8, names that lead to their code, is done ([[Q-ADR-0021 A name alone leads to its code]], accepted). Before it, every row worth doing then was done; the last was E7, examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], accepted). Before it, F11 (the learning app runs program cards, live), Dependabot's updates and those for known vulnerabilities (pull request 41, deployed).
+**Last updated:** 2026-12-26: E9, statements and their formalizations, is done ([[Q-ADR-0022 Formalizations are kept in one table]], accepted); Lenticulum.jl switches it on by a pull request of its own. Before it, E8, names that lead to their code, is done ([[Q-ADR-0021 A name alone leads to its code]], accepted). Before it, every row worth doing then was done; the last was E7, examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], accepted). Before it, F11 (the learning app runs program cards, live), Dependabot's updates and those for known vulnerabilities (pull request 41, deployed).
 
 Next: section G, the engine for everyone ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]], accepted). G1, the preset, G2, colours and fonts, and G3, the command, are done. G4, the npm package, was put off by Daniel on 2026-12-25; the engine is used from a checkout, as Quartz is. What else is open and why: F7 waits for something the web app cannot do; D6 for D4 and D5 to prove too little; E2 was put off by Daniel. F10 is merged in Moonkale (pull request 67). Lenticulum.jl has `code` on since 2026-12-26 (its pages named `_…` were left out by GitHub Pages until the engine wrote `.nojekyll`); no site has switched on `split`, `related`, `socialImages`, `examples` or `SITE_BRANCHES` yet. Major versions not taken: rehype-typst 0.7, globby 17, js-yaml 5, KaTeX 0.19, Shiki 4, TypeScript 7; `npm audit` names 12 findings in the engine, all in packages only the build uses, which need two of them.
 
@@ -18,7 +18,7 @@ Checked for E7: the CT-ML Wiki, LenticulumLM and Sophia built with `main` and wi
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields, wiki-template and Moonkale: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | `.nojekyll` in every site, since pull request 48 |
+| `claude/sharp-cannon-8yw2cq` | E9, merged by pull request |
 
 ## Done last
 
@@ -105,7 +105,6 @@ at a time for each checkout: builds and the dev server share
 - Comments were not seen working on any switched site: giscus cannot be reached from the container.
 - FiniteFields shows the date of the build on every note: its `build.sh` copies the notes out of the
   repository first.
-- Statements should lead to their formalizations (Daniel, 2026-12-25, for later): E9 in [[Backlog E Code and Markdown]].
 - A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two
   emitters race for that file).
 - The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
