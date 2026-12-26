@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-26, Claude, for E8); Daniel accepts or changes it.** Changes point 3 of [[Q-ADR-0017 Code is read from its text]], where `` `lens` `` alone stays as it is. Related: [[Backlog E Code and Markdown]], [[Q-SPEC-001 What a Site Relies On]].
+> **Status: accepted (2026-12-26, Daniel; proposed by Claude, for E8).** Changes point 3 of [[Q-ADR-0017 Code is read from its text]], where `` `lens` `` alone stays as it is. Related: [[Backlog E Code and Markdown]], [[Q-SPEC-001 What a Site Relies On]].
 
 > Sources: Daniel, 2026-12-25 ("there are many times functions named … It would be good that if one clicks them there is some way of finding them"); Lenticulum.jl at `e6952e53`, counted with the engine's own reader; `engine/src/lib/code.ts`, `engine/src/lib/sources.ts`.
 
