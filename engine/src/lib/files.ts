@@ -72,7 +72,11 @@ export async function copyAttachments(
 export const favicon = (icon: string): Promise<Buffer> =>
   sharp(icon).resize(48, 48).png().toBuffer()
 
-/** `static/` (the engine's files, the site's over them), `favicon.ico` and `CNAME` */
+/**
+ * `static/` (the engine's files, the site's over them), `favicon.ico`, `CNAME`, and `.nojekyll`:
+ * GitHub Pages runs a site published from a branch through Jekyll without it, which leaves out
+ * every file whose name starts with `_`, such as the pages of internal functions
+ */
 export async function writeSiteFiles(
   site: Pick<SiteConfig, "baseUrl" | "static" | "cname">,
   out: string,
@@ -81,6 +85,7 @@ export async function writeSiteFiles(
   await cp(engineStatic, target, { recursive: true })
   for (const own of site.static) if (existsSync(own)) await cp(own, target, { recursive: true })
   await writeFile(path.join(out, "favicon.ico"), await favicon(path.join(target, "icon.png")))
+  await writeFile(path.join(out, ".nojekyll"), "")
   if (site.cname) await writeFile(path.join(out, "CNAME"), new URL(`https://${site.baseUrl}`).host)
 }
 

@@ -117,6 +117,7 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 ### §5 Emitted files besides pages
 
 `sitemap.xml`; `index.xml` (RSS, unless `rss: false`) and one per folder or tag in `feeds`; `CNAME` (if `cname`); `favicon.ico`;
+`.nojekyll` (without it GitHub Pages leaves out files named `_…` when a site is published from a branch);
 `static/` (the engine's and the site's); the vault's attachments (images, PDFs) at their paths;
 `pagefind/` (the search index, which the other sites' search reads too); `static/graph.json` and
 `static/explorer.json`; `static/urls.json`, which the next build reads (C13);
