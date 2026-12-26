@@ -36,4 +36,6 @@ A Julia package with a vault has two sites, the vault's and Documenter.jl's, eac
 - What only Julia knows is missing: docstrings that macros make or `@doc` adds elsewhere, and Julia's checks of a doctest.
 - Reading many docstrings in one go takes a click each.
 
-Not checked: LenticulumLM, other packages, tutorials with their results, Safari, Firefox, phones.
+Lenticulum.jl has switched since (2026-12-26), with its tutorials' results; LenticulumLM switches by its pull request 4.
+
+Not checked: other packages, Safari, Firefox, phones.
