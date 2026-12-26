@@ -2,8 +2,11 @@
 .math-display {
   text-align: center;
 }
+/* one that is too wide scrolls by itself; the padding is for what stands above and below its box */
 .katex-display {
-  display: initial;
+  display: block;
+  margin: -0.5em 0;
+  padding: 0.5em 0;
   overflow: auto hidden;
 }
 article {

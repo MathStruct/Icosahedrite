@@ -30,6 +30,10 @@ const strings = stringsFor(Astro.props.locale)
 }
 
 <style is:global>
+  /* a name of code may be longer than the screen */
+  .backlinks {
+    overflow-wrap: anywhere;
+  }
   .backlinks a {
     font-weight: 400;
     color: var(--darkgray);
@@ -44,7 +48,6 @@ const strings = stringsFor(Astro.props.locale)
     font-size: 0.8rem;
     line-height: 1.4;
     color: var(--tertiary);
-    overflow-wrap: anywhere;
   }
   .backlinks b {
     font-weight: 600;

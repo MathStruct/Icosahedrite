@@ -100,6 +100,25 @@ test("a page's backlinks are the index's, with titles and URLs", () => {
   assert.deepEqual(backlinks("a/index"), [])
 })
 
+test("a source file's page and those of what it defines are no backlinks of each other", () => {
+  const code = (id: string, file: string, more = {}) =>
+    note(id, { file, frontmatter: { symbol: id, ...more } })
+  const notes = [
+    code("code/lean/A", "A.lean", { codeFile: true }),
+    ...[code("code/x", "A.lean"), code("code/y", "A.lean"), code("code/z", "B.lean")],
+  ]
+  const all = notes.map(({ id }) => ({ from: id }))
+  const { backlinks } = buildShell(notes, site, {
+    backlinks: new Map([
+      ["code/lean/A", all.slice(1)],
+      ["code/x", [all[0], ...all.slice(2)]],
+    ]),
+  })
+  const from = (slug: string) => backlinks(slug).map(({ title }) => title)
+  assert.deepEqual(from("code/lean/A"), ["z"])
+  assert.deepEqual(from("code/x"), ["y", "z"])
+})
+
 test("recent notes are the newest of a folder, if the site wants them", () => {
   const dated = (id: string, n: number) =>
     note(id, { dates: { created: day(n), modified: day(1), published: day(1) } })

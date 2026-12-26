@@ -44,6 +44,14 @@ describe("the vault", () => {
     assert.deepEqual(n.frontmatter, { title: "Bad" })
   })
 
+  test("a frontmatter written as JavaScript is not run", () => {
+    for (const name of ["js", "javascript", "JS", " js"]) {
+      const n = parseNote("x/Js.md", `---${name}\n{ title: (globalThis.ran = "yes") }\n---\ntext`)
+      assert.equal((globalThis as { ran?: string }).ran, undefined)
+      assert.equal(n.title, "Js")
+    }
+  })
+
   test("folder pages are rendered at a stand-in route", () => {
     assert.equal(routeOf("index"), undefined)
     assert.equal(routeOf("a/index"), "a/_index")

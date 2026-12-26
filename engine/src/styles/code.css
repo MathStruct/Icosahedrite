@@ -113,3 +113,14 @@ figure[data-rehype-pretty-code-figure] {
     padding: 0;
   }
 }
+
+/* a declaration on the page of its file (lib/leanPages.ts) */
+.declaration {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--ms-line-strong);
+  scroll-margin-top: 1rem;
+  &:target {
+    border-left-color: var(--dark);
+  }
+}

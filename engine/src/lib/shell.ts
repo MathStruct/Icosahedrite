@@ -82,6 +82,16 @@ export function buildShell(
 
   const titles = new Map(listed.map(({ id, data }) => [id, data.title]))
 
+  /** the pages of a source file and of what it defines (`leanPages.ts`) have each other anyway */
+  const sources = new Map(
+    listed
+      .filter(({ data }) => data.frontmatter.symbol)
+      .map(({ id, data }) => [id, data.file] as const),
+  )
+  const files = new Set(listed.flatMap(({ id, data }) => (data.frontmatter.codeFile ? [id] : [])))
+  const isOneFile = (a: string, b: string) =>
+    (files.has(a) || files.has(b)) && sources.get(a) === sources.get(b)
+
   const { edges = new Map(), cards = new Map(), targets = new Map() } = index
   const typed = { edges, cards, targets }
   const related = relatedNotes(
@@ -134,7 +144,7 @@ export function buildShell(
         ),
       )
       return (index.backlinks.get(slug) ?? [])
-        .filter(({ from }) => !related.has(from))
+        .filter(({ from }) => !related.has(from) && !isOneFile(slug, from))
         .map(({ from, context }) => ({
           title: titles.get(from) ?? typed.targets.get(from)!.title,
           href: hrefOf(from, typed, base),

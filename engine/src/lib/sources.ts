@@ -27,6 +27,8 @@ export interface Definition {
   module?: string
   /** whether its module exports it or declares it public */
   exported?: boolean
+  /** Lean's `private` */
+  hidden?: boolean
 }
 
 const lineOf = (text: string, at: number) => {
@@ -416,35 +418,58 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
   })
 }
 
-function leanDefinitions(file: string, source: string): Definition[] {
-  const found: Definition[] = []
-  // strings are rare enough in Lean's declarations; doc comments are kept by their place
+/** Lean's text with blanks for comments, and the comments that document: `/-- … -/` and `/-! … -/` */
+function maskLean(source: string): { code: string; docs: Literal[]; texts: Literal[] } {
   const docs: Literal[] = []
-  let code = source.replace(/\/-([-!]?)[\s\S]*?-\//g, (all, kind: string, start: number) => {
-    if (kind === "-")
-      docs.push({ start, end: start + all.length, text: all.slice(3, -2).replace(/\n {2}/g, "\n") })
-    return blank(all)
-  })
-  code = code.replace(/--[^\n]*/g, blank)
+  const texts: Literal[] = []
+  // strings are rare enough in Lean's declarations
+  const code = source
+    .replace(/\/-([-!]?)[\s\S]*?-\//g, (all, kind: string, start: number) => {
+      const literal = { start, end: start + all.length, text: all.slice(3, -2) }
+      if (kind === "-") docs.push({ ...literal, text: literal.text.replace(/\n {2}/g, "\n") })
+      else if (kind) texts.push(literal)
+      return blank(all)
+    })
+    .replace(/--[^\n]*/g, blank)
+  return { code, docs, texts }
+}
+
+/** the end of what begins at `start`, whose further lines are indented or go on with a word of Lean's */
+function leanEnd(code: string, start: number, limit: number): number {
+  let end = code.indexOf("\n", start)
+  const goesOn =
+    /\n(?:[ \t]+\S|[ \t]*(?=\n)|[|:)}\]⟩]|(?:where|with|deriving|termination_by|decreasing_by)\b)/y
+  while (end >= 0 && end < limit) {
+    goesOn.lastIndex = end
+    if (!goesOn.test(code)) break
+    end = code.indexOf("\n", goesOn.lastIndex)
+  }
+  return start + code.slice(start, end < 0 || end > limit ? limit : end).trimEnd().length
+}
+
+/** a file's declarations; an instance without a name has an empty one */
+function leanDefinitions(
+  file: string,
+  source: string,
+  { code, docs }: ReturnType<typeof maskLean> = maskLean(source),
+): Definition[] {
+  const found: Definition[] = []
   const scopes: { name: string; isNamespace: boolean }[] = []
   const lines =
-    /^(?:(namespace|section|end)\b[ \t]*([^\s]*)|((?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial|unsafe|nonrec)\s+)*)(theorem|lemma|def|abbrev|structure|class|inductive|instance|axiom|opaque)\s+(?:inductive\s+)?([^\s:({\[]+))/gm
+    /^(?:(?:noncomputable[ \t]+)?(namespace|section|end)\b[ \t]*([^\s]*)|((?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|scoped|local)\s+)*)(theorem|lemma|def|abbrev|structure|class|inductive|instance|axiom|opaque)\b\s*(?:inductive\s+)?(?:\(priority[^)]*\)\s*)?([^\s:({\[]*))/gm
   const matches = [...code.matchAll(lines)]
   matches.forEach((match, i) => {
-    const [, scope, scopeName, , kind, name] = match
+    const [, scope, scopeName, before, kind, name] = match
     if (scope === "end") scopes.pop()
     else if (scope) scopes.push({ name: scopeName, isNamespace: scope === "namespace" })
-    if (scope || !name) return
+    if (scope || (!name && kind !== "instance")) return
     const start = match.index
-    const next = matches[i + 1]?.index ?? code.length
-    // up to the next declaration, without what precedes that one
     const doc = docs.findLast((d) => d.end <= start && !code.slice(d.end, start).trim())
-    const nextDoc = docs.find((d) => d.start > start && d.end <= next)
-    const end = start + code.slice(start, nextDoc?.start ?? next).trimEnd().length
+    const end = leanEnd(code, start + match[0].length, matches[i + 1]?.index ?? code.length)
     const body = source.slice(start, end)
     const spaces = scopes.filter(({ isNamespace }) => isNamespace).map(({ name }) => name)
     found.push({
-      name: [...spaces, name].join("."),
+      name: name && [...spaces, name].join("."),
       kind,
       file,
       line: lineOf(source, start),
@@ -452,14 +477,46 @@ function leanDefinitions(file: string, source: string): Definition[] {
       signature: body.split(/\s:=|\swhere\b|\n\s*\|/)[0].trim(),
       doc: doc?.text.trim() ?? "",
       language: "lean",
+      module: spaces.join("."),
+      ...(/\bprivate\b/.test(before) ? { hidden: true } : {}),
     })
   })
   return found
+}
+
+export interface LeanOutline {
+  imports: string[]
+  /** the texts `/-! … -/`, the `variable` lines and the declarations, as they follow one another */
+  parts: { line: number; text?: string; variables?: string; definition?: Definition }[]
+}
+
+/** what a Lean file says, for its page (`leanPages.ts`) */
+export function leanOutline(file: string, source: string): LeanOutline {
+  const masked = maskLean(source)
+  const { code, texts } = masked
+  const imports = [
+    ...code.matchAll(/^(?:public[ \t]+)?(?:meta[ \t]+)?import[ \t]+(?:all[ \t]+)?(\S+)/gm),
+  ]
+  const variables = [...code.matchAll(/^variable\b(?![^\n]*\bin[ \t]*$)/gm)].map(({ index }) => ({
+    line: lineOf(source, index),
+    variables: source.slice(index, leanEnd(code, index, code.length)),
+  }))
+  return {
+    imports: imports.map(([, name]) => name),
+    parts: [
+      ...texts.map(({ start, text }) => ({ line: lineOf(source, start), text: text.trim() })),
+      ...variables,
+      ...leanDefinitions(file, source, masked).map((d) => ({ line: d.line, definition: d })),
+    ].sort((a, b) => a.line - b.line),
+  }
 }
 
 /** all definitions in the files given by path; a function's methods are one each */
 export function definitionsIn(files: ReadonlyMap<string, string>): Definition[] {
   const julia = new Map([...files].filter(([file]) => file.endsWith(".jl")))
   const lean = [...files].filter(([file]) => file.endsWith(".lean"))
-  return [...juliaDefinitions(julia), ...lean.flatMap(([f, source]) => leanDefinitions(f, source))]
+  return [
+    ...juliaDefinitions(julia),
+    ...lean.flatMap(([f, source]) => leanDefinitions(f, source).filter(({ name }) => name)),
+  ]
 }

@@ -7,9 +7,9 @@
 
 > Sources: original to this repository; [[Feature Backlog]], `AGENTS.md`.
 
-**Last updated:** 2026-12-26: E2, Documenter's pages read by the engine, is done ([[Q-ADR-0023 The engine reads Documenter's pages]], accepted). Before it, E9, statements and their formalizations, is done ([[Q-ADR-0022 Formalizations are kept in one table]], accepted); Lenticulum.jl switches it on by a pull request of its own. Before it, E8, names that lead to their code, is done ([[Q-ADR-0021 A name alone leads to its code]], accepted). Before it, every row worth doing then was done; the last was E7, examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], accepted). Before it, F11 (the learning app runs program cards, live), Dependabot's updates and those for known vulnerabilities (pull request 41, deployed).
+**Last updated:** 2026-12-26: E10, a page for each Lean file, is done ([[Q-ADR-0024 A page for each Lean file]], accepted); Lenticulum.jl switches it on next. Quartz 5 is reviewed ([[Quartz 5 Reviewed]]): C24 to C27 are proposed from it, and two faults it led to are fixed (a frontmatter `---js` ran as code; wide formulas shrank pages on phones). Before it, E2, Documenter's pages read by the engine, is done ([[Q-ADR-0023 The engine reads Documenter's pages]], accepted). Before it, E9, statements and their formalizations, is done ([[Q-ADR-0022 Formalizations are kept in one table]], accepted); it is live on Lenticulum.jl. Before it, E8, names that lead to their code, is done ([[Q-ADR-0021 A name alone leads to its code]], accepted). Before it, every row worth doing then was done; the last was E7, examples that run ([[Q-ADR-0019 Examples run at build time and their results are committed]], accepted). Before it, F11 (the learning app runs program cards, live), Dependabot's updates and those for known vulnerabilities (pull request 41, deployed).
 
-Next: section G, the engine for everyone ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]], accepted). G1, the preset, G2, colours and fonts, and G3, the command, are done. G4, the npm package, was put off by Daniel on 2026-12-25; the engine is used from a checkout, as Quartz is. What else is open and why: F7 waits for something the web app cannot do; D6 for D4 and D5 to prove too little; E10, Lean's `doc-gen4`, can start. F10 is merged in Moonkale (pull request 67). Lenticulum.jl has `code` on since 2026-12-26 (its pages named `_…` were left out by GitHub Pages until the engine wrote `.nojekyll`); no site has switched on `split`, `related`, `socialImages`, `examples` or `SITE_BRANCHES` yet. Major versions not taken: rehype-typst 0.7, globby 17, js-yaml 5, KaTeX 0.19, Shiki 4, TypeScript 7; `npm audit` names 12 findings in the engine, all in packages only the build uses, which need two of them.
+Next: section G, the engine for everyone ([[Q-ADR-0020 One engine for everyone with a MathStruct preset]], accepted). G1, the preset, G2, colours and fonts, and G3, the command, are done. G4, the npm package, was put off by Daniel on 2026-12-25; the engine is used from a checkout, as Quartz is. What else is open and why: F7 waits for something the web app cannot do; D6 for D4 and D5 to prove too little; C24 to C27 can start once Daniel has chosen. F10 is merged in Moonkale (pull request 67). Lenticulum.jl has `code` on since 2026-12-26 (its pages named `_…` were left out by GitHub Pages until the engine wrote `.nojekyll`); no site has switched on `split`, `related`, `socialImages`, `examples` or `SITE_BRANCHES` yet. Major versions not taken: rehype-typst 0.7, globby 17, js-yaml 5, KaTeX 0.19, Shiki 4, TypeScript 7; `npm audit` names 12 findings in the engine, all in packages only the build uses, which need two of them.
 
 Checked for E7: the CT-ML Wiki, LenticulumLM and Sophia built with `main` and with the branch. Not checked: the other sites, a Julia package, Safari, phones.
 
@@ -18,7 +18,7 @@ Checked for E7: the CT-ML Wiki, LenticulumLM and Sophia built with `main` and wi
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields, wiki-template and Moonkale: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | E2, merged by pull request |
+| `claude/sharp-cannon-8yw2cq` | the two fixes, the review of Quartz 5 and E10, merged by the next pull request after 52 |
 
 ## Done last
 
@@ -105,9 +105,9 @@ at a time for each checkout: builds and the dev server share
 - Comments were not seen working on any switched site: giscus cannot be reached from the container.
 - FiniteFields shows the date of the build on every note: its `build.sh` copies the notes out of the
   repository first.
-- Lenticulum.jl's switch from Documenter.jl is prepared as a pull request there, which Daniel merges. What it takes: stage `docs/src` as
-  `api/dev/` with each page as `<name>/index.md`, so that addresses with a final `/` stay; let `docs/make.jl` only run Literate.jl;
-  set `bibliography: ["../src/refs.bib"]`; replace the two `@eval` blocks; take the deploy of `api/` out of `Docs.yml`.
+- Lenticulum.jl has switched from Documenter.jl on 2026-12-26 by [pull request 234 there](https://github.com/MathStruct/Lenticulum.jl/pull/234); all old addresses answer. LenticulumLM
+  did the same by its pull request 4: `docs/src` is staged as `api/dev/`, `redirects_api.py` writes redirects at Documenter's `api/dev/<page>/`, `docs/make.jl`
+  only runs the tutorials. Pages staged as `<page>/index.md` would be folder pages, which have no table of contents and no backlinks.
 - A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two
   emitters race for that file).
 - The baseline counts no bytes from other hosts (Quartz's fonts, KaTeX and TikZJax CSS, giscus).
