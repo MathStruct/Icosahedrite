@@ -13,6 +13,8 @@
  * `code/<module>/<name>`, with its signature and docstring. It is a note like any other from there
  * on: it has backlinks and a preview, can have typed edges to it, and is in the graph.
  *
+ * With `leanFiles` each Lean file has a page too (E10, `leanPages.ts`), to which its path leads.
+ *
  * A table of formalizations is put where its statements are (E9, `formalizations.ts`).
  *
  * All this is done in the text of the notes, before they are parsed.
@@ -25,6 +27,7 @@ import path from "node:path"
 import { globby } from "globby"
 import { docMarkdown, readDocumenter } from "./documenter"
 import { addFormalizations } from "./formalizations"
+import { leanFiles, leanPage } from "./leanPages"
 import { slugifyFilePath } from "./path"
 import type { CodeOptions } from "./site"
 import { definitionsIn, type Definition } from "./sources"
@@ -105,6 +108,10 @@ export const symbolSlug = (name: string, code: CodeIndex) =>
   `code/${name.split(".").map(encodeSegment).join("/")}` +
   (code.symbols.get(name)?.[0].kind === "module" ? "/index" : "")
 const encodeSegment = (segment: string) => segment.replace(/[?#%&\s]/g, "")
+
+/** the name in `symbols` of a definition; Lean's may have been taken */
+const symbolAt = ({ name, language }: Definition, code: CodeIndex) =>
+  code.symbols.get(name)?.[0].language === language ? name : `${language}.${name}`
 
 const allNamed = (name: string, code: CodeIndex) =>
   (code.named.get(lastOf(name)) ?? []).filter((k) => k === name || k.endsWith(`.${name}`))
@@ -254,6 +261,8 @@ export interface CodeNames {
   hrefOf: (name: string, alone?: boolean) => string | undefined
   /** the address of the page that lists what a name may mean */
   listOf?: (name: string, meanings: string[]) => string | undefined
+  /** the address of the page of a file, given by its path or as a Lean module */
+  pageOf?: (file: string) => string | undefined
   /** names in backticks that stay as they are */
   plain?: ReadonlySet<string>
   /** whether `[[name]]` is a note's */
@@ -261,11 +270,13 @@ export interface CodeNames {
   warn: (message: string) => void
   /** the module that names are seen from */
   from?: string
+  /** the file that the text is about: what it defines is meant first */
+  file?: string
 }
 
 /** a text with links in place of the names of code, and with the code of `@file` fences */
 export function linkCode(body: string, code: CodeIndex, names: CodeNames): string {
-  const { hrefOf, listOf, plain, isNote, warn, from } = names
+  const { hrefOf, listOf, pageOf, plain, isNote, warn, from, file: about } = names
   const link = (text: string, name: string) => {
     const symbol = symbolOf(name, code, from)
     const href = symbol && hrefOf(symbol)
@@ -314,12 +325,15 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
     if (inline !== undefined) {
       const at = inline.match(/^(.+?)(?::(\d+)(?:[-–](\d+))?)?$/)!
       const file = fileOf(at[1], code)
+      const page = at[2] ? undefined : pageOf?.(file ?? inline)
+      if (page && (file || !code.symbols.has(inline))) return `[${all}](${page})`
       if (file)
         return `[${all}](${sourceUrl(code, file, Number(at[2]) || undefined, Number(at[3]) || undefined)})`
       if (inline.includes(".") && code.symbols.has(inline)) return link(all, inline) ?? all
       const name = inline.match(isBare)?.[1]
       if (!name || !isSymbol.test(name.replace(/^@/, "")) || plain?.has(name)) return all
-      const meanings = meaningsOf(name, code, { from, beside: beside(rest.at(-3)) })
+      const files = [...(about ? [about] : []), ...beside(rest.at(-3))]
+      const meanings = meaningsOf(name, code, { from, beside: files })
       const href = meanings.length === 1 ? hrefOf(meanings[0], true) : listOf?.(name, meanings)
       return meanings.length && href ? `[${all}](${href})` : all
     }
@@ -341,25 +355,33 @@ function mainOf(all: readonly Definition[]): Definition {
 }
 
 /** a definition's file as notes have theirs, from the vault */
-const fileFrom = (vault: string, code: CodeIndex, { file }: Definition) =>
+const fileFrom = (vault: string, code: CodeIndex, { file }: { file: string }) =>
   path.relative(vault, path.join(code.dir, file)).split(path.sep).join("/")
+
+interface Addresses {
+  /** a symbol's page, if it has one */
+  hrefOf: (name: string) => string | undefined
+  /** a file's page, by its path or module */
+  pageOf: (file: string) => string | undefined
+  /** where a symbol is shown that has no page: on its file's, or in the repository */
+  placeOf: (name: string) => string
+  /** a definition's place on its file's page */
+  onPage: (definition: Definition) => string | undefined
+}
 
 /** a docstring as markdown, with its links; `refs` makes those to pages with an address of their own */
 function linkedDoc(
   name: string,
   doc: string,
   code: CodeIndex,
-  hrefOf: (name: string) => string | undefined,
+  { hrefOf, pageOf, placeOf }: Addresses,
   refs: (text: string) => string,
 ): string {
   const from = name.split(".").slice(0, -1).join(".")
   return linkCode(refs(docMarkdown(doc)), code, {
     // a symbol without a page is shown where it is defined
-    hrefOf: (other) => {
-      if (other === name) return undefined
-      const [first] = code.symbols.get(other)!
-      return hrefOf(other) ?? sourceUrl(code, first.file, first.line, first.end)
-    },
+    hrefOf: (other) => (other === name ? undefined : (hrefOf(other) ?? placeOf(other))),
+    pageOf,
     isNote: () => false,
     warn: () => {},
     from: code.symbols.get(name)![0].kind === "module" ? name : from,
@@ -369,7 +391,7 @@ function linkedDoc(
 function symbolNote(
   name: string,
   code: CodeIndex,
-  hrefOf: (name: string) => string | undefined,
+  addresses: Addresses,
   { vault, locale }: { vault: string; locale: string },
   { formalizes = [], refs }: { formalizes?: readonly string[]; refs: (text: string) => string },
 ): Note {
@@ -380,13 +402,15 @@ function symbolNote(
   const { language } = main
   const place = ({ file, line, end }: Definition) =>
     `[\`${file}:${line}\`](${sourceUrl(code, file, line, end)})`
-  const docs = documented.map(({ doc }) => linkedDoc(name, doc, code, hrefOf, refs))
+  const docs = documented.map(({ doc }) => linkedDoc(name, doc, code, addresses, refs))
   const signed = docs[0] && /^(?: {4}|\t)/.test(docs[0])
   const others = all.filter((definition) => definition !== main)
   const shown = others.slice(0, 20)
   const title = name.replace(/^lean\./, "")
+  const inFile = addresses.onPage(main)
   const body = [
-    `${main.kind} · ${strings.definedIn} ${place(main)}`,
+    `${main.kind} · ${strings.definedIn} ${place(main)}` +
+      (inFile ? ` · [${strings.inItsFile}](${inFile})` : ""),
     ...(signed || main.kind === "module" ? [] : [`\`\`\`${language}\n${main.signature}\n\`\`\``]),
     ...docs,
     ...formalizes,
@@ -442,11 +466,13 @@ export function addCode(
   code: CodeIndex,
   locale: string,
   warn: (message: string) => void,
-  plain: readonly string[] = [],
+  { plain = [], leanFiles: withFiles = false }: Pick<CodeOptions, "plain" | "leanFiles"> = {},
 ): void {
   const used = new Set<string>()
   /** those that a note names with their module or as a link, which are in the graph */
   const linked = new Set<string>()
+  /** the files' pages that a note names, which are in the graph too */
+  const linkedFiles = new Set<string>()
   const lists = new Map<string, string[]>()
   const listOf = (name: string, meanings: string[]) => {
     if (!meanings.length) return undefined
@@ -455,10 +481,26 @@ export function addCode(
     return `/${listSlug(name)}`
   }
   const stays = new Set(plain)
+  const lean = withFiles ? leanFiles(code.files) : new Map<string, never>()
+  const byModule = new Map([...lean.values()].map((page) => [page.module, page]))
+  const hrefTo = (slug: string) => `/${slug}`.replace(/\/index$/, "/")
+  const pageOf = (file: string) => {
+    const page = lean.get(file) ?? byModule.get(file)
+    return page && hrefTo(page.slug)
+  }
+  const onPage = ({ file, line }: Definition) => {
+    const page = lean.get(file)
+    const id = page?.ids.get(line)
+    return id && `${hrefTo(page!.slug)}#${id}`
+  }
+  const placeOf = (name: string) => {
+    const [first] = code.symbols.get(name)!
+    return onPage(first) ?? sourceUrl(code, first.file, first.line, first.end)
+  }
   const use = (name: string, alone = false) => {
     used.add(name)
     if (!alone) linked.add(name)
-    return `/${symbolSlug(name, code)}`.replace(/\/index$/, "/")
+    return hrefTo(symbolSlug(name, code))
   }
   const isNote = (name: string) => vault.index.has(slugifyFilePath(name, false).split("/").at(-1)!)
   const inEdges = (value: unknown): unknown => {
@@ -473,6 +515,7 @@ export function addCode(
       : value
   }
   const hrefOf = (name: string) => (used.has(name) ? use(name, true) : undefined)
+  const addresses: Addresses = { hrefOf, pageOf, placeOf, onPage }
   const documenter = readDocumenter(vault.notes, {
     ...{ code, warn, use: (name: string) => use(name, true) },
     symbolOf: (name, from) => symbolOf(name, code, from),
@@ -487,11 +530,17 @@ export function addCode(
         return [name, notes.length ? notes : all]
       }),
     )
+  const notes = [...vault.notes]
   const formalized = addFormalizations(vault.notes, code, (name) => use(name, true), locale, warn)
   for (const note of [...vault.notes, ...vault.cards]) {
     const from = documenter.from.get(note) ?? moduleOf(note.file, code)
     note.body = linkCode(documenter.refs(note.body), code, {
       ...{ hrefOf: use, listOf, plain: stays, isNote, from },
+      pageOf: (file) => {
+        const href = pageOf(file)
+        if (href) linkedFiles.add(href)
+        return href
+      },
       warn: (message) => warn(`${note.file}: ${message}`),
     })
     if (note.frontmatter.edges) note.frontmatter.edges = inEdges(note.frontmatter.edges)
@@ -503,7 +552,7 @@ export function addCode(
       symbolNote(
         name,
         code,
-        hrefOf,
+        addresses,
         { vault: vault.dir, locale },
         {
           formalizes: formalized.of.get(name),
@@ -515,6 +564,42 @@ export function addCode(
       .sort()
       .map(([name, meanings]) => listNote(name, meanings, code, { vault: vault.dir, locale })),
   ]
+  // `vault/Topic/Note.md` in a file's text is that note
+  const noteAt = (written: string) =>
+    notes.find(({ file }) => written === file || written.endsWith(`/${file}`))
+  for (const page of lean.values()) {
+    const { title, body } = leanPage(page, code.files.get(page.file)!, {
+      pageOf: (d) => hrefOf(symbolAt(d, code)),
+      moduleHref: pageOf,
+      sourceUrl: (...place) => sourceUrl(code, ...place),
+      strings: stringsFor(locale),
+      linked: (text, from) =>
+        linkCode(
+          text.replace(/`([^`\n]+\.md)`/g, (all, written: string) => {
+            const note = noteAt(written)
+            return note ? `[[${note.slug}|${note.title}]]` : all
+          }),
+          code,
+          {
+            hrefOf: (name) => hrefOf(name) ?? placeOf(name),
+            pageOf,
+            isNote: () => false,
+            warn: () => {},
+            from,
+            file: page.file,
+          },
+        ),
+    })
+    const file = fileFrom(vault.dir, code, page)
+    const frontmatter: Note["frontmatter"] = {
+      title,
+      symbol: page.module,
+      codeFile: true,
+      tags: [],
+    }
+    if (linkedFiles.has(hrefTo(page.slug))) linked.add(page.module)
+    made.push({ file, slug: page.slug, title, frontmatter, aliases: [], body })
+  }
   for (const page of made) {
     if (!linked.has(page.frontmatter.symbol as string)) page.frontmatter.mentioned = true
     if (slugs.has(page.slug)) warn(`${page.title} has no page: there is a note ${page.slug}`)

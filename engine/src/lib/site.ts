@@ -238,6 +238,8 @@ export interface CodeOptions {
   sources: string[]
   /** names that no link is made of when they stand in backticks alone: `["alpha"]` */
   plain?: string[]
+  /** a page for each Lean file, with its text and all its declarations in their order (default false) */
+  leanFiles?: boolean
 }
 
 export interface ExampleOptions {
@@ -313,12 +315,13 @@ const checks: Record<keyof Options, Check> = {
   ],
   shortcuts: texts,
   code: [
-    "an object with a `repo`, a list `sources`, and maybe `dir`, `ref` and a list `plain`",
+    "an object with a `repo`, a list `sources`, and maybe `dir`, `ref`, a list `plain` and `leanFiles`",
     (v) =>
       fields("repo")[1](v) &&
       isObject(v) &&
       texts[1](v.sources) &&
       (v.plain === undefined || texts[1](v.plain)) &&
+      (v.leanFiles === undefined || flag[1](v.leanFiles)) &&
       [v.dir, v.ref].every((given) => given === undefined || typeof given === "string"),
   ],
   examples: [
