@@ -60,7 +60,7 @@ collections and a pass, not as template rewrites.
 | 2 index and math | (all done; the fonts are cut by C17) | shared macros, theorems, one index in two passes |
 | 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | D6, E10 (E2 and E7 to E9 are done) | docking if needed, Documenter.jl replaced, names and statements linked to their code |
+| 5 polish and deferred | D6 (E2 and E7 to E10 are done) | docking if needed, Documenter.jl replaced, names and statements linked to their code |
 
 C24 to C27 (2026-12-26) come from the review of Quartz 5 ([[Quartz 5 Reviewed]]) and have no phase.
 

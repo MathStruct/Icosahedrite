@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-26, Claude, for E10).** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0022 Formalizations are kept in one table]], [[Q-ADR-0023 The engine reads Documenter's pages]].
+> **Status: accepted (2026-12-26, Daniel; proposed by Claude, for E10).** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0022 Formalizations are kept in one table]], [[Q-ADR-0023 The engine reads Documenter's pages]].
 
 > Sources: Daniel, 2026-12-25 ("replacing documenter.jl is good. The same would be also nice for Lean"); `lean/` of Lenticulum.jl at `725d4c77`; `engine/src/lib/leanPages.ts`.
 

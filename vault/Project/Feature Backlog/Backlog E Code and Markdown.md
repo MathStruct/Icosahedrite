@@ -15,7 +15,6 @@ since 2026-12-26: the engine renders the docstring pages itself, with one search
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| E10 | The counterpart for Lean, in place of `doc-gen4`: a page per file with its text and its declarations in order | built, waits for the decision ([[Q-ADR-0024 A page for each Lean file]]) | — | low | none on other pages | Daniel, 2026-12-25; the declarations have pages since E8, but nothing lists them by file |
 
 E2, the replacement of Documenter.jl, is done in the engine ([[Q-ADR-0023 The engine reads Documenter's pages]]); each repository switches by itself.
-E8 and E9 are done too ([[Backlog Done 2026-12]]).
+E8, E9 and E10 are done too ([[Backlog Done 2026-12]]). No row is open.

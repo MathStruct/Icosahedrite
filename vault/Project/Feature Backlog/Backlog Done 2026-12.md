@@ -7,6 +7,8 @@
 
 ## 2026-12-26
 
+E10: a page for each Lean file ([[Q-ADR-0024 A page for each Lean file]], accepted), with the option `code.leanFiles`: its text and all its declarations in order, found by the search, and linked with the notes both ways (`engine/src/lib/leanPages.ts`). Tried on Lenticulum.jl: 152 pages, the largest 14 KB compressed.
+
 Two faults found with the review of Quartz 5 ([[Quartz 5 Reviewed]]), without a row. A note that begins with `---js` had its frontmatter run as code by the build; it is text now (`engine/src/lib/vault.ts`). A displayed formula wider than a phone's screen made the phone show the whole page smaller; it scrolls by itself now (`engine/src/styles/math.css`).
 
 E2: the engine reads the pages of Documenter.jl ([[Q-ADR-0023 The engine reads Documenter's pages]], accepted): `@autodocs`, `@docs`, `@index`, `@id`, citations and the rest (`engine/src/lib/documenter.ts`), and reports exported names without a docstring. Lenticulum.jl has switched (its pull request 234); so has LenticulumLM (its pull request 4).
