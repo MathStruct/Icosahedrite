@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-26, Claude, for E9); Daniel accepts or changes it.** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0009 Theorems are callouts with an id]], [[Q-ADR-0021 A name alone leads to its code]].
+> **Status: accepted (2026-12-26, Daniel; proposed by Claude, for E9).** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0009 Theorems are callouts with an id]], [[Q-ADR-0021 A name alone leads to its code]].
 
 > Sources: Daniel, 2026-12-25; *Formal Verification in Lean* of Lenticulum.jl at `e5881a5a`; `engine/src/lib/formalizations.ts`.
 
