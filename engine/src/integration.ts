@@ -95,7 +95,12 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
             `links to nothing published, in ${live.brokenLinks.length} notes:\n` +
               live.brokenLinks.map((line) => `   ${line}`).join("\n"),
           )
-        const health = healthOf(live.index, live.brokenLinks, (slug) => live.translations.has(slug))
+        const health = healthOf(
+          live.index,
+          live.brokenLinks,
+          (slug) =>
+            live.translations.has(slug) || (site.code !== undefined && slug.startsWith("code/")),
+        )
         logger.info(
           `of ${health.notes} notes, ${health.orphans.length} have no link to them and ` +
             `${health.deadEnds.length} none to another`,
@@ -134,6 +139,8 @@ export function publishedUrls(site: SiteConfig): AstroIntegration {
         }
         const lost = lostSince(previous, live.index.files, live.ambiguousLinks, site)
         if (lost.tags.length) logger.info(`tag pages that are gone: ${lost.tags.join(", ")}`)
+        if (lost.symbols.length)
+          logger.info(`pages of symbols that are gone: ${lost.symbols.join(", ")}`)
         const problem = describeLost(lost)
         if (!problem) {
           logger.info(

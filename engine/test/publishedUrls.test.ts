@@ -29,11 +29,17 @@ test("a URL is lost if nothing answers it any more", () => {
   // Note is a folder's page now, a/Gone an alias
   const files = new Set(["index.html", "Note/index.html", "a/index.html", "a/Gone.html"])
   const lost = lostSince(before, files, [], none)
-  assert.deepEqual(lost, { urls: ["pic.png", "b/c/One"], tags: ["tags/x"], links: [] })
+  assert.deepEqual(lost, { urls: ["pic.png", "b/c/One"], tags: ["tags/x"], symbols: [], links: [] })
   assert.match(
     describeLost(lost)!,
     /^Published URLs that would be gone \(2\):\n {3}pic.png\n {3}b\/c\/One\n/,
   )
+
+  // the page of a renamed function stops no build of a site with code
+  const code = { repo: "https://github.com/o/r", sources: [] }
+  const renamed = lostSince(complete(["code/Len/old.html"]), files, [], { ...none, code })
+  assert.deepEqual([renamed.symbols, describeLost(renamed)], [["code/Len/old"], undefined])
+  assert.deepEqual(lostSince(complete(["code/a.html"]), files, [], none).urls, ["code/a"])
 
   const allowed = { addedPaths: ["pic.png"], removedPaths: ["b/"] }
   assert.equal(describeLost(lostSince(before, files, [], allowed)), undefined)

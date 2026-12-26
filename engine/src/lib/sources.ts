@@ -19,6 +19,10 @@ export interface Definition {
   /** as markdown the language's tools read; empty if there is none */
   doc: string
   language: "julia" | "lean"
+  /** a method that the code adds to another package's function: `Base.show` */
+  foreign?: boolean
+  /** a method added in another module than the function's own */
+  added?: boolean
 }
 
 const lineOf = (text: string, at: number) => {
@@ -142,6 +146,36 @@ export function juliaBlocks(code: string): { blocks: JuliaBlock[]; balanced: boo
   return { blocks, balanced: balanced && stack.length === 0 }
 }
 
+/** what the names in a module stand for: `LC` for `LenticulumCore`, `solve!` for `CommonSolve.solve!` */
+export interface JuliaImports {
+  aliases: Map<string, string>
+  /** functions that a definition in the module adds a method to */
+  extended: Map<string, string>
+}
+
+/** reads `import A.B as C`, `import A: f, g as h`, `using A: A as B` and `const B = A` */
+export function juliaImports(code: string, into: JuliaImports): void {
+  const name = `\\.*(?:${word}\\.)*@?${word}`
+  const item = `${name}(?:\\s+as\\s+@?${word})?`
+  const list = `${item}(?:\\s*,\\s*${item})*`
+  const statement = new RegExp(
+    `^[ \\t]*(import|using)\\s+(?:(${name})\\s*:(?!:)\\s*)?(${list})`,
+    "gmu",
+  )
+  for (const [, how, from, items] of code.matchAll(statement))
+    for (const written of items.split(",")) {
+      const [what, as] = written.trim().split(/\s+as\s+/)
+      // `using A: A as B` names the module itself
+      const path = !from ? what : lastPart(from) === what ? from : `${from}.${what}`
+      if (as) into.aliases.set(as, path)
+      if (how === "import" && (from || what.includes(".")))
+        into.extended.set(as ?? lastPart(what), path)
+    }
+  const constant = new RegExp(`^[ \\t]*const\\s+(${word})\\s*=\\s*(${name})[ \\t]*$`, "gmu")
+  for (const [, as, what] of code.matchAll(constant)) into.aliases.set(as, what)
+}
+const lastPart = (name: string) => name.split(".").at(-1)!
+
 interface JuliaFile {
   source: string
   code: string
@@ -195,6 +229,10 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
   }
   const found: Definition[] = []
   const seen = new Set<string>()
+  const allModules = new Set<string>()
+  const imports = new Map<string, JuliaImports>()
+  /** definitions with the name still as it is written in a module */
+  const written: { definition: Definition; scope: string; name: string; own: boolean }[] = []
 
   const read = (file: string, prefix: string[]) => {
     const { source, code, strings, blocks } = parsed.get(file)!
@@ -207,6 +245,24 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
       const around = blocks.filter(({ start, end }) => start < at && at < end)
       if (around.some((block) => !modules.includes(block))) return undefined
       return [...prefix, ...around.map(moduleName)]
+    }
+
+    for (const block of modules) {
+      const scope = scopeAt(block.start)
+      if (scope) allModules.add([...scope, moduleName(block)].join("."))
+    }
+    // the statements of each module, without those within its blocks
+    const texts = new Map<string, string>()
+    let at = 0
+    for (const line of code.split("\n")) {
+      const scope = scopeAt(at + 1)?.join(".")
+      if (scope) texts.set(scope, `${texts.get(scope) ?? ""}${line}\n`)
+      at += line.length + 1
+    }
+    for (const [scope, text] of texts) {
+      const known = imports.get(scope) ?? { aliases: new Map(), extended: new Map() }
+      juliaImports(text, known)
+      imports.set(scope, known)
     }
 
     for (const literal of strings) {
@@ -239,8 +295,8 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
       "gmu",
     )
     for (const match of code.matchAll(starts)) {
-      const [whole, keyword, written, next] = match
-      const nameAt = match.index + whole.length - written.length
+      const [whole, keyword, called, next] = match
+      const nameAt = match.index + whole.length - called.length
       const start = match.index + whole.match(/^\s*/)![0].length
       const scope = scopeAt(start)
       if (!scope?.length) continue
@@ -254,7 +310,7 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
         )
         if (!block) continue
         end = block.end
-        const open = code[nameAt + written.length] === "(" ? nameAt + written.length : -1
+        const open = code[nameAt + called.length] === "(" ? nameAt + called.length : -1
         const headEnd =
           open >= 0
             ? statementEnd(code, bracketEnd(code, open), blocks)
@@ -266,9 +322,9 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
       } else {
         // `f(x) = …`
         if (next !== "(" && next !== "{") continue
-        if (opens.has(written) || /^(end|else|elseif|return|using|import|export)$/.test(written))
+        if (opens.has(called) || /^(end|else|elseif|return|using|import|export)$/.test(called))
           continue
-        const open = code.indexOf(next, nameAt + written.length)
+        const open = code.indexOf(next, nameAt + called.length)
         let close = bracketEnd(code, open)
         if (next === "{" && code[close] === "(") close = bracketEnd(code, close)
         const rest = code.slice(close).match(/^(?:\s*::[^=\n]+)?(?:\s*where\s[^=\n]+)?\s*=(?!=)/)
@@ -276,10 +332,6 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
         end = statementEnd(code, start, blocks)
         signature = source.slice(start, close + rest[0].length - 1).trim()
       }
-      // a method of another module's function is that module's
-      const parts = written.split(".")
-      const own = parts.length === 1
-      const name = [...(own ? scope : []), ...parts].join(".")
       const literal = strings.findLast((s) => s.end <= start)
       const documents =
         literal &&
@@ -288,8 +340,8 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
         !code.slice(literal.end, start).trim() &&
         /(^|\n)[ \t]*(?:raw|@doc\s+(?:raw)?)?$/.test(code.slice(0, literal.start))
       const raw = literal !== undefined && /raw$/.test(code.slice(0, literal.start))
-      found.push({
-        name: kind === "macro" ? name.replace(/([^.]+)$/, "@$1") : name,
+      const definition: Definition = {
+        name: "",
         kind: kind ?? "function",
         file,
         line: lineOf(source, start),
@@ -297,13 +349,58 @@ function juliaDefinitions(files: ReadonlyMap<string, string>): Definition[] {
         signature: signature.trim(),
         doc: documents ? docText(literal, raw) : "",
         language: "julia",
-      })
+      }
+      found.push(definition)
+      const name = kind === "macro" ? called.replace(/([^.]+)$/, "@$1") : called
+      const method = !kind || kind === "function"
+      written.push({ definition, scope: scope.join("."), name, own: !method })
     }
   }
   // files that no other includes, first those with a module
   for (const [file, { code }] of parsed)
     if (/^\s*(bare)?module\s/m.test(code) && !seen.has(file)) read(file, [])
-  return found
+
+  /** a name's whole path, seen from a module: `LC.f`, `..Core.f`, `Query.f` */
+  const pathOf = (name: string, scope: string): string => {
+    const dots = name.match(/^\.*/)![0].length
+    if (dots)
+      return [...scope.split(".").slice(0, scope.split(".").length - dots + 1), name.slice(dots)]
+        .filter(Boolean)
+        .join(".")
+    const { aliases } = imports.get(scope) ?? {}
+    let path = name
+    for (let i = 0; i < 5; i++) {
+      const [first, ...rest] = path.split(".")
+      const meant = aliases?.get(first)
+      if (!meant || meant.split(".")[0] === first) break
+      path = [meant, ...rest].join(".")
+      if (path.startsWith(".")) return pathOf(path, scope)
+    }
+    const [first] = path.split(".")
+    for (const around = scope.split("."); around.length; around.pop())
+      if (allModules.has([...around, first].join("."))) return [...around, path].join(".")
+    return path
+  }
+  for (const { definition, scope, name, own } of written) {
+    // a method of another module's function is that module's
+    const extended = own ? undefined : imports.get(scope)?.extended.get(name)
+    definition.name =
+      extended || name.includes(".") ? pathOf(extended ?? name, scope) : `${scope}.${name}`
+    if (!definition.name.startsWith(`${scope}.`)) definition.added = true
+    if (!allModules.has(definition.name.split(".").slice(0, -1).join(".")))
+      definition.foreign = true
+  }
+  // `const f = Core.f` is no other f, and `const C = Core` a name for this module only
+  const names = new Set(found.map(({ name }) => name))
+  return found.filter(({ kind, name, signature }) => {
+    const meant = kind === "const" && signature.match(/=\s*([^\s=(]+)\s*$/u)?.[1]
+    if (!meant) return true
+    const path = pathOf(meant, name.split(".").slice(0, -1).join("."))
+    if (allModules.has(path)) return false
+    if (lastPart(path) !== lastPart(name) || path === name) return true
+    // one of this code's that was not found is kept here
+    return allModules.has(path.split(".")[0]) && !names.has(path)
+  })
 }
 
 function leanDefinitions(file: string, source: string): Definition[] {

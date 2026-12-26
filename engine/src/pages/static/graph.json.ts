@@ -14,5 +14,10 @@ const cards = () =>
 
 export const GET: APIRoute = async () =>
   Response.json(
-    graphData([...(await getCollection("notes")), ...cards()], live.index, loadSite().locale),
+    graphData(
+      // a function that a text only mentions would fill the graph with others like it
+      [...(await getCollection("notes", ({ data }) => !data.frontmatter.mentioned)), ...cards()],
+      live.index,
+      loadSite().locale,
+    ),
   )

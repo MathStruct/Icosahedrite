@@ -3,7 +3,8 @@
  *
  *   [`lens`](@ref)   [[Lenticulum.lens]]   `Lenticulum.lens`   `lib/x/src/lens.jl:42`
  *
- * lead to a symbol's page or to a line of a file, and
+ * lead to a symbol's page or to a line of a file. So does `lens` alone, or `lens(x)`, if the code has a
+ * symbol of that name (E8, Q-ADR-0021); if it has several, to a page that lists them. And
  *
  *   ```@file lib/x/src/lens.jl#lens
  *   ```
@@ -34,6 +35,10 @@ export interface CodeIndex {
   files: ReadonlyMap<string, string>
   /** the definitions by name, a function's methods in one list */
   symbols: ReadonlyMap<string, Definition[]>
+  /** the names in `symbols` by their last part */
+  named: ReadonlyMap<string, string[]>
+  /** the first parts of the names of this code's own symbols */
+  modules: ReadonlySet<string>
 }
 
 const git = (dir: string, ...args: string[]) =>
@@ -63,7 +68,12 @@ export function codeIndex(
       taken && taken !== definition.language ? `lean.${definition.name}` : definition.name
     symbols.set(name, [...(symbols.get(name) ?? []), definition])
   }
-  return { ...place, repo: place.repo.replace(/\/+$/, ""), files, symbols }
+  const named = new Map<string, string[]>()
+  const own = [...symbols].filter(([, all]) => all.some(({ foreign }) => !foreign))
+  const modules = new Set(own.map(([name]) => name.split(".")).flatMap(([m, x]) => (x ? [m] : [])))
+  for (const name of symbols.keys())
+    named.set(lastOf(name), [...(named.get(lastOf(name)) ?? []), name])
+  return { ...place, repo: place.repo.replace(/\/+$/, ""), files, symbols, named, modules }
 }
 
 export async function readCode(options: CodeOptions, cache: string): Promise<CodeIndex> {
@@ -92,6 +102,9 @@ export const symbolSlug = (name: string, code: CodeIndex) =>
   (code.symbols.get(name)?.[0].kind === "module" ? "/index" : "")
 const encodeSegment = (segment: string) => segment.replace(/[?#%&\s]/g, "")
 
+const allNamed = (name: string, code: CodeIndex) =>
+  (code.named.get(lastOf(name)) ?? []).filter((k) => k === name || k.endsWith(`.${name}`))
+
 /** the symbol that a name means, seen from a module: `lens`, `Lenticulum.lens` */
 export function symbolOf(name: string, code: CodeIndex, from?: string): string | undefined {
   if (code.symbols.has(name)) return name
@@ -102,9 +115,61 @@ export function symbolOf(name: string, code: CodeIndex, from?: string): string |
       if (code.symbols.has(near)) return near
     }
   }
-  const all = [...code.symbols.keys()].filter((known) => known.endsWith(`.${name}`))
+  const all = allNamed(name, code)
   const documented = all.filter((known) => code.symbols.get(known)!.some(({ doc }) => doc))
   return all.length === 1 ? all[0] : documented.length === 1 ? documented[0] : undefined
+}
+
+/**
+ * The symbols that a name in backticks may mean; `beside` are the files that the text names with it,
+ * the nearest first, and one that has the symbol decides. Else what the code adds to another package's
+ * function counts if it is documented here (`size` is not this code's for its `Base.size`), and a
+ * plain word is no lemma: `map`, `copy` and `inner` are names in Lean's namespaces.
+ */
+export function meaningsOf(
+  name: string,
+  code: CodeIndex,
+  { from, beside = [] }: { from?: string; beside?: readonly string[] } = {},
+): string[] {
+  const named = allNamed(name, code)
+  for (const file of beside) {
+    const there = named.filter((known) => code.symbols.get(known)!.some((d) => d.file === file))
+    if (there.length === 1) return there
+  }
+  const isWord = /^\p{Ll}+$/u.test(name)
+  const all = named.filter((known) =>
+    code.symbols
+      .get(known)!
+      .some(({ foreign, doc, language }) => (!foreign || doc) && !(isWord && language === "lean")),
+  )
+  const near = all.length > 1 && from ? symbolOf(name, code, from) : undefined
+  return near && near.startsWith(`${from!.split(".")[0]}.`) ? [near] : all
+}
+
+/** the file that a text names, by its path or by a name that no other has */
+function fileOf(name: string, code: CodeIndex): string | undefined {
+  if (code.files.has(name)) return name
+  if (!/^[^\s*]+\.\w+$/.test(name)) return undefined
+  const all = [...code.files.keys()].filter((file) => file.endsWith(`/${name}`))
+  return all.length === 1 ? all[0] : undefined
+}
+
+/** for a place in a text, the files named in its paragraph, list item or row, those before it first */
+function filesBeside(body: string, code: CodeIndex): (at: number) => string[] {
+  const named = [...body.matchAll(/`([^`\s]+?\.\w+)(?::\d+(?:[-–]\d+)?)?`/g)].flatMap((match) => {
+    const file = fileOf(match[1], code)
+    return file ? [{ file, at: match.index }] : []
+  })
+  const ends = [...body.matchAll(/\n(?=[ \t]*(?:\n|\||[-*+] |\d+[.)] |#))/g)].map(
+    ({ index }) => index,
+  )
+  return (at) => {
+    const end = ends.find((e) => e >= at) ?? body.length
+    const start = ends.findLast((e) => e < at) ?? 0
+    const here = named.filter((n) => n.at >= start && n.at < end)
+    const before = here.filter((n) => n.at < at).reverse()
+    return [...before, ...here.filter((n) => n.at > at)].map(({ file }) => file)
+  }
 }
 
 const extensions: Record<string, string> = {
@@ -168,17 +233,25 @@ const places = new RegExp(
     /!?\[\[(?<wiki>[^\[\]|#\n\\]+)(?:\\?\|(?<label>[^\[\]\n]*))?[^\[\]\n]*\]\]/,
     /!?\[[^\[\]\n]*\]\([^()\n]*\)/,
     /(?<double>``)[^\n]*?``/,
+    // one that goes on in the next line of its paragraph names nothing
     /`(?<inline>[^`\n]+)`/,
+    /`[^`\n]+(?:\n(?![ \t]*(?:\n|\||[-*+] |#|>))[^`\n]+)+`/,
   ]
     .map(({ source }) => source)
     .join("|"),
   "gmu",
 )
 const isSymbol = new RegExp(`^${symbolName}$`, "u")
+/** `lens`, `lens(x; y)`, `@lens`; one letter is a variable's */
+const isBare = new RegExp(`^(@?[\\p{L}_](?=[^(]).*?)(?:\\(.*\\))?$`, "u")
 
 export interface CodeNames {
-  /** the address of a symbol, as a link in markdown has it */
-  hrefOf: (name: string) => string | undefined
+  /** the address of a symbol, as a link in markdown has it; `alone` if it was named without more */
+  hrefOf: (name: string, alone?: boolean) => string | undefined
+  /** the address of the page that lists what a name may mean */
+  listOf?: (name: string, meanings: string[]) => string | undefined
+  /** names in backticks that stay as they are */
+  plain?: ReadonlySet<string>
   /** whether `[[name]]` is a note's */
   isNote: (name: string) => boolean
   warn: (message: string) => void
@@ -188,7 +261,7 @@ export interface CodeNames {
 
 /** a text with links in place of the names of code, and with the code of `@file` fences */
 export function linkCode(body: string, code: CodeIndex, names: CodeNames): string {
-  const { hrefOf, isNote, warn, from } = names
+  const { hrefOf, listOf, plain, isNote, warn, from } = names
   const link = (text: string, name: string) => {
     const symbol = symbolOf(name, code, from)
     const href = symbol && hrefOf(symbol)
@@ -210,6 +283,7 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
       .map((l) => (indent + l).trimEnd())
       .join("\n")
   })
+  const beside = filesBeside(shown, code)
   return shown.replace(places, (all, ...rest) => {
     const groups = rest.at(-1) as Record<string, string | undefined>
     const { refText, ref, wiki, label, inline } = groups
@@ -229,10 +303,15 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
     }
     if (inline !== undefined) {
       const at = inline.match(/^(.+?)(?::(\d+)(?:[-–](\d+))?)?$/)!
-      if (code.files.has(at[1]))
-        return `[${all}](${sourceUrl(code, at[1], Number(at[2]) || undefined, Number(at[3]) || undefined)})`
-      // the whole name only: `lens` alone may mean anything
+      const file = fileOf(at[1], code)
+      if (file)
+        return `[${all}](${sourceUrl(code, file, Number(at[2]) || undefined, Number(at[3]) || undefined)})`
       if (inline.includes(".") && code.symbols.has(inline)) return link(all, inline) ?? all
+      const name = inline.match(isBare)?.[1]
+      if (!name || !isSymbol.test(name.replace(/^@/, "")) || plain?.has(name)) return all
+      const meanings = meaningsOf(name, code, { from, beside: beside(rest.at(-3)) })
+      const href = meanings.length === 1 ? hrefOf(meanings[0], true) : listOf?.(name, meanings)
+      return meanings.length && href ? `[${all}](${href})` : all
     }
     return all
   })
@@ -264,6 +343,23 @@ export function docMarkdown(doc: string): string {
     .join("")
 }
 
+/** the definition that says what a symbol is: with a docstring, in its own module, a type */
+function mainOf(all: readonly Definition[]): Definition {
+  const own = all.filter(({ added }) => !added)
+  const documented = (some: readonly Definition[]) => some.find(({ doc }) => doc)
+  return (
+    documented(own) ??
+    documented(all) ??
+    all.find(({ kind }) => /struct|type/.test(kind)) ??
+    own[0] ??
+    all[0]
+  )
+}
+
+/** a definition's file as notes have theirs, from the vault */
+const fileFrom = (vault: string, code: CodeIndex, { file }: Definition) =>
+  path.relative(vault, path.join(code.dir, file)).split(path.sep).join("/")
+
 function symbolNote(
   name: string,
   code: CodeIndex,
@@ -272,8 +368,8 @@ function symbolNote(
 ): Note {
   const strings = stringsFor(locale)
   const all = code.symbols.get(name)!
-  const documented = all.filter(({ doc }) => doc)
-  const main = documented[0] ?? all.find(({ kind }) => /struct|type/.test(kind)) ?? all[0]
+  const main = mainOf(all)
+  const documented = [main, ...all.filter((d) => d !== main)].filter(({ doc }) => doc)
   const { language } = main
   const from = name.split(".").slice(0, -1).join(".")
   const place = ({ file, line, end }: Definition) =>
@@ -282,6 +378,7 @@ function symbolNote(
     linkCode(docMarkdown(doc), code, {
       // a symbol without a page is shown where it is defined
       hrefOf: (other) => {
+        if (other === name) return undefined
         const [first] = code.symbols.get(other)!
         return hrefOf(other) ?? sourceUrl(code, first.file, first.line, first.end)
       },
@@ -311,9 +408,37 @@ function symbolNote(
         ]
       : []),
   ].join("\n\n")
-  const file = path.relative(vault, path.join(code.dir, main.file)).split(path.sep).join("/")
+  const file = fileFrom(vault, code, main)
   const slug = symbolSlug(name, code)
   return { file, slug, title, frontmatter: { title, symbol: name, tags: [] }, aliases: [], body }
+}
+
+/** the page of a name that means several symbols */
+function listNote(
+  name: string,
+  meanings: string[],
+  code: CodeIndex,
+  { vault, locale }: { vault: string; locale: string },
+): Note {
+  const first = code.symbols.get(meanings[0])![0]
+  const body = meanings.map((meaning) => {
+    const all = code.symbols.get(meaning)!
+    const { kind, file, line, end } = mainOf(all)
+    const place = `[\`${file}:${line}\`](${sourceUrl(code, file, line, end)})`
+    return `- [\`${meaning}\`](/${symbolSlug(meaning, code)}): ${kind}, ${stringsFor(locale).definedIn} ${place}`
+  })
+  return {
+    ...{ file: fileFrom(vault, code, first), slug: listSlug(name), title: name, aliases: [] },
+    ...{ frontmatter: { title: name, symbol: name, tags: [] }, body: body.join("\n") },
+  }
+}
+const listSlug = (name: string) => `code/${encodeSegment(name)}`
+
+/** the module that a file beside the code is about: `lib/Mycelium.jl/energy.md` */
+function moduleOf(file: string, code: CodeIndex): string | undefined {
+  const folders = file.split("/").slice(0, -1).reverse()
+  const names = folders.map((folder) => folder.replace(/\.jl$/, ""))
+  return names.find((name) => code.modules.has(name))
 }
 
 /** the vault's notes with links to the code, and a page for each symbol that they name */
@@ -322,10 +447,22 @@ export function addCode(
   code: CodeIndex,
   locale: string,
   warn: (message: string) => void,
+  plain: readonly string[] = [],
 ): void {
   const used = new Set<string>()
-  const use = (name: string) => {
+  /** those that a note names with their module or as a link, which are in the graph */
+  const linked = new Set<string>()
+  const lists = new Map<string, string[]>()
+  const listOf = (name: string, meanings: string[]) => {
+    if (!meanings.length) return undefined
+    lists.set(name, meanings)
+    for (const meaning of meanings) use(meaning, true)
+    return `/${listSlug(name)}`
+  }
+  const stays = new Set(plain)
+  const use = (name: string, alone = false) => {
     used.add(name)
+    if (!alone) linked.add(name)
     return `/${symbolSlug(name, code)}`.replace(/\/index$/, "/")
   }
   const isNote = (name: string) => vault.index.has(slugifyFilePath(name, false).split("/").at(-1)!)
@@ -342,17 +479,23 @@ export function addCode(
   }
   for (const note of [...vault.notes, ...vault.cards]) {
     note.body = linkCode(note.body, code, {
-      ...{ hrefOf: use, isNote },
+      ...{ hrefOf: use, listOf, plain: stays, isNote, from: moduleOf(note.file, code) },
       warn: (message) => warn(`${note.file}: ${message}`),
     })
     if (note.frontmatter.edges) note.frontmatter.edges = inEdges(note.frontmatter.edges)
   }
   const slugs = new Set(vault.notes.map(({ slug }) => slug))
   const pages = [...used].sort()
-  const hrefOf = (name: string) => (used.has(name) ? use(name) : undefined)
-  for (const name of pages) {
-    const page = symbolNote(name, code, hrefOf, { vault: vault.dir, locale })
-    if (slugs.has(page.slug)) warn(`${name} has no page: there is a note ${page.slug}`)
+  const hrefOf = (name: string) => (used.has(name) ? use(name, true) : undefined)
+  const made = [
+    ...pages.map((name) => symbolNote(name, code, hrefOf, { vault: vault.dir, locale })),
+    ...[...lists]
+      .sort()
+      .map(([name, meanings]) => listNote(name, meanings, code, { vault: vault.dir, locale })),
+  ]
+  for (const page of made) {
+    if (!linked.has(page.frontmatter.symbol as string)) page.frontmatter.mentioned = true
+    if (slugs.has(page.slug)) warn(`${page.title} has no page: there is a note ${page.slug}`)
     else vault.notes.push(page)
     slugs.add(page.slug)
   }

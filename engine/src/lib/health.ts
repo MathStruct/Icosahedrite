@@ -23,10 +23,11 @@ export function healthOf(
     cards = new Map(),
   }: Pick<SiteIndex, "links" | "backlinks" | "files"> & Partial<Pick<SiteIndex, "cards">>,
   broken: readonly string[],
-  /** translations stand where their originals do, and are reached from there */
-  isTranslation: (slug: string) => boolean,
+  /** translations stand where their originals do, and are reached from there; symbols of the code
+   * have a page because a note names them, and need not name another */
+  leftOut: (slug: string) => boolean,
 ): Health {
-  const notes = [...links.keys()].filter((slug) => !isTranslation(slug)).sort()
+  const notes = [...links.keys()].filter((slug) => !leftOut(slug)).sort()
   // the landing page and those of folders are reached by the explorer and the breadcrumbs
   const reached = (slug: string) => slug === "index" || slug.endsWith("/index")
   return {

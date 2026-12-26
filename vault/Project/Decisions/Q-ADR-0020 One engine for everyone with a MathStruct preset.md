@@ -30,7 +30,7 @@ Option 1, in steps that are each of use alone:
 1. **The preset.** An option `extends`, a list of options that a site's own go over. `mathstruct/preset.ts` holds the search sites, the people's pages and the wordmark, which becomes a general option for an image above the title. `mathstruct/site.sh` applies it by itself, so **no MathStruct site changes a line**, and their pages stay the same byte for byte. The defaults become neutral.
 2. **The look as options:** colours and fonts, as CSS variables that a site sets. A site can already have its own `static/`; it gets its own stylesheet.
 3. **A command:** `icosahedrite build`, `dev` and `new`. It does what `site.sh` does with environment variables, which stay as they are for our sites.
-4. **The package on npm,** with versions. Heavy parts (Typst, MathJax, TikZ, Mermaid, social images) become optional dependencies, which a site installs when it uses them. MathStruct's sites go on building from `main`, so npm gets releases when `main` has proven itself there.
+4. **The package on npm,** with versions (put off by Daniel, 2026-12-25). Heavy parts (Typst, MathJax, TikZ, Mermaid, social images) become optional dependencies, which a site installs when it uses them. MathStruct's sites go on building from `main`, so npm gets releases when `main` has proven itself there.
 5. **Later, when others ask for it:** a public interface for own transformers and components. Until then an own page (`pages`) is the way to extend a site.
 
 Built (G1, 2026-12-25): the preset also holds `static/`, because the default icon and the picture of a shared page were MathStruct's too. The three wordmark options became two, `wordmarks` and `wordmark`; no site set them.
