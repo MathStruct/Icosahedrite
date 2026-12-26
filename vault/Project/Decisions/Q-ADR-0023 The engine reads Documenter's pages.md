@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-26, Claude, for E2); Daniel accepts or changes it.** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0019 Examples run at build time and their results are committed]], [[Q-ADR-0015 Citations as Pandoc writes them]].
+> **Status: accepted (2026-12-26, Daniel; proposed by Claude, for E2).** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0019 Examples run at build time and their results are committed]], [[Q-ADR-0015 Citations as Pandoc writes them]].
 
 > Sources: Daniel, 2026-12-25 ("replacing documenter.jl is good. The same would be also nice for Lean"); `docs/` of Lenticulum.jl at `3b99f9a8` and of LenticulumLM; `engine/src/lib/documenter.ts`.
 
