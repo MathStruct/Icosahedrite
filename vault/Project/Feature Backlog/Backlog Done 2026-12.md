@@ -5,6 +5,13 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-26
+
+E8: a name in a note leads to its code ([[Q-ADR-0021 A name alone leads to its code]], proposed). With the option `code`, `` `lens` `` alone is a link in Julia and Lean, to the symbol's page or to a list of those of that name (`engine/src/lib/code.ts`). The reader follows import aliases (`engine/src/lib/sources.ts`), so `LC._chol` and `LenticulumCore._chol` are one function. The explorer and the graph leave out what is only mentioned.
+
+Checked: Lenticulum.jl at `e6952e53` built with `code` on: 515 pages and 2,975 of symbols, no link newly broken by the build's own check, names tried in Chromium. About 13,300 mentions are linked, where the rule before linked those with a module only. LenticulumLM, which has no `code`, is the same file for file as with `main`.
+Not checked: the other sites (none has `code`), a build in Lenticulum.jl's CI, other browsers.
+
 ## 2026-12-25
 
 G3: the command (`engine/bin/icosahedrite.mjs`). `icosahedrite new DIR` begins a site with two notes, `dev` serves it, `build` writes it to `DIR/public`. The folder of the notes is an option now, `vault`. `mathstruct/site.sh` builds our sites with the same command, so it is tried with each of them; it still installs the engine's packages and applies the preset. It does not empty a folder that has the site or its notes in it.

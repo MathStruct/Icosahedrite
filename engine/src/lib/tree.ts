@@ -100,7 +100,8 @@ function segmentsOf(slug: string): string[] {
 
 /**
  * The explorer's tree: folders first, then by title, numbers by value; `folderOrder` names
- * folders (their slug's last segment) that come before the others, at every level.
+ * folders (their slug's last segment) that come before the others, at every level. The folder of
+ * the code's symbols is one entry, a link to its page: every page has this tree.
  */
 export function explorerTree(
   root: TreeNode<TreeNote>,
@@ -112,11 +113,15 @@ export function explorerTree(
     const i = folderOrder.indexOf(segment)
     return i < 0 ? folderOrder.length : i
   }
+  /** nothing but pages of the code's symbols (`code.ts`), of which there may be thousands */
+  const isCode = ({ note, children }: TreeNode<TreeNote>): boolean =>
+    note?.data.file ? !/\.(md|card)$/.test(note.data.file) : children.every(isCode)
   const convert = (nodes: TreeNode<TreeNote>[]): ExplorerNode[] =>
     nodes
       .map((node): ExplorerNode => {
         const segment = node.slug.split("/").at(-1)!
-        if (node.children.length) return [titleOf(node), segment, convert(node.children)]
+        if (node.children.length && !isCode(node))
+          return [titleOf(node), segment, convert(node.children)]
         return [titleOf(node), segment + (node.folder ? "/" : "")]
       })
       .sort((a, b) => rank(a) - rank(b) || compare(a[0], b[0]))

@@ -111,7 +111,8 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 6. A link whose target is not published is shown as marked text (`span.broken-link`), not as a link, and
    the build lists it (A15).
 7. A build in CI stops if a URL that the live site has would be gone without a redirect, unless
-   `removedPaths` names it (C13).
+   `removedPaths` names it (C13). Pages of the code's symbols (`code/`, option `code`) may go: a build
+   only reports them (Q-ADR-0021).
 
 ### §5 Emitted files besides pages
 

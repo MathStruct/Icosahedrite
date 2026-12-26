@@ -90,6 +90,9 @@ export interface Lost {
   urls: string[]
   /** tag pages that are gone: with its last note a tag has none, so they are only reported */
   tags: string[]
+  /** pages of symbols that are gone, with the option `code`: a function that is renamed or that no
+   * note names any more must not stop a build, so they are only reported */
+  symbols: string[]
   /** files whose name another file has got, and the notes whose links by that name worked before */
   links: string[]
 }
@@ -98,12 +101,13 @@ export function lostSince(
   previous: Previous,
   files: ReadonlySet<string>,
   ambiguous: readonly Ambiguous[],
-  { addedPaths, removedPaths }: Pick<SiteConfig, "addedPaths" | "removedPaths">,
+  { addedPaths, removedPaths, code }: Pick<SiteConfig, "addedPaths" | "removedPaths" | "code">,
 ): Lost {
   const allowed = [...addedPaths, ...removedPaths]
   const gone = previous.files
     .map((file) => file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, ""))
     .filter((url) => !isPublished(url, files, allowed))
+  const isSymbolPage = (url: string) => code !== undefined && url.startsWith("code/")
   const before = new Set(previous.files)
   const names = new Map<string, { slugs: readonly string[]; notes: string[] }>()
   for (const { file, target, slugs } of previous.complete ? ambiguous : []) {
@@ -118,7 +122,8 @@ export function lostSince(
     return [`${known[0]} shares its name with ${added.join(", ")}; linked in ${notes.join(", ")}`]
   })
   return {
-    urls: gone.filter((url) => !url.startsWith("tags/")),
+    urls: gone.filter((url) => !url.startsWith("tags/") && !isSymbolPage(url)),
+    symbols: gone.filter(isSymbolPage),
     tags: gone.filter((url) => url.startsWith("tags/")),
     links,
   }

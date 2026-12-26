@@ -60,7 +60,7 @@ collections and a pass, not as template rewrites.
 | 2 index and math | (all done; the fonts are cut by C17) | shared macros, theorems, one index in two passes |
 | 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
 | 4 code | (all done) | symbol index both ways, anchored includes, symbols in the graph |
-| 5 polish and deferred | D6, E2, E8, E9 (E7 is done) | docking if needed, Documenter.jl replaced, names and statements linked to their code |
+| 5 polish and deferred | D6, E2, E9 (E7 and E8 are done) | docking if needed, Documenter.jl replaced, names and statements linked to their code |
 
 Section F (2026-12-23) has no phase yet; its decisions are accepted (Q-ADR-0011 to Q-ADR-0013), F1–F6 and F8–F11 are done. F7 waits for what the web app proves unable to do.
 

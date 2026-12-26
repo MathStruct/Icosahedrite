@@ -60,7 +60,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         const vault = await readVault(site.vault, site.ignorePatterns)
         if (site.code) {
           code ??= await readCode(site.code, path.join(engineRoot, "node_modules/.code"))
-          addCode(vault, code, site.locale, (m) => logger.warn(m))
+          addCode(vault, code, site.locale, (m) => logger.warn(m), site.code.plain)
         }
         const before = rendered
         const allSlugs = JSON.stringify(vault.slugs)

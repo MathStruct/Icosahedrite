@@ -236,6 +236,8 @@ export interface CodeOptions {
   ref?: string
   /** the files read, as patterns: `lib/*\/src/**\/*.jl` */
   sources: string[]
+  /** names that no link is made of when they stand in backticks alone: `["alpha"]` */
+  plain?: string[]
 }
 
 export interface ExampleOptions {
@@ -311,11 +313,12 @@ const checks: Record<keyof Options, Check> = {
   ],
   shortcuts: texts,
   code: [
-    "an object with a `repo`, a list `sources`, and maybe `dir` and `ref`",
+    "an object with a `repo`, a list `sources`, and maybe `dir`, `ref` and a list `plain`",
     (v) =>
       fields("repo")[1](v) &&
       isObject(v) &&
       texts[1](v.sources) &&
+      (v.plain === undefined || texts[1](v.plain)) &&
       [v.dir, v.ref].every((given) => given === undefined || typeof given === "string"),
   ],
   examples: [

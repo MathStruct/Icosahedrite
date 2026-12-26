@@ -18,7 +18,7 @@ Built this way, with the option `code` of a site:
 
 1. The engine reads the files' text (`engine/src/lib/sources.ts`), Julia's and Lean's. A build needs neither language, takes well under a second for it, and cannot fail for a package that does not load.
 2. A symbol that a note names has a page, `code/<module>/<name>`: its kind, its place in the repository at the commit built, its signature, its docstring and its other methods. It is a note to the engine, so it has backlinks, a preview, typed edges and a place in the graph. It is not in the feeds or among the recent notes.
-3. In a note, `` [`lens`](@ref) ``, `[[Module.lens]]`, `[[src/lens]]` and `` `Module.lens` `` lead to the page; `` `path/file.jl:42` `` leads to the line in the repository. A note with the same name goes first. `` `lens` `` alone stays as it is.
+3. In a note, `` [`lens`](@ref) ``, `[[Module.lens]]`, `[[src/lens]]` and `` `Module.lens` `` lead to the page; `` `path/file.jl:42` `` leads to the line in the repository. A note with the same name goes first. `` `lens` `` alone stays as it is (changed by [[Q-ADR-0021 A name alone leads to its code]], proposed).
 4. ```` ```@file path/file.jl#lens ```` shows a definition or a region (`# region: name` to `# endregion`). For lines (`#L10-L20`) the build asks for a short hash of them, `#L10-L20@1a2b3c4d`, and warns when they are others.
 5. `code.dir` is a checkout beside the vault; without it the build fetches `code.ref` of `code.repo`. A branch of the vault can name another `ref` in its `site.config.ts`.
 
