@@ -105,7 +105,7 @@ at a time for each checkout: builds and the dev server share
 - Comments were not seen working on any switched site: giscus cannot be reached from the container.
 - FiniteFields shows the date of the build on every note: its `build.sh` copies the notes out of the
   repository first.
-- Lenticulum.jl's switch from Documenter.jl is [pull request 234 there](https://github.com/MathStruct/Lenticulum.jl/pull/234), which Daniel merges. It is the pattern
+- Lenticulum.jl has switched from Documenter.jl on 2026-12-26 by [pull request 234 there](https://github.com/MathStruct/Lenticulum.jl/pull/234); all old addresses answer. It is the pattern
   for LenticulumLM: `docs/src` is staged as `api/dev/`, `redirects_api.py` writes redirects at Documenter's `api/dev/<page>/`, `docs/make.jl`
   only runs the tutorials. Pages staged as `<page>/index.md` would be folder pages, which have no table of contents and no backlinks.
 - A vault note `404.md` is not built; the engine's own `404.html` is written (in Quartz two

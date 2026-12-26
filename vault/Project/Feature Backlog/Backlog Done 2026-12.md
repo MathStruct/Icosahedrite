@@ -7,7 +7,7 @@
 
 ## 2026-12-26
 
-E2: the engine reads the pages of Documenter.jl ([[Q-ADR-0023 The engine reads Documenter's pages]], accepted): `@autodocs`, `@docs`, `@index`, `@id`, citations and the rest (`engine/src/lib/documenter.ts`), and reports exported names without a docstring. No repository has switched yet.
+E2: the engine reads the pages of Documenter.jl ([[Q-ADR-0023 The engine reads Documenter's pages]], accepted): `@autodocs`, `@docs`, `@index`, `@id`, citations and the rest (`engine/src/lib/documenter.ts`), and reports exported names without a docstring. Lenticulum.jl has switched (its pull request 234); LenticulumLM has not.
 
 E9: a statement and its formalization lead to each other ([[Q-ADR-0022 Formalizations are kept in one table]], accepted). A note with `formalizations: true` keeps them in a table; the engine shows each row at its theorem, in its note and on the declaration's page, with what differs, and reports names that the code does not have (`engine/src/lib/formalizations.ts`).
 
