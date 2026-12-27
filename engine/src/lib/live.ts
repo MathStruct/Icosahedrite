@@ -45,6 +45,8 @@ interface Live {
   brokenLinks: string[]
   /** those of them by a name that several files have */
   ambiguousLinks: Ambiguous[]
+  /** the notes with links to places that their page does not have, a line each */
+  missingAnchors: string[]
   /** what pass 1 knows of the notes (`siteIndex.ts`) */
   index: SiteIndex
   /** the items and decks (`items.ts`) */
@@ -71,6 +73,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   cardNotes: [],
   comparisons: [],
   brokenLinks: [],
+  missingAnchors: [],
   ambiguousLinks: [],
   index: {
     redirects: new Map(),

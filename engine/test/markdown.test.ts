@@ -362,3 +362,13 @@ describe("dates", () => {
     fs.rmSync(dir, { recursive: true })
   })
 })
+
+test("comments in code have the contrast that small text needs", async () => {
+  const { tree } = await renderMarkdown("N", "```python\nx = 1  # one\n```", {
+    index: slugIndex(["N"]),
+    base: "",
+  })
+  const html = toHtmlString(tree)
+  assert.match(html, /--shiki-light:#616A74;--shiki-dark:#7D8590/)
+  assert.doesNotMatch(html, /#6A737D/)
+})

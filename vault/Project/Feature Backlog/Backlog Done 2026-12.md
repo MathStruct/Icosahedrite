@@ -5,6 +5,12 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-27
+
+C24 from the review of Quartz 5 (the entry on wide tables below has the same number by mistake): a build lists the links to places that their page does not have, `Note#heading` and `Note#^id`, with a column in the job's summary (`engine/src/lib/anchors.ts`). The page still links to the note. A heading is also found where link and id differ in hyphens only (`A -- B`, `a:b`), for embeds too; two numbers are never taken for one. On the CT-ML Wiki it found the one note that had such a link (7S 3.79 has no exercise), on Lenticulum.jl and Sophia none; a script that reads the built pages finds the same.
+
+C26: each page has its canonical address, the one in the sitemap; not the 404 page nor the preview of a branch. All text measured has the contrast of WCAG AA in both themes: `--gray` (2.4 to 1 before, now 5.0; 3.1 and 5.1 in the dark theme), entries of the table of contents that are not in view, and comments, keywords and parameters in code, for which Shiki's GitHub themes have too little (`engine/src/lib/transformers/codeContrast.ts`). Measured on 9 pages of the CT-ML Wiki and Lenticulum.jl with a script of its own, not with an accessibility tool.
+
 ## 2026-12-26
 
 E10: a page for each Lean file ([[Q-ADR-0024 A page for each Lean file]], accepted), with the option `code.leanFiles`: its text and all its declarations in order, found by the search, and linked with the notes both ways (`engine/src/lib/leanPages.ts`). Tried on Lenticulum.jl: 152 pages, the largest 14 KB compressed.

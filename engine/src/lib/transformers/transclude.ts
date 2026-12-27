@@ -7,6 +7,7 @@
  */
 import type { Element, ElementContent, Root as Hast } from "hast"
 import { visit } from "unist-util-visit"
+import { idIn } from "../anchors"
 
 /** the id of a block as its note has it: a link is written in lower case (`splitAnchor`) */
 export function blockId(blocks: Record<string, Element>, wanted: string): string | undefined {
@@ -84,7 +85,8 @@ export function expandTransclusions(
         linkToOriginal(String(inner.properties?.href).replace(/#.*$/, `#${id}`)),
       ]
     } else if (blockRef?.startsWith("#")) {
-      blockRef = blockRef.slice(1)
+      const heading = idIn(page.tree, blockRef.slice(1))
+      if (heading === undefined) return
       let startIdx: number | undefined
       let startDepth: number | undefined
       let endIdx: number | undefined
@@ -92,7 +94,7 @@ export function expandTransclusions(
         if (!(el.type === "element" && headerRegex.test(el.tagName))) continue
         const depth = Number(el.tagName.substring(1))
         if (startIdx === undefined || startDepth === undefined) {
-          if (el.properties?.id === blockRef) {
+          if (el.properties?.id === heading) {
             startIdx = i
             startDepth = depth
           }

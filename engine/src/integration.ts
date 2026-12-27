@@ -95,9 +95,15 @@ export function siteFiles(site: SiteConfig): AstroIntegration {
             `links to nothing published, in ${live.brokenLinks.length} notes:\n` +
               live.brokenLinks.map((line) => `   ${line}`).join("\n"),
           )
+        if (live.missingAnchors.length)
+          logger.warn(
+            `links to places that are not on their page, in ${live.missingAnchors.length} notes:\n` +
+              live.missingAnchors.map((line) => `   ${line}`).join("\n"),
+          )
         const health = healthOf(
           live.index,
           live.brokenLinks,
+          live.missingAnchors,
           (slug) =>
             live.translations.has(slug) || (site.code !== undefined && slug.startsWith("code/")),
         )

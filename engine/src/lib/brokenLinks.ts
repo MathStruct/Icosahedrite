@@ -2,7 +2,7 @@
  * Links whose target the build does not publish (QP-003): the build lists them, and a page shows
  * them as marked text, so that no reader is sent to a 404. What is published is only known once
  * every note is rendered, since tags have pages too; hence this is no step of the pipeline.
- * An anchor that its page does not have is not looked for.
+ * Anchors that their page does not have are looked for in `anchors.ts`.
  */
 import type { Element, Root as Hast } from "hast"
 import { globby } from "globby"

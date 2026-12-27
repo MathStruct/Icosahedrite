@@ -150,7 +150,7 @@ test("ids used twice and links to ids that are not there are reported", async ()
     B: "one ^b\n\n[[A#^t]] [[A#^gone|x]] [[#^b]] [[#^c]] [[A#Heading]]",
   })
   assert.deepEqual(notes.get("A")!.messages, Array(2).fill("the id ^t is used twice"))
-  assert.deepEqual(page("B").missing, ["A#^gone", "B#^c"])
+  assert.deepEqual(page("B").missing, ["A#^gone", "B#^c", "A#heading"])
   assert.match(page("B").html, /<a href="#b"[^>]*>\^b<\/a>/)
 })
 

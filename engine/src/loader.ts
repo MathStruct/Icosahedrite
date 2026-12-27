@@ -185,6 +185,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         // the shell reads it as soon as a page is asked for
         live.index = index
         const broken: string[] = []
+        const missing: string[] = []
         const ambiguous: Ambiguous[] = []
         const itemPages: ItemPage[] = []
 
@@ -197,7 +198,7 @@ export function vaultLoader(site: SiteConfig): Loader {
           const r = notes.get(note.slug)!
           const page = renderPage(note.slug, context)
           if (page.broken.length) broken.push(describeBroken(note.file, page.broken, vault.index))
-          for (const target of page.missing) logger.warn(`${note.file}: there is no ${target}`)
+          if (page.missing.length) missing.push(`${note.file}: ${page.missing.join(", ")}`)
           for (const target of page.broken) {
             const slugs = vault.index.get(target) ?? []
             if (slugs.length > 1) ambiguous.push({ file: note.file, target, slugs })
@@ -286,7 +287,7 @@ export function vaultLoader(site: SiteConfig): Loader {
         for (const { slug, file } of vault.cards) {
           const page = renderPage(slug, context)
           if (page.broken.length) broken.push(describeBroken(file, page.broken, vault.index))
-          for (const target of page.missing) logger.warn(`${file}: there is no ${target}`)
+          if (page.missing.length) missing.push(`${file}: ${page.missing.join(", ")}`)
           const box = cardBox(slug, context)!
           box.properties.id = slug.slice("cards/".length)
           const tree: Hast = { type: "root", children: [box] }
@@ -357,10 +358,14 @@ export function vaultLoader(site: SiteConfig): Loader {
         if (watcher) {
           for (const line of broken)
             if (!live.brokenLinks.includes(line)) logger.warn(`links to nothing published: ${line}`)
+          for (const line of missing)
+            if (!live.missingAnchors.includes(line))
+              logger.warn(`links to places that are not on their page: ${line}`)
         }
         live.tikzFonts = tikzFonts
         live.mathCharacters = mathCharacters
         live.brokenLinks = broken
+        live.missingAnchors = missing
         live.translations = new Set(
           vault.notes.map(({ slug }) => slug).filter((slug) => notes.get(slug)!.translation),
         )

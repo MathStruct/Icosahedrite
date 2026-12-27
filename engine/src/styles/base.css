@@ -13,7 +13,7 @@
   color-scheme: light dark;
   --light: light-dark(#fafaf9, #0a0a0a);
   --lightgray: light-dark(#e6e6e3, #262626);
-  --gray: light-dark(#a3a3a3, #5e5e5c);
+  --gray: light-dark(#6c6c6c, #828280);
   --darkgray: light-dark(#363636, #cfcfcd);
   --dark: light-dark(#0b0b0b, #f4f4f3);
   --secondary: var(--dark);
