@@ -18,7 +18,7 @@ Checked for E7: the CT-ML Wiki, LenticulumLM and Sophia built with `main` and wi
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields, wiki-template and Moonkale: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | C24 and C26, not on `main` yet |
+| `claude/sharp-cannon-8yw2cq` | C24 and C26, merged by pull request 54 |
 
 ## Done last
 
