@@ -7,6 +7,13 @@
 
 ## 2026-12-27
 
+C28 (Daniel, 2026-12-27): on a phone, the bar with the menu, the title and the search goes while one scrolls down, and is back with the first scroll up or at the top (`engine/src/client/page.ts`, `engine/src/styles/layout.css`; to 800px of width). It stays while the keyboard is in it, and does not slide where less motion is asked for.
+
+A button of the bar that gets the focus no longer scrolls the page, by 40px before.
+
+Checked: Chromium as a phone and as a desktop, on this vault's site (scrolled down, a little up, up, to both ends; the menu; the keyboard); Sophia built, no address or link lost.
+Not checked: a real phone, Safari with its spring at the ends of a page, the other sites.
+
 C27: until the site's fonts have arrived, a font of the reader's system stands in, stretched to the same measure (`size-adjust` and the like): Arial or Roboto for Inter, Times for KaTeX's letters (`engine/src/styles/base.css`, `math.css`). With fonts 1.2 s late, ten pages of the CT-ML Wiki, on a desktop and a phone's width, shift by 0.06 on average where it was 0.18; up to 0.1 counts as good. Pages without formulas do not move any more. Pages with many formulas in their text still do, up to 0.19 in one run: single letters differ in width, and a line then breaks elsewhere. The 0.15 of the review was measured with Inter installed on the machine, so too low.
 
 Checked: Chromium on Linux, with Liberation Sans and Serif, which measure as Arial and Times. It costs 0.26 KB of compressed CSS. Once the fonts are there, ten pages look as before, pixel for pixel.

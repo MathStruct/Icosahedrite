@@ -1,6 +1,6 @@
 /**
  * The script of every page: the theme and reader buttons, the current headings in the table of
- * contents, and what opens the search, the graph and the previews, whose own scripts load on first
+ * contents, the bar of a phone that makes room for the text, and what opens the search, the graph and the previews, whose own scripts load on first
  * use.
  */
 import { applyChoices, readerKey, themeKey } from "./choices"
@@ -69,6 +69,22 @@ const observer = new IntersectionObserver(() =>
   ),
 )
 for (const heading of headings) if (heading) observer.observe(heading)
+
+// a phone's bar goes while one reads on, and is back on the way up (`layout.css`)
+const bar = document.querySelector<HTMLElement>(".left.sidebar")!
+let last = scrollY
+addEventListener(
+  "scroll",
+  () => {
+    // a phone lets the page be pulled over its ends, and it springs back: no way up
+    const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight))
+    // a finger is never quite still
+    if (y && Math.abs(y - last) < 8) return
+    bar.classList.toggle("away", y > last && y > bar.offsetHeight)
+    last = y
+  },
+  { passive: true },
+)
 
 // a table that goes on over the right bar hides all of the bar beside it (`article.css`)
 const tables = new ResizeObserver((entries) => {
