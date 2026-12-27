@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-27, Claude; built for D6).** Related: [[Backlog D Cards and the Split Layout]], [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0006 Client features without a router]].
+> **Status: accepted (2026-12-27, Daniel; proposed by Claude, built for D6).** Related: [[Backlog D Cards and the Split Layout]], [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-ADR-0006 Client features without a router]].
 
 > Sources: Daniel, 2026-12-27 ("simple tabs and a possible split in the middle is completely sufficient"); `engine/src/client/beside.ts`, `panes.ts`.
 
@@ -16,7 +16,7 @@ A reader wants a second, related article open, or the context of a document, or 
 
 ## Decision
 
-Option 2, as the option `panes`, off by default:
+Option 2, as the option `panes`, off by default and on in the preset of the MathStruct sites:
 
 - The right column is the pane. Its tabs are *This page* (what the column has otherwise), *Statements*, and the pages opened. While it is open it takes half of the width beside the explorer.
 - A page is opened by Alt and a click (or Alt and Enter) on a link, or by a button in the link's preview. A link in the pane leads on in the pane, in a tab of its own; the title of a page there opens it as the page that is read.

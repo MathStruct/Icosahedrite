@@ -7,7 +7,7 @@
 
 ## 2026-12-27
 
-D6 (Daniel, 2026-12-27: simple tabs, a split in the middle, side bars that can be made wider): with the option `panes`, a reader on a desktop (from 1200px) can read a second page beside the first ([[Q-ADR-0025 Pages beside the page]], proposed). A click with Alt on a link, or the button in the link's preview, opens its page in a tab of the right column, which then takes half of the width. A button beside the search shows the *statements*: the theorems, definitions and cards of the page and of those it links to, with those marked that the text in view links to. The lines at both side bars and at the pane can be moved (`engine/src/client/panes.ts`, `beside.ts`, `divider.ts`; `engine/src/styles/panes.css`). On in this vault's site, off elsewhere.
+D6 (Daniel, 2026-12-27: simple tabs, a split in the middle, side bars that can be made wider): with the option `panes`, a reader on a desktop (from 1200px) can read a second page beside the first ([[Q-ADR-0025 Pages beside the page]], accepted). A click with Alt on a link, or the button in the link's preview, opens its page in a tab of the right column, which then takes half of the width. A button beside the search shows the *statements*: the theorems, definitions and cards of the page and of those it links to, with those marked that the text in view links to. The lines at both side bars and at the pane can be moved (`engine/src/client/panes.ts`, `beside.ts`, `divider.ts`; `engine/src/styles/panes.css`). On for all MathStruct sites by the preset, each from its next build.
 
 A page of this vault's site has at most 7.4 KB of script with it, 5.1 KB before, of a budget of 10; the pane's own 1.8 KB load when it is first open.
 

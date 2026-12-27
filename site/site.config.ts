@@ -6,7 +6,6 @@ export default {
   pageTitle: "icosahedrite",
   baseUrl: "mathstruct.org/Icosahedrite",
   ignorePatterns: ["templates"],
-  panes: true,
   footerLinks: {
     GitHub: "https://github.com/MathStruct/Icosahedrite",
     MathStruct: "https://mathstruct.org/",
