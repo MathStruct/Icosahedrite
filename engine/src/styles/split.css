@@ -2,7 +2,7 @@
 .page.split {
   @media (min-width: 1200.02px) {
     max-width: none;
-    grid-template-columns: 320px minmax(0, 1fr) var(--rail, 36vw);
+    grid-template-columns: var(--left-column) minmax(0, 1fr) var(--rail, 36vw);
     & > .right.sidebar {
       position: sticky;
       padding-left: 2.5rem;
@@ -69,6 +69,6 @@
 .page.compares {
   @media (min-width: 1200.02px) {
     max-width: none;
-    grid-template-columns: 320px minmax(0, 1fr) 2rem;
+    grid-template-columns: var(--left-column) minmax(0, 1fr) 2rem;
   }
 }

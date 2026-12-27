@@ -21,6 +21,7 @@ import Footer from "../components/Footer.astro"
 import Graph from "../components/Graph.astro"
 import LanguageSwitch from "../components/LanguageSwitch.astro"
 import PageTitle from "../components/PageTitle.astro"
+import Panes from "../components/Panes.astro"
 import Programs from "../components/Programs.astro"
 import ReadingPaths from "../components/ReadingPaths.astro"
 import RecentNotes from "../components/RecentNotes.astro"
@@ -39,6 +40,7 @@ import { stringsFor } from "../lib/strings"
 import { translationLocales } from "../lib/transformers/translations"
 import { siteShell } from "../siteShell"
 import { stylesheets } from "../styles"
+import panesCss from "../styles/panes.css?url"
 import pathsCss from "../styles/paths.css?url"
 import splitCss from "../styles/split.css?url"
 import listingCss from "../styles/listing.css?url"
@@ -79,6 +81,8 @@ const styles = new Set(features.flatMap((feature) => stylesheets[feature] ?? [])
 if (isListing) styles.add(listingCss)
 const rail = isNote ? note?.data.rail : undefined
 if (rail || isWide) styles.add(splitCss)
+const hasPanes = site.panes && !isWide
+if (hasPanes) styles.add(panesCss)
 const relations = isNote ? shell.relations(slug) : []
 if (relations.length) for (const href of stylesheets.cards) styles.add(href)
 const paths = shell.paths(slug)
@@ -164,6 +168,19 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
       document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
       if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
     </script>
+    {
+      hasPanes && (
+        <script is:inline>
+          // as in src/client/panes.ts, before the first paint
+          for (const column of ["left", "right", "pane"]) {
+            const width = localStorage["width:" + column]
+            if (width) document.documentElement.style.setProperty("--" + column, width + "vw")
+          }
+          if (sessionStorage.beside)
+            document.documentElement.setAttribute("beside", sessionStorage.beside)
+        </script>
+      )
+    }
     <script is:inline type="speculationrules" set:html={prefetch} />
     <script>
       import "../client/page"
@@ -185,8 +202,22 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     <div class:list={["page", { split: rail, compares: isWide }]}>
       <div class="left sidebar">
         <PageTitle />
-        <Controls locale={locale} />
+        <Controls locale={locale} hasPanes={hasPanes} />
         <Explorer slug={place} locale={locale} />
+        {
+          hasPanes && (
+            <div
+              class="divider"
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              aria-label={strings.columnWidth}
+              data-name="left"
+              data-side="left"
+              data-range="14 30"
+            />
+          )
+        }
       </div>
       <main class="center">
         <header class="popover-hint">
@@ -216,6 +247,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
       </main>
       <div class="right sidebar">
         {rail && <SplitPane locale={locale} />}
+        {hasPanes && <Panes locale={locale} hasPage={isNote} />}
         {
           isNote && (
             <>

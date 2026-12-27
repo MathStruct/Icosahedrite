@@ -3,12 +3,15 @@
  * tablet, and one column under a bar with the menu and the title on a phone (to 800px).
  */
 .page {
+  /* the option `panes` lets a reader move them (`src/client/panes.ts`) */
+  --left-column: var(--left, 320px);
+  --right-column: var(--right, 320px);
   max-width: 1500px;
   margin: 0 auto;
   display: grid;
   grid-template:
     "left center right" auto
-    "left footer right" auto / 320px minmax(0, 1fr) 320px;
+    "left footer right" auto / var(--left-column) minmax(0, 1fr) var(--right-column);
   gap: 5px;
   @media (max-width: 1200px) {
     grid-template:

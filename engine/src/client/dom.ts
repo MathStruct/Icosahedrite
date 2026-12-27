@@ -3,6 +3,9 @@
 /** the site's base path, with a slash at its end */
 export const base = import.meta.env.BASE_URL.replace(/\/*$/, "/")
 
+/** what is a file and no page, by its address; a picture's kind is the first group */
+export const filePattern = /\.(?:(png|jpe?g|gif|svg|webp|avif)|pdf|zip|csv|txt|mp4|webm|xml|json)$/i
+
 type Child = Node | string
 
 export function element<K extends keyof HTMLElementTagNameMap>(
