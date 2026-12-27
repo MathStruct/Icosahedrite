@@ -39,6 +39,9 @@ test("a font that the site replaces is not in the stylesheet", () => {
   assert.doesNotMatch(css, /variable\/inter\//)
   assert.match(css, /variable\/inter-tight\//)
   assert.match(css, /jetbrains-mono/)
+  // nor what stands in for it
+  assert.doesNotMatch(css, /@font-face \{\s*font-family: "Inter Fallback"/)
+  assert.match(css, /@font-face \{\s*font-family: "Inter Tight Fallback"/)
 })
 
 test("what is no colour, font or stylesheet is named", async () => {

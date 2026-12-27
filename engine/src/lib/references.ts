@@ -10,7 +10,7 @@ import type { RenderedNote } from "./markdown"
 import type { SiteIndex } from "./siteIndex"
 import { textOf } from "./transformers/linkContexts"
 import type { Feature } from "./transformers/data"
-import { blockId } from "./transformers/transclude"
+import { blockAnchor, blockId } from "./transformers/transclude"
 import { theoremLabel, theoremWords, type Theorem } from "./transformers/theorems"
 
 const mathFeatures = new Set<Feature>(["katex", "mathjax", "typst"])
@@ -60,7 +60,7 @@ export function fillReferences(tree: Hast, index: Index, locale: string): Featur
     delete node.properties.dataRefText
     const { note, id, theorem } = resolve(dataRef, index)
     if (!note || id === undefined) return
-    node.properties.href = String(href).replace(/#.*$/, `#${id}`)
+    node.properties.href = String(href).replace(/#.*$/, `#${blockAnchor(note.blocks, id)}`)
     if (!theorem || !dataRefText) return
     node.children = structuredClone(theoremLabel(theorem, locale))
     if (dataRefText === "there")
