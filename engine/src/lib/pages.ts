@@ -5,6 +5,7 @@
  */
 import type { Root as Hast } from "hast"
 import { visit } from "unist-util-visit"
+import { mendAnchors, missingAnchors } from "./anchors"
 import { brokenLinks, markBrokenLinks } from "./brokenLinks"
 import { fillCards } from "./cards"
 import type { RenderedNote } from "./markdown"
@@ -36,7 +37,7 @@ export interface RenderedPage {
   features: Feature[]
   /** the targets of the note's own links that are not published */
   broken: string[]
-  /** its links to blocks that their page does not have, `Note#^id` */
+  /** its links to places that their page does not have, `Note#heading` and `Note#^id` */
   missing: string[]
   /** the note's text and description, with the theorems' names */
   text: string
@@ -81,6 +82,7 @@ export function fillTree(tree: Hast, slug: string, ctx: PageContext): Set<Featur
   for (const feature of fillReferences(tree, index, locale)) features.add(feature)
   if (note.features.includes("references")) fillCitedBy(tree, index.citedBy, base, locale)
   followRedirects(tree, index, base)
+  mendAnchors(tree, slug, ctx)
   markBrokenLinks(tree, { files: index.files, base, addedPaths: ctx.addedPaths }, ctx.notFoundText)
   return features
 }
@@ -99,7 +101,7 @@ export function renderPage(slug: string, ctx: PageContext): RenderedPage {
       ...{ files: index.files, base, addedPaths: ctx.addedPaths },
       isCard: (slug) => index.cards.has(index.redirects.get(slug) ?? slug),
     }),
-    missing: missingBlocks(note.tree, index),
+    missing: [...missingBlocks(note.tree, index), ...missingAnchors(note.tree, slug, ctx)],
     text: filled(note.text),
     description: filled(note.description),
   }

@@ -34,6 +34,7 @@ import { slugIndex, type SlugIndex } from "./path"
 import type { Programs } from "./programs"
 import { rehypeReferences } from "./references"
 import { rehypeCitations } from "./transformers/citations"
+import { rehypeCodeContrast } from "./transformers/codeContrast"
 import { useFeature, type Feature, type TocEntry } from "./transformers/data"
 import { rehypeItems, type NoteItems } from "./transformers/items"
 import { rehypeLinkContexts } from "./transformers/linkContexts"
@@ -177,6 +178,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
         theme: { light: "github-light", dark: "github-dark" },
         keepBackground: false,
       })
+      .use(rehypeCodeContrast)
       .use(rehypeRaw)
       .use(rehypeBlockReferences)
       .use(rehypeYouTube)

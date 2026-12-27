@@ -99,6 +99,8 @@ const description =
     : unescapeHTML(note?.data.description.trim() ?? "")
 const social = frontmatter.socialDescription
 const ogDescription = typeof social === "string" ? social : description
+// the one of a page's addresses that search engines show; a preview of a branch is not to be found
+const canonical = slug !== "404" && !site.branch && absoluteUrl(slug, site.baseUrl)
 const fullTitle = title + site.pageTitleSuffix
 const commentsOff = frontmatter.comments === false || frontmatter.comments === "false"
 // the page a mouse rests on is fetched before the click, where the browser can (Q-ADR-0006)
@@ -132,6 +134,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     <meta property="og:type" content="website" />
     {ogDescription && <meta property="og:description" content={ogDescription} />}
     {slug !== "404" && <meta property="og:url" content={absoluteUrl(slug, site.baseUrl)} />}
+    {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:image" content={absoluteUrl(ogImage, site.baseUrl)} />
     <meta name="twitter:card" content="summary_large_image" />
     {site.branch && <meta name="robots" content="noindex" />}

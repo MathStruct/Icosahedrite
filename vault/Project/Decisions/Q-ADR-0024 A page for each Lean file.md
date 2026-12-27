@@ -31,3 +31,5 @@ Lean's documentation tool, `doc-gen4`, makes a page for each file: its texts (`/
 - A page is long to read through if its file is: the table of contents has the file's sections, not its declarations.
 
 Not checked: the other repositories with Lean files (FiniteFields 6, Moonkale 2, Sophia 2), none of which has `code` on; Safari, Firefox, a real phone.
+
+Lenticulum.jl has it since 2026-12-27: 169 files, each page answers on the live site.

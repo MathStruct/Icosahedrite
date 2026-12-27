@@ -110,6 +110,7 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
    by construction. Today's engine does not ([[QP-002 Folder pages beside a same-named note break their links]]).
 6. A link whose target is not published is shown as marked text (`span.broken-link`), not as a link, and
    the build lists it (A15).
+   A link to a place that its page does not have (`Note#heading`) stays a link and is listed too.
 7. A build in CI stops if a URL that the live site has would be gone without a redirect, unless
    `removedPaths` names it (C13). Pages of the code's symbols (`code/`, option `code`) may go: a build
    only reports them (Q-ADR-0021).

@@ -9,6 +9,8 @@ export interface Health {
   notes: number
   /** what each note's links lead to that is not published, as the build lists it */
   broken: readonly string[]
+  /** what they lead to that its page does not have, `Note#heading` */
+  missing: readonly string[]
   /** notes that no other links to */
   orphans: string[]
   /** notes without a link to another page */
@@ -23,6 +25,7 @@ export function healthOf(
     cards = new Map(),
   }: Pick<SiteIndex, "links" | "backlinks" | "files"> & Partial<Pick<SiteIndex, "cards">>,
   broken: readonly string[],
+  missing: readonly string[],
   /** translations stand where their originals do, and are reached from there; symbols of the code
    * have a page because a note names them, and need not name another */
   leftOut: (slug: string) => boolean,
@@ -33,6 +36,7 @@ export function healthOf(
   return {
     notes: notes.length,
     broken,
+    missing,
     orphans: notes.filter(
       (slug) => !reached(slug) && !(backlinks.get(slug) ?? []).some(({ from }) => from !== slug),
     ),
@@ -59,7 +63,20 @@ function table(heads: string[], rows: string[][]): string {
 }
 
 /** as Markdown, for `$GITHUB_STEP_SUMMARY` */
-export function healthReport({ notes, broken, orphans, deadEnds }: Health, title: string): string {
+export function healthReport(
+  { notes, broken, missing, orphans, deadEnds }: Health,
+  title: string,
+): string {
+  const listed = (head: string, lines: readonly string[]) =>
+    lines.length
+      ? table(
+          ["note", head],
+          lines.map((line) => {
+            const at = line.indexOf(": ")
+            return [line.slice(0, at), line.slice(at + 2)]
+          }),
+        ) + "\n"
+      : ""
   const fold = (summary: string, slugs: string[]) =>
     slugs.length
       ? `<details><summary>${summary}</summary>\n\n${table(
@@ -70,18 +87,17 @@ export function healthReport({ notes, broken, orphans, deadEnds }: Health, title
   return [
     `## Links of ${title}\n`,
     table(
-      ["notes", "with links to nothing published", "that no note links to", "without a link"],
-      [[notes, broken.length, orphans.length, deadEnds.length].map(String)],
+      [
+        "notes",
+        "with links to nothing published",
+        "with links to places not on their page",
+        "that no note links to",
+        "without a link",
+      ],
+      [[notes, broken.length, missing.length, orphans.length, deadEnds.length].map(String)],
     ) + "\n",
-    broken.length
-      ? table(
-          ["note", "leads to nothing published"],
-          broken.map((line) => {
-            const at = line.indexOf(": ")
-            return [line.slice(0, at), line.slice(at + 2)]
-          }),
-        ) + "\n"
-      : "",
+    listed("leads to nothing published", broken),
+    listed("leads to a place not on its page", missing),
     fold("Notes that no note links to", orphans),
     fold("Notes without a link to another page", deadEnds),
   ]
