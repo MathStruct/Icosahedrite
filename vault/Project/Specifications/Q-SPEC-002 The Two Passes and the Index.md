@@ -40,7 +40,9 @@ Pages are named by their full slug (`a/index` for a folder's page).
 ### §3 What pass 2 fills in
 
 1. Embeds of notes, by name or alias. The page has the features (styles, scripts) of every note embedded in
-   it, at any depth.
+   it, at any depth. An id is on the page once: the page's own stay, an embed's gets a number if it is
+   taken, with the links to it in the embed. A part of a note brings the footnotes it refers to; a link
+   to what is not embedded leads to the note.
 2. A link to an alias goes to the note itself, with its anchor. The redirect page stays, for links from
    elsewhere.
 3. A link to nothing published becomes marked text. A note reports its own broken links, not those of
@@ -67,7 +69,7 @@ Pages are named by their full slug (`a/index` for a folder's page).
 
 ## Checked by
 
-`engine/test/theorems.test.ts`: §3.4.
+`engine/test/transclude.test.ts`: §3.1. `engine/test/theorems.test.ts`: §3.4.
 
 
 `engine/test/siteIndex.test.ts`: §2 (`redirects`, `links`, `backlinks`), §3. `engine/test/brokenLinks.test.ts`: `files`. Two

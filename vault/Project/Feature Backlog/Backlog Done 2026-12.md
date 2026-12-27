@@ -7,6 +7,16 @@
 
 ## 2026-12-27
 
+C27: until the site's fonts have arrived, a font of the reader's system stands in, stretched to the same measure (`size-adjust` and the like): Arial or Roboto for Inter, Times for KaTeX's letters (`engine/src/styles/base.css`, `math.css`). With fonts 1.2 s late, ten pages of the CT-ML Wiki, on a desktop and a phone's width, shift by 0.06 on average where it was 0.18; up to 0.1 counts as good. Pages without formulas do not move any more. Pages with many formulas in their text still do, up to 0.19 in one run: single letters differ in width, and a line then breaks elsewhere. The 0.15 of the review was measured with Inter installed on the machine, so too low.
+
+Checked: Chromium on Linux, with Liberation Sans and Serif, which measure as Arial and Times. It costs 0.26 KB of compressed CSS. Once the fonts are there, ten pages look as before, pixel for pixel.
+Not checked: Windows, macOS, iOS and Android, Firefox, Safari. Android has no Times: formulas there are as before.
+
+C25: embeds (`engine/src/lib/transformers/transclude.ts`). Each id is on a page once: the page's own stay, one that an embed has again gets a number, and the embed's links follow it. An embedded section or block brings the footnotes it refers to, under the numbers of its note. A link in an embed to a part that is not embedded goes to its note. A note can be embedded several times, and a note can embed a section of its own; only what would embed itself is called circular. A block with the id of a heading, `^same` and `## Same`, gets the id `same-block`, and links to it lead there.
+
+Checked: tests; the CT-ML Wiki, Sophia and Lenticulum.jl, where no page's HTML differs from `main`'s, since they hardly embed anything.
+Not checked: a real site with such embeds; ids inside a picture (SVG) that is embedded twice are left as they are.
+
 C24 from the review of Quartz 5 (the entry on wide tables below has the same number by mistake): a build lists the links to places that their page does not have, `Note#heading` and `Note#^id`, with a column in the job's summary (`engine/src/lib/anchors.ts`). The page still links to the note. A heading is also found where link and id differ in hyphens only (`A -- B`, `a:b`), for embeds too; two numbers are never taken for one. On the CT-ML Wiki it found the one note that had such a link (7S 3.79 has no exercise), on Lenticulum.jl and Sophia none; a script that reads the built pages finds the same.
 
 C26: each page has its canonical address, the one in the sitemap; not the 404 page nor the preview of a branch. All text measured has the contrast of WCAG AA in both themes: `--gray` (2.4 to 1 before, now 5.0; 3.1 and 5.1 in the dark theme), entries of the table of contents that are not in view, and comments, keywords and parameters in code, for which Shiki's GitHub themes have too little (`engine/src/lib/transformers/codeContrast.ts`). Measured on 9 pages of the CT-ML Wiki and Lenticulum.jl with a script of its own, not with an accessibility tool.

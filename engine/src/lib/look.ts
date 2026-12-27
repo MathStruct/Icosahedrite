@@ -57,6 +57,10 @@ export function lookCss({ colors, fonts }: Pick<SiteConfig, "colors" | "fonts">)
 
 /** `styles/base.css` without the fonts that the site's own stand in for */
 export const withoutFonts = (css: string, fonts: Fonts): string =>
-  css.replace(/@import "@fontsource-variable\/(inter|inter-tight)\/.*\n/g, (line, family) =>
-    fonts[family === "inter" ? "body" : "headings"] ? "" : line,
-  )
+  css
+    .replace(/@import "@fontsource-variable\/(inter|inter-tight)\/.*\n/g, (line, family) =>
+      fonts[family === "inter" ? "body" : "headings"] ? "" : line,
+    )
+    .replace(/@font-face \{\s*font-family: "Inter( Tight)? Fallback"[^}]*\}\n/g, (rule, tight) =>
+      fonts[tight ? "headings" : "body"] ? "" : rule,
+    )

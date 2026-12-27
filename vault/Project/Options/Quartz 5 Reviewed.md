@@ -13,7 +13,7 @@
 
 ## Worth taking
 
-In [[Backlog C Site Improvements]], for Daniel to choose from:
+In [[Backlog C Site Improvements]], for Daniel to choose from; all four are done ([[Backlog Done 2026-12]]):
 
 | row | what Quartz changed | here |
 |---|---|---|

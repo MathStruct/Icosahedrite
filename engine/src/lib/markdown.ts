@@ -70,6 +70,7 @@ import {
   type Theorem,
 } from "./transformers/theorems"
 import { remarkTikz } from "./transformers/tikz"
+import { rehypeBlockIds } from "./transformers/transclude"
 import { rehypeTranslations } from "./transformers/translations"
 
 export interface RenderContext {
@@ -190,6 +191,7 @@ export function createPipeline(ctx: RenderContext): Processor<any, any, any, any
       .use(rehypeReferences)
       .use(rehypeTheorems({ engines, locale, macros: plainMacros }))
       .use(rehypeItems)
+      .use(rehypeBlockIds)
       .use(rehypeLinkContexts(engines, plainMacros))
       .use(rehypeDescription)
       .use(rehypeNotation({ macros, engines, locale, index, base }))

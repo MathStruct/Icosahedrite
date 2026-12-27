@@ -280,12 +280,8 @@ describe("the markdown pipeline", () => {
     )
     const html = toHtmlString(page.tree)
     assert.match(html, /<blockquote class="transclude"[^>]*><h1>Other<\/h1>/)
-    assert.equal(
-      html.match(/In part/g)?.length,
-      1,
-      "the whole note is embedded once; the next embed of it is circular",
-    )
-    assert.match(html, /Circular transclusion detected: Other/)
+    assert.equal(html.match(/In part/g)?.length, 3, "as a whole, in its section and as a block")
+    assert.doesNotMatch(html, /Circular/)
   })
 
   test("the targets of a note's links are collected", async () => {

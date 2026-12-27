@@ -16,7 +16,7 @@ import { fillCitedBy } from "./transformers/citations"
 import type { Feature } from "./transformers/data"
 import { slugOfUrl } from "./transformers/links"
 import { localeOf } from "./transformers/theorems"
-import { expandTransclusions } from "./transformers/transclude"
+import { expandTransclusions, settleEmbeds, type Embeds } from "./transformers/transclude"
 
 export interface PageContext {
   index: SiteIndex
@@ -71,18 +71,20 @@ export function fillTree(tree: Hast, slug: string, ctx: PageContext): Set<Featur
   const features = new Set<Feature>(
     note.features.includes("cards") ? fillCards(tree, { index, notes, base, locale }) : [],
   )
+  let embeds: Embeds | undefined
   if (note.features.includes("transclusion") || features.has("transclusion")) {
     const lookup = (target: string) => {
       const embedded = notes.get(index.redirects.get(target) ?? target)
       for (const feature of embedded?.features ?? []) features.add(feature)
       return embedded
     }
-    expandTransclusions(tree, slug, lookup, ctx.warn)
+    embeds = expandTransclusions(tree, slug, lookup, ctx.warn)
   }
   for (const feature of fillReferences(tree, index, locale)) features.add(feature)
   if (note.features.includes("references")) fillCitedBy(tree, index.citedBy, base, locale)
   followRedirects(tree, index, base)
   mendAnchors(tree, slug, ctx)
+  if (embeds) settleEmbeds(tree, embeds, (of) => pageHref(index.redirects.get(of) ?? of, base))
   markBrokenLinks(tree, { files: index.files, base, addedPaths: ctx.addedPaths }, ctx.notFoundText)
   return features
 }

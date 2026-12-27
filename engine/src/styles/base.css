@@ -8,6 +8,37 @@
 @import "@fontsource-variable/inter-tight/wght.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 
+/*
+ * What stands in for them until they have arrived: a font of the reader's system, made as wide and
+ * as high, so that the text hardly moves then (C27). `size-adjust` is the width of prose in the one
+ * over that in the other, a wiki's text. What Inter has no letters for stays with the next font.
+ */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 106.5%;
+  ascent-override: 91%;
+  descent-override: 22.6%;
+  unicode-range: U+20-2FF, U+2000-206F;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold");
+  size-adjust: 102%;
+  ascent-override: 95%;
+  descent-override: 23.6%;
+  unicode-range: U+20-2FF, U+2000-206F;
+}
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 98%;
+  ascent-override: 98.9%;
+  descent-override: 24.6%;
+  unicode-range: U+20-2FF, U+2000-206F;
+}
+
 :root {
   /* the reader's system decides, unless a theme is chosen */
   color-scheme: light dark;
@@ -27,8 +58,8 @@
   --ms-raised: color-mix(in srgb, var(--dark) 3%, var(--light));
   --ms-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  --bodyFont: "Inter Variable", system-ui, sans-serif;
-  --headerFont: "Inter Tight Variable", var(--bodyFont);
+  --bodyFont: "Inter Variable", "Inter Fallback", system-ui, sans-serif;
+  --headerFont: "Inter Tight Variable", "Inter Tight Fallback", var(--bodyFont);
   --titleFont: var(--headerFont);
   --codeFont: "JetBrains Mono Variable", ui-monospace, monospace;
 }
