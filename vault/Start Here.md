@@ -10,6 +10,7 @@
 
 | where | what |
 |---|---|
+| `Documentation/` | [[Documentation/index\|Documentation]]: how to use the engine, for people who do not know this project; `macros.tex`, `bibliography.bib` and `decks/` are its examples |
 | `Project/Status.md` | [[Status]]: where the work stands, for the next session to start from |
 | `Project/Decisions/` | decisions (`Q-ADR-nnnn`), indexed in [[Decisions]] |
 | `Project/Options/` | options and recommendations before a decision, e.g. [[Flashcards and Learning Data]]; what is decided goes to an ADR |
@@ -25,7 +26,9 @@ The `Q` prefix keeps these records apart from Lenticulum.jl's (`L-ADR`, `LP`), S
 
 ## Conventions
 
-Every note opens the same way:
+**The documentation** is for readers: its notes have a `description` in the frontmatter instead of the tag line, summary and sources. It says what the engine does today, not why or since when. A change to what a user of the engine writes, sees or sets changes it in the same commit; `engine/test/documentation.test.ts` fails if an option is missing.
+
+Every note but those in `Documentation/` opens the same way:
 
 1. **a tag line**: one or more of `#overview`, `#design`, `#open-problem`, `#implementation`,
    `#measurement`, `#reference`;

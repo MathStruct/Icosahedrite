@@ -8,6 +8,7 @@ import { createPipeline, renderMarkdown, renderNote, toHtmlString } from "../src
 import { slugIndex } from "../src/lib/path"
 import { datesOf, gitDates } from "../src/lib/transformers/dates"
 import { mathEngines } from "../src/lib/transformers/math"
+import { ofmText } from "../src/lib/transformers/ofm"
 import { expandTransclusions } from "../src/lib/transformers/transclude"
 
 const slugs = ["index", "Note", "Note-zh", "a/Deep-Note", "a/index", "Other", "img/pic.png"]
@@ -39,6 +40,40 @@ describe("the markdown pipeline", () => {
     assert.match(
       await render("[[a/]]", "Note"),
       /href="\/S\/a\/" class="internal" data-slug="a\/index"/,
+    )
+  })
+
+  test("code stays as it is written", async () => {
+    const source = "> [!note] T\n> [[Note#A B]] %% c %%\n\n[[Note#^x]]"
+    for (const [before, after] of [
+      ["````markdown\n", "\n````"],
+      ["~~~\n", "\n~~~"],
+      ["- ```\n", "\n  ```"],
+    ])
+      assert.equal(ofmText(before + source + after), before + source + after)
+    assert.equal(
+      ofmText("> ```mermaid\n> %%{init: {}}%%\n> ```"),
+      "> ```mermaid\n> %%{init: {}}%%\n> ```",
+    )
+    assert.equal(ofmText("`[[Note#A]]` and ``%% ` %%``"), "`[[Note#A]]` and ``%% ` %%``")
+    // around it nothing changes
+    assert.equal(ofmText("a %% `b` %% c `%%` d %% e %%"), "a  c `%%` d ")
+    assert.equal(ofmText("```\n```\n%% c %%\n```\n%%\n```"), "```\n```\n\n```\n%%\n```")
+    assert.equal(ofmText("a \\` %% c %% `"), "a \\`  `")
+    // a lone backtick reaches no further than its paragraph
+    assert.equal(ofmText("a ` b\n\n%% c %%\n\n`"), "a ` b\n\n\n\n`")
+    assert.match(await render("| a |\n|---|\n| `[[Note|b]]` |\n"), /<code>\[\[Note\|b\]\]<\/code>/)
+  })
+
+  test("a Typst formula that fails is reported", async () => {
+    const { messages } = await renderMarkdown("Note", "```typst\nfrac(1\n```", ctx)
+    assert.deepEqual(messages, ["Typst could not render a formula"])
+  })
+
+  test("the text of a tabs block has links, its code has none", () => {
+    assert.equal(
+      ofmText("````tabs\ntab: A\n[[Note#B]]\n```md\n[[Note#B]]\n```\n````"),
+      "````tabs\ntab: A\n[[Note#b|B]]\n```md\n[[Note#B]]\n```\n````",
     )
   })
 

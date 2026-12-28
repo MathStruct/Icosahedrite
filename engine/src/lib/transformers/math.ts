@@ -326,6 +326,7 @@ export function rehypeMath(opts: MathOptions) {
       if (typstCount < targets.length) useFeature(file.data, lastResort)
     }
     if (hasClass(tree, "katex-error")) file.message("KaTeX could not render a formula")
+    if (hasClass(tree, "math-error")) file.message("Typst could not render a formula")
 
     if (warnOnMixed && typstCount > 0 && lastResortCount > 0) {
       console.warn(

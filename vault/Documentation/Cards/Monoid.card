@@ -1,0 +1,11 @@
+---
+id: 3f0c6a52-8d14-4b7e-9a35-1c2e5b8f7d60
+title: Monoid
+tags: [algebra]
+edges:
+  - to: b71d9e04-52c6-4f3a-8e19-6d0a4c7f2b85 # Category
+    type: example
+    note: "one with a single object"
+---
+
+A set with an associative multiplication and a unit.

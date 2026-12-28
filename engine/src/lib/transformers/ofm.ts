@@ -70,7 +70,6 @@ export const wikilinkRegex = /!?\[\[([^\[\]\|\#\\]+)?(#+[^\[\]\|\#\\]+)?(\\?\|[^
 const tableRegex = /^\|([^\n])+\|\n(\|)( ?:?-{3,}:? ?\|)+\n(\|([^\n])+\|\n?)+/gm
 const tableWikilinkRegex = /(!?\[\[[^\]]*?\]\]|\[\^[^\]]*?\])/g
 const highlightRegex = /(?<!=)==(?!=)/g
-const commentRegex = /%%[\s\S]*?%%/g
 const calloutRegex = /^\[\!([\w-]+)\|?(.+?)?\]([+-]?)/
 const calloutLineRegex = /^((?:> *)+)\[\!\w+\|?.*?\][+-]?.*$/gm
 const tagRegex = /(?<=^| )#((?:[-_\p{L}\p{Emoji}\p{M}\d])+(?:\/[-_\p{L}\p{Emoji}\p{M}\d]+)*)/gu
@@ -87,20 +86,48 @@ const audioExtensions = [".mp3", ".webm", ".wav", ".m4a", ".ogg", ".3gp", ".flac
 const capitalize = (s: string) => s.substring(0, 1).toUpperCase() + s.substring(1)
 const extname = (fp: string) => (fp.match(/\.[^./]+$/)?.[0] ?? "").toLowerCase()
 
+/** a comment, a fenced block (in a quote too) or code in a line, whichever begins first */
+const commentOrCodeRegex =
+  /%%[\s\S]*?%%|(?<=^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?)(`{3,}|~{3,})([^`\n]*)\n([\s\S]*?\n)??[ \t>]*\1[`~]*[ \t]*$|(?<![`\\])(`+)(?!`)(?:(?!\n[ \t>]*\n)[\s\S])+?(?<!`)\4(?!`)/gm
+/** stands for the code of a number while the text around it changes; from Unicode's private use area */
+const placeholderRegex = /\uE000(\d+)\uE001/g
+
+/** comments removed and code kept apart in `codes`; the text of a ```tabs block is no code */
+function withoutCode(src: string, codes: string[]): string {
+  return src.replace(
+    commentOrCodeRegex,
+    (value: string, fence?: string, language?: string, body?: string) => {
+      if (value.startsWith("%%")) return ""
+      if (fence && body && language!.trim() === "tabs") {
+        const start = fence.length + language!.length + 1
+        const end = value.slice(start + body.length)
+        return value.slice(0, start) + withoutCode(body, codes) + end
+      }
+      return `\uE000${codes.push(value) - 1}\uE001`
+    },
+  )
+}
+
 /**
  * The source before parsing (Quartz's `textTransform`): comments removed, a line break after a
  * callout's title line, wikilinks normalised (pipes and anchors escaped in tables, a label with
- * math or code turned into a markdown link so that its label is parsed).
+ * math or code turned into a markdown link so that its label is parsed). Code stays as it is
+ * written, but for the pipes of a link in a table, which would end the cell.
  */
-export function ofmText(src: string): string {
-  src = src.replace(commentRegex, "")
+export function ofmText(source: string): string {
+  const codes: string[] = []
+  let src = withoutCode(source, codes)
   src = src.replace(calloutLineRegex, (value, quote: string) => `${value}\n${quote}`)
-  src = src.replace(tableRegex, (table) =>
-    table.replace(tableWikilinkRegex, (_value, raw: string | undefined) =>
+  src = src.replace(tableRegex, (table) => {
+    for (const [, n] of table.matchAll(placeholderRegex))
+      codes[Number(n)] = codes[Number(n)].replace(/\[\[[^\]\n]*\]\]/g, (link) =>
+        link.replace(/(?<!\\)\|/g, "\\|"),
+      )
+    return table.replace(tableWikilinkRegex, (_value, raw: string | undefined) =>
       (raw ?? "").replace("#", "\\#").replace(/((^|[^\\])(\\\\)*)\|/g, "$1\\|"),
-    ),
-  )
-  return src.replace(wikilinkRegex, (value, ...capture: (string | undefined)[]) => {
+    )
+  })
+  src = src.replace(wikilinkRegex, (value, ...capture: (string | undefined)[]) => {
     const [rawFp, rawHeader, rawAlias] = capture
     const [fp, anchor] = splitAnchor(`${rawFp ?? ""}${rawHeader ?? ""}`)
     const blockRef = rawHeader?.startsWith("#^") ? "^" : ""
@@ -111,11 +138,12 @@ export function ofmText(src: string): string {
       return `${embed}[${displayAlias.replace(/^\|/, "")}](${rawFp})`
     }
     const aliasText = rawAlias?.replace(/^\\?\|/, "")
-    if (!embed && aliasText && /[$`]/.test(aliasText)) {
+    if (!embed && aliasText && /[$`\uE000]/.test(aliasText)) {
       return `[${aliasText}](<${fp}${displayAnchor}>)`
     }
     return `${embed}[[${fp}${displayAnchor}${displayAlias}]]`
   })
+  return src.replace(placeholderRegex, (value, n) => codes[Number(n)] ?? value)
 }
 
 /** wikilinks and embeds, arrows, inline tags and highlights in the text */
