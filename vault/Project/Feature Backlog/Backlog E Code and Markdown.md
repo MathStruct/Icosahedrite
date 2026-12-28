@@ -15,22 +15,21 @@ since 2026-12-26: the engine renders the docstring pages itself, with one search
 
 | id | feature | status | needs | priority | cost | why |
 |---|---|---|---|---|---|---|
-| E11 | Rust for the option `code`: items by module path, `///` and `//!` as docstrings | planned | — | high | nothing by itself; a page for each symbol named, as for Julia | Moonkale (700 files), instruments (232) and Sophia (142) have notes about Rust code that link to none of it |
 | E12 | TypeScript for the option `code`: exports by file, `/** … */` as docstrings | planned | — | medium | as E11 | this engine's own notes, mathstruct.org; Moonkale has 10 files |
 | E13 | sophialang's `.sph` files for the option `code`: definitions by the `namespace` of their file, and their highlighting | planned | the first `.sph` files (B-121 in Moonkale's backlog) | medium | as E11 | Sophia's own language, documented on its site; its form is specified, but no file is written yet |
 
 E2, the replacement of Documenter.jl, is done in the engine ([[Q-ADR-0023 The engine reads Documenter's pages]]); each repository switches by itself.
 E8, E9 and E10 are done too ([[Backlog Done 2026-12]]).
 
-## E11 to E13: more languages
+## E12 and E13: more languages
 
 > Asked for by Daniel, 2026-12-28: beside Lean and Julia also Rust, TypeScript and Sophia; code quoted in a text opens its source file on a click, possibly on the right.
 
 **What there is.** `definitionsIn` in `engine/src/lib/sources.ts` reads Julia and Lean from their text ([[Q-ADR-0017 Code is read from its text]]); each further language needs a reader that gives the same `Definition`. Names, pages, lists and excerpts (`engine/src/lib/code.ts`) work from these, but the names that a note may write (`symbolName`), the file endings and `Definition.language` know the two languages only. Links to files are made in one place, `sourceUrl`.
 
-E14, the source beside the page, is done ([[Backlog Done 2026-12]], [[Q-ADR-0026 Source files open beside the page]]). Rust and TypeScript files that `code.sources` names have such pages already, highlighted; what is missing is the reading of their definitions.
+E14, the source beside the page, is done ([[Backlog Done 2026-12]], [[Q-ADR-0026 Source files open beside the page]]). TypeScript files that `code.sources` names have such pages already, highlighted; what is missing is the reading of their definitions.
 
-**E11, Rust.** Names are written `crate::module::Item`, so the names in notes have to allow `::`. The module comes from the file's path, `mod` and `#[path]` (Sophia names a crate's root after the crate). Methods come from `impl` blocks, and what a macro makes is not seen. Sophia and Moonkale have a note beside a source file, `parser.md` at `parser.rs`: a file's name should go on leading to that note.
+E11, Rust, is done ([[Backlog Done 2026-12]]); the reader is `engine/src/lib/rust.ts`.
 
 **E12, TypeScript.** There are no modules by name: a symbol is known by its file and its export. Proposed address: `code/<path without ending>/<name>`. The package `typescript` is only a development dependency of the engine; a reader from the text, as for the others, needs none.
 
@@ -40,4 +39,4 @@ E14, the source beside the page, is done ([[Backlog Done 2026-12]], [[Q-ADR-0026
 - SPEC-012 has comments but says nothing of docstrings, so which text documents a definition is to be settled in Sophia. Until then a page would have the signature only.
 - Generic functions with methods, and `struct`, have no form in text yet.
 
-Proposed order: E11, E12, E13.
+Proposed order: E12, E13.

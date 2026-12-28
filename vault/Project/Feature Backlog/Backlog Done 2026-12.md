@@ -7,6 +7,13 @@
 
 ## 2026-12-28
 
+E11 (Daniel, 2026-12-28): the option `code` reads Rust (`engine/src/lib/rust.ts`). Functions, methods, types, traits, constants, macros and modules by crate, with their doc comments; the crates come from `Cargo.toml`, the modules from `mod` and `#[path]`. `` `Store::open` `` and `` `store::Store::open` `` lead to an item also where a crate gives it on from another module; a variant or field leads to its enum or struct, which is shown whole. A plain word, `` `open` ``, is a name only near the file that defines it. Rules: [[Notes about Code#Rust]].
+
+Measured on copies with the option switched on: Sophia 772 pages of items and about 130 of files (site 20 to 42 MB, build 18 to 38 s), Moonkale about 1,350 and 336 (87 MB, 79 s). Reading Moonkale's 540 files takes 0.3 s. Of the lines in Sophia, instruments and Moonkale that a plain search takes for a function or type (15,258), 131 are not found; those looked at were inside a function, a macro or a string, or methods added to another crate's type.
+
+Checked: no address lost and no link newly broken on Sophia; the pages of the CT-ML Wiki and Lenticulum.jl the same as before (Lenticulum.jl was built before the last changes to the rules for Rust; 15 of its lists in `code/` had another order, probably from the dates of the copied files). Samples of the links on Sophia, Moonkale and instruments, read by eye, were right but for a few, for which the rules were changed.
+Not checked: every link; the items against `cargo doc`. What notes name that is no longer in the code stays without a link, and the build does not say so.
+
 E14 (Daniel, 2026-12-28): a click on code in a text opens it beside the text ([[Q-ADR-0026 Source files open beside the page]]). A place in the code, `` `src/lens.jl:42` ``, and the line below an excerpt lead to a page of the site with the file, highlighted, at that line, and no longer to GitHub; a name leads to its symbol's page as before. On a site with `panes` both open in the pane with a plain click, and the link that was clicked stays where it was. Files that something links to have such a page, `source/<path>` (`engine/src/lib/sourcePages.ts`); option `sourcePages` within `code`, on unless switched off.
 
 Measured on Lenticulum.jl, the only site with `code` in the checkouts here: 322 files have a page, 16 MB; the site grows from 127 to 143 MB and the build takes 152 s instead of 138 (one run each; the earlier one ran beside another build). The largest page is 62 KB compressed. No address is lost, no link newly broken; the links of 3,537 pages changed, from GitHub to these pages.

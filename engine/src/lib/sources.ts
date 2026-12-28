@@ -1,10 +1,11 @@
 /**
  * The definitions in source files (E1), read from their text: a site's build needs neither Julia nor
- * Lean for it. Julia's docstrings, functions, types, macros and constants, by the modules that
+ * Lean for it, nor Rust, whose reader is in `rust.ts`. Julia's docstrings, functions, types, macros and constants, by the modules that
  * `include` the files; Lean's declarations with their doc comments, by namespace. What a macro
  * makes is not seen.
  */
 import path from "node:path"
+import { rustDefinitions, type RustCode } from "./rust"
 
 export interface Definition {
   /** `Lenticulum.GaussianFactor` */
@@ -18,7 +19,7 @@ export interface Definition {
   signature: string
   /** as markdown the language's tools read; empty if there is none */
   doc: string
-  language: "julia" | "lean"
+  language: "julia" | "lean" | "rust"
   /** a method that the code adds to another package's function: `Base.show` */
   foreign?: boolean
   /** a method added in another module than the function's own */
@@ -29,6 +30,12 @@ export interface Definition {
   exported?: boolean
   /** Lean's `private` */
   hidden?: boolean
+  /** Rust: a trait's method as a type has it, `Shape::fmt` */
+  ofTrait?: boolean
+  /** Rust: the enum or struct whose variant or field it is, and which shows it */
+  partOf?: string
+  /** Rust: in a test, an example or a benchmark */
+  test?: boolean
 }
 
 const lineOf = (text: string, at: number) => {
@@ -512,11 +519,24 @@ export function leanOutline(file: string, source: string): LeanOutline {
 }
 
 /** all definitions in the files given by path; a function's methods are one each */
-export function definitionsIn(files: ReadonlyMap<string, string>): Definition[] {
-  const julia = new Map([...files].filter(([file]) => file.endsWith(".jl")))
-  const lean = [...files].filter(([file]) => file.endsWith(".lean"))
-  return [
-    ...juliaDefinitions(julia),
-    ...lean.flatMap(([f, source]) => leanDefinitions(f, source).filter(({ name }) => name)),
-  ]
+export const definitionsIn = (files: ReadonlyMap<string, string>): Definition[] =>
+  codeIn(files).definitions
+
+/** the definitions, and the packages that the `Cargo.toml` in `manifests` name */
+export function codeIn(
+  files: ReadonlyMap<string, string>,
+  manifests?: ReadonlyMap<string, string>,
+): RustCode {
+  const ending = (end: string) => new Map([...files].filter(([file]) => file.endsWith(end)))
+  const rust = rustDefinitions(ending(".rs"), manifests)
+  return {
+    definitions: [
+      ...juliaDefinitions(ending(".jl")),
+      ...[...ending(".lean")].flatMap(([f, source]) =>
+        leanDefinitions(f, source).filter(({ name }) => name),
+      ),
+      ...rust.definitions,
+    ],
+    packages: rust.packages,
+  }
 }

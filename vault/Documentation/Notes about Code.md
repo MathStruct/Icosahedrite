@@ -1,8 +1,8 @@
 ---
-description: Links from notes to functions and files, docstrings as pages, examples that run, formal proofs and Documenter.jl.
+description: Links from notes to functions and files in Julia, Lean and Rust, docstrings as pages, examples that run, formal proofs and Documenter.jl.
 ---
 
-For notes that are about a program. The languages the engine knows are **Julia** and **Lean**. It reads the source files as text: neither language has to be installed, and what a macro makes is not seen.
+For notes that are about a program. The languages the engine knows are **Julia**, **Lean** and **Rust**. It reads the source files as text: none of them has to be installed, and what a macro makes is not seen.
 
 ## Switch it on
 
@@ -64,6 +64,27 @@ x^2
 
 > [!warning] It runs what the notes say
 > with the rights of whoever builds the site. Switch it on only if you trust all who can write the notes.
+
+## Rust
+
+```ts
+sources: ["crates/**/*.rs"],
+```
+
+The crates' names and where they begin are read from their `Cargo.toml`.
+
+| written | leads to |
+|---|---|
+| `` `Store::open` ``, `` `store::Store::open(path)` `` | that method; the path may be the one your users write, `store::Store`, wherever the type is defined |
+| `` `Error::Io` ``, `` `Config::limit` `` | the enum or struct, which is shown with its variants and fields |
+| `` `crate::config::load` `` | the item of the crate that the note is in |
+| `` `my-lens` `` | the crate, by its package's name if that has a `-` or `_` |
+| `` `Store` ``, `` `parse_line` ``, `` `open()` `` | the item of that name, or a list if there are several |
+
+- A plain word such as `` `open` `` stays as it is, unless the note stands beside the file that defines it (`store.md` at `store.rs`) or names that file nearby. `` `open()` `` means a function, and no type's method: write `` `Store::open` ``.
+- `Result`, `Vec` or `u64` alone are Rust's own. Items of other crates are no links, and neither are methods that you add to their types.
+- Links in doc comments work, those to items and those to files. A `` `store.md` `` in one leads to the note.
+- Two crates in one package, `src/lib.rs` and `src/main.rs`, would have one name: the second is shown as `my_lens::bin::my_lens`. Tests are `my_lens::test::name`.
 
 ## Lean
 
