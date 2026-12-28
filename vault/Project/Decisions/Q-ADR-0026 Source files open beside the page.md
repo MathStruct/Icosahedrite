@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-28, Claude; built for E14, which Daniel asked for on that day).** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0021 A name alone leads to its code]], [[Q-ADR-0025 Pages beside the page]].
+> **Status: accepted (2026-12-28, Daniel; proposed by Claude, built for E14).** Related: [[Backlog E Code and Markdown]], [[Q-ADR-0017 Code is read from its text]], [[Q-ADR-0021 A name alone leads to its code]], [[Q-ADR-0025 Pages beside the page]].
 
 > Sources: Daniel, 2026-12-28 ("when clicked code quote and inline directly opens the related source file? Possibly on the right side of it?"); `engine/src/lib/sourcePages.ts`, `engine/src/client/panes.ts`.
 

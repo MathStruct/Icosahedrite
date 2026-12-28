@@ -7,7 +7,7 @@
 
 ## 2026-12-28
 
-E14 (Daniel, 2026-12-28): a click on code in a text opens it beside the text ([[Q-ADR-0026 Source files open beside the page]], proposed). A place in the code, `` `src/lens.jl:42` ``, and the line below an excerpt lead to a page of the site with the file, highlighted, at that line, and no longer to GitHub; a name leads to its symbol's page as before. On a site with `panes` both open in the pane with a plain click, and the link that was clicked stays where it was. Files that something links to have such a page, `source/<path>` (`engine/src/lib/sourcePages.ts`); option `sourcePages` within `code`, on unless switched off.
+E14 (Daniel, 2026-12-28): a click on code in a text opens it beside the text ([[Q-ADR-0026 Source files open beside the page]]). A place in the code, `` `src/lens.jl:42` ``, and the line below an excerpt lead to a page of the site with the file, highlighted, at that line, and no longer to GitHub; a name leads to its symbol's page as before. On a site with `panes` both open in the pane with a plain click, and the link that was clicked stays where it was. Files that something links to have such a page, `source/<path>` (`engine/src/lib/sourcePages.ts`); option `sourcePages` within `code`, on unless switched off.
 
 Measured on Lenticulum.jl, the only site with `code` in the checkouts here: 322 files have a page, 16 MB; the site grows from 127 to 143 MB and the build takes 152 s instead of 138 (one run each; the earlier one ran beside another build). The largest page is 62 KB compressed. No address is lost, no link newly broken; the links of 3,537 pages changed, from GitHub to these pages.
 
