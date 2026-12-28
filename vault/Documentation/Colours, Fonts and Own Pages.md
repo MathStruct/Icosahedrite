@@ -44,6 +44,15 @@ The file that `stylesheet` names is loaded by every page, after the engine's. Wh
 }
 ```
 
+The graph's colours for cards and for pages about code are variables that it can set:
+
+```css
+:root {
+  --graph-card: light-dark(#b0662a, #d9a066);
+  --graph-code: light-dark(#3d7299, #7fb2d6);
+}
+```
+
 `cssclasses: [wide]` in a note's frontmatter puts a class on its page, for a rule that is meant for it alone.
 
 ## Icon and pictures

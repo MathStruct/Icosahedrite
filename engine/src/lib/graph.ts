@@ -11,6 +11,8 @@ interface Note {
   id: string
   /** where it is, if not at its slug: a card */
   place?: string
+  /** it is written as a `.card`, a page or not */
+  card?: boolean
   data: { title: string; tags: string[]; translation?: unknown }
 }
 
@@ -27,13 +29,17 @@ export function graphData(
   const tags = [...new Set(listed.flatMap(({ data }) => data.tags))].sort()
   const tagPosition = new Map(tags.map((tag, i) => [tag, i]))
   const typed = listed.flatMap(({ id }, i) =>
-    (edges.get(id) ?? []).flatMap(({ to, type }): [number, number, string][] => {
+    (edges.get(id) ?? []).flatMap(({ to, type }): NonNullable<GraphData["typed"]> => {
       const target = position.get(to)
-      return target === undefined ? [] : [[i, target, edgeWords(type, locale)[0]]]
+      if (target === undefined) return []
+      const [there, back] = edgeWords(type, locale)
+      return [back === undefined ? [i, target, there, 1] : [i, target, there]]
     }),
   )
+  const cards = listed.flatMap(({ card }, i) => (card ? [i] : []))
   return {
     tags,
+    ...(cards.length ? { cards } : {}),
     ...(typed.length ? { typed } : {}),
     notes: listed.map(({ id, place, data }, i): GraphNote => {
       const targets = (links.get(id) ?? []).map((slug) => position.get(slug))

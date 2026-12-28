@@ -16,6 +16,8 @@ What every site made with icosahedrite offers those who read it.
 
 On a wide screen the explorer with all folders is on the left. On the right are the graph of the note's neighbours, its table of contents and what else belongs to it. On a phone these are above and below the text.
 
+In the map of all notes, the notes that most others link to are shown in full and with their names; the rest are faint dots, and more of them appear as you zoom in. A round dot is a note, a square one a card, a blue one a page about code, a ring a tag. With the mouse on one, its neighbours stay, and arrows show what links to what: dark lines lead from it or both ways, grey ones to it. Relations with a type, such as *Requires*, show their direction without that, in the map once you have zoomed in.
+
 The search can also look through other sites, if the option `searchSites` names them.
 
 ## A second page beside the first

@@ -7,6 +7,17 @@
 
 ## 2026-12-28
 
+C31 (Daniel, 2026-12-28): the graph shows kinds, directions and what is prominent (`engine/src/client/graph.ts`, `graphView.ts`; `engine/src/lib/graph.ts`).
+
+- **Kinds.** Cards are squares in one colour, pages about code (those below `code/`) dots in another, tags rings; a legend names those the site has. The colours are the variables `--graph-card` and `--graph-code`, which a site's stylesheet can set. `static/graph.json` has the positions of the cards (`cards`).
+- **Direction.** With the mouse on a node, arrows show what links to what. A relation with a type shows its direction always in a note's graph, and in the whole graph from one and a half times the zoom at which all is in view; one that reads the same both ways (*Contrasts with*) has no arrow. For this `typed` has a 1 at its end.
+- **Prominence.** In the whole graph a node is as large as many notes link to it; before, its own links counted too. About 36 notes and 12 tags are shown in full with their names at first, the rest as faint dots, and more the closer one is. Names that would cover each other are left out, the less prominent first. All nodes stay visible, and a note's own graph shows all in full.
+
+Measured as for C30: the CT-ML Wiki's graph rests after 5 s (7 before), Lenticulum.jl's after 6 s (11 before), a frame takes 71 and 90 ms (99 and 166 before), as fewer lines are drawn. The script is 9.1 KB, 0.8 KB more, loaded when the graph is opened.
+
+Checked: the CT-ML Wiki built, no address or link lost, every page's content the same; Chromium in both themes, on that build and with Lenticulum.jl's data in which some notes were marked as cards: at rest, the mouse on a node, zoomed, a node dragged, the small graph.
+Not checked: a machine with a GPU, Firefox, Safari, touch, a site with many cards, the other sites.
+
 C30 (Daniel, 2026-12-28): the graph of the whole site is faster (`engine/src/client/graph.ts`). Nearly all of its time went into drawing the lines, as one path of thousands that cross; each is now a path of its own. Lines and names outside the view are not drawn. A frame that took longer than a step of the layout makes up for the steps missed, up to four, so that the graph comes to rest as soon on a slow machine.
 
 Measured in Chromium without a GPU, a window of 1280 × 900 at two pixels a point:
