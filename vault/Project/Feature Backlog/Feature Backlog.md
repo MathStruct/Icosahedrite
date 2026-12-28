@@ -42,7 +42,7 @@ below, mark it done there or remove it.
 
 G4 is put off. G5 and C29 (2026-12-28) needed nothing open.
 
-E14, E11 and E12 (2026-12-28) can start; E13 waits for Sophia to say what a `.sph` file is ([[Backlog E Code and Markdown]]).
+E14, E11 and E12 (2026-12-28) can start; E13 waits for the first `.sph` files, Moonkale's B-121 ([[Backlog E Code and Markdown]]).
 
 ## Proposed order
 

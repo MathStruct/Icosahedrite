@@ -18,7 +18,7 @@ since 2026-12-26: the engine renders the docstring pages itself, with one search
 | E14 | A click on code named in a text, or on the place of a symbol or an excerpt, opens the source file at its line, highlighted, beside the page (the pane of D6); where there is no pane, as a page of its own | planned | — | high | nothing for a note; the file is loaded on the click, its size to be measured | now such a link leaves the site for GitHub, and the reader loses the text. Helps Julia and Lean at once |
 | E11 | Rust for the option `code`: items by module path, `///` and `//!` as docstrings | planned | — | high | nothing by itself; a page for each symbol named, as for Julia | Moonkale (700 files), instruments (232) and Sophia (142) have notes about Rust code that link to none of it |
 | E12 | TypeScript for the option `code`: exports by file, `/** … */` as docstrings | planned | — | medium | as E11 | this engine's own notes, mathstruct.org; Moonkale has 10 files |
-| E13 | sophialang's `.sph` files for the option `code`, and their highlighting | planned | a decision in Sophia on what a `.sph` file is | medium | as E11 | Sophia's own language, documented on its site |
+| E13 | sophialang's `.sph` files for the option `code`: definitions by the `namespace` of their file, and their highlighting | planned | the first `.sph` files (B-121 in Moonkale's backlog) | medium | as E11 | Sophia's own language, documented on its site; its form is specified, but no file is written yet |
 
 E2, the replacement of Documenter.jl, is done in the engine ([[Q-ADR-0023 The engine reads Documenter's pages]]); each repository switches by itself.
 E8, E9 and E10 are done too ([[Backlog Done 2026-12]]).
@@ -40,6 +40,10 @@ E8, E9 and E10 are done too ([[Backlog Done 2026-12]]).
 
 **E12, TypeScript.** There are no modules by name: a symbol is known by its file and its export. Proposed address: `code/<path without ending>/<name>`. The package `typescript` is only a development dependency of the engine; a reader from the text, as for the others, needs none.
 
-**E13, sophialang.** No repository here has a `.sph` file, and no note says what one is (looked for on 2026-12-28). Definitions are in Sophia's store and are *printed* in a profile, Julia's or Rust's (its SPEC-005); its lexer knows line comments, but docstrings are not described. So Sophia has to say first which profile a file is in and where its documentation stands. Until then `@file` can show regions and lines of such a file, without highlighting.
+**E13, sophialang.** What a `.sph` file is, is accepted (Daniel, 2026-12-26): *SPEC-012 Sophialang Source Files* in Moonkale, `sophia/vault/Specifications/`. It begins with `namespace std.list`, which gives its definitions their names; its place in a folder means nothing. The syntax is the Julia profile's (`function`, `data`, `end`, `#` comments), so much of the reader for Julia and Shiki's Julia grammar can probably serve; not tried. Open:
+
+- There is no file to test with (looked for on 2026-12-28): the sample and a first `std` in `sophia/lang/` are Moonkale's B-121, which waits for B-120.
+- SPEC-012 has comments but says nothing of docstrings, so which text documents a definition is to be settled in Sophia. Until then a page would have the signature only.
+- Generic functions with methods, and `struct`, have no form in text yet.
 
 Proposed order: E14, E11, E12, E13.
