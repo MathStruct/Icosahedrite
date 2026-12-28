@@ -4,6 +4,8 @@ The engine that builds every [MathStruct](https://mathstruct.org) site: a vault 
 small static site out. It is built on [Astro](https://astro.build) and named after the first natural
 quasicrystal.
 
+- [Documentation](https://mathstruct.org/Icosahedrite/Documentation/), built from `vault/Documentation/`: how
+  to make a site with it.
 - [MATHSTRUCT.md](MATHSTRUCT.md): what it does, which sites use it, and how a site uses it.
 - [Its own site](https://mathstruct.org/Icosahedrite/), built from `vault/`: where the work stands, the
   decisions and the backlog.

@@ -40,7 +40,7 @@ below, mark it done there or remove it.
 
 ## What depends on what
 
-G4 is put off.
+G4 is put off. G5 and C29 (2026-12-28) needed nothing open.
 
 ## Proposed order
 

@@ -54,6 +54,9 @@ break); every difference is meant or explained. Say which sites were built and w
 note, and done rows go to the month's `Backlog Done <yyyy-mm>.md`. A row moves to the done note
 with the commit that implements it.
 
+**Documentation.** `vault/Documentation/` is for the users of the engine. A change to syntax, options,
+frontmatter keys or what a reader can do changes it in the same commit.
+
 **Problems, decisions, specifications.** A defect that needs a decision or crosses several files
 gets a problem note (`QP-nnn`) and a line in the Problem Log. A choice between real options gets
 an ADR (`Q-ADR-nnnn`), `proposed` until Daniel accepts it. A contract other code or sites rely on

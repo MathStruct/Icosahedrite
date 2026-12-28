@@ -10,6 +10,10 @@ title: icosahedrite
 
 > Sources: original to this repository; [[Status]], [[Feature Backlog]].
 
+## Using it
+
+**[[Documentation/index|Documentation]]**: how to make a site with it, from the first page to the last option.
+
 ## Where to start
 
 - **[[Status]]**: where the work stands, what is next and what is open.
@@ -26,5 +30,5 @@ title: icosahedrite
 - **Measurements**: how the sites compare with those built by Quartz, from the
   [[Baseline 2026-12-17]] on.
 
-How a site uses the engine is in the repository's
+How the MathStruct sites use the engine is in the repository's
 [MATHSTRUCT.md](https://github.com/MathStruct/Icosahedrite/blob/main/MATHSTRUCT.md).

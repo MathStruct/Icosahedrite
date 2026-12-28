@@ -5,6 +5,12 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-28
+
+G5 (Daniel, 2026-12-28): a documentation for the users of the engine, [[Documentation/index|Documentation]], 16 pages in this vault: getting started, writing, publishing, all options and frontmatter keys, what the build's messages mean, how the engine works. What it shows is rendered by the engine on the page itself. `engine/test/documentation.test.ts` fails if an option or a colour is missing in it, or one is there that the engine does not have.
+
+C29, found by it: code is shown as it is written. Until now the step before parsing (`ofmText` in `engine/src/lib/transformers/ofm.ts`) also changed code: a callout's source had an empty `>` line more, `[[Note#A B]]` became `[[Note#a-b|A B]]`, text between two `%%` was gone, Mermaid's `%%{init}%%` too, and a `[[` in backticks in a table took the next cell with it. The pages of the CT-ML Wiki and Sophia are the same as before; five of Moonkale's changed, two with links in code, three with a table whose cells had run together. A Typst formula that fails is now reported by the build, as KaTeX's are.
+
 ## 2026-12-27
 
 D6 (Daniel, 2026-12-27: simple tabs, a split in the middle, side bars that can be made wider): with the option `panes`, a reader on a desktop (from 1200px) can read a second page beside the first ([[Q-ADR-0025 Pages beside the page]], accepted). A click with Alt on a link, or the button in the link's preview, opens its page in a tab of the right column, which then takes half of the width. A button beside the search shows the *statements*: the theorems, definitions and cards of the page and of those it links to, with those marked that the text in view links to. The lines at both side bars and at the pane can be moved (`engine/src/client/panes.ts`, `beside.ts`, `divider.ts`; `engine/src/styles/panes.css`). On for all MathStruct sites by the preset, each from its next build.
