@@ -29,15 +29,18 @@ const load = () => (data ??= fetch(`${base}static/graph.json`).then((response) =
 function colours(canvas: HTMLElement) {
   const probe = element("i")
   canvas.after(probe)
-  const read = (name: string) => {
-    probe.style.color = `var(--${name})`
+  const plain = (colour: string) => {
+    probe.style.color = colour
     return getComputedStyle(probe).color
   }
+  const read = (name: string) => plain(`var(--${name})`)
   const result = {
     note: read("gray"),
     here: read("dark"),
     tag: read("tertiary"),
     line: read("lightgray"),
+    // opaque: lines that are each see-through would add up where they cross
+    faint: plain("color-mix(in srgb, var(--lightgray) 30%, var(--light))"),
     active: read("gray"),
     paper: read("light"),
   }
@@ -83,17 +86,27 @@ function draw(
     context.translate(width / 2 + shift.x, height / 2 + shift.y)
     context.scale(zoom, zoom)
 
+    // what is in view, in the graph's measure
+    const left = (-width / 2 - shift.x) / zoom
+    const right = left + width / zoom
+    const top = (-height / 2 - shift.y) / zoom
+    const bottom = top + height / zoom
+
+    context.globalAlpha = 1
     context.lineWidth = 1 / zoom
     for (const active of [false, true]) {
-      context.beginPath()
+      if (active && !hovered) break
+      context.strokeStyle = active ? palette.active : hovered ? palette.faint : palette.line
       for (const { source, target } of links) {
         if (active !== (source === hovered || target === hovered)) continue
+        if (Math.max(source.x, target.x) < left || Math.min(source.x, target.x) > right) continue
+        if (Math.max(source.y, target.y) < top || Math.min(source.y, target.y) > bottom) continue
+        // each line a path of its own: one path of thousands that cross takes two to three times as long
+        context.beginPath()
         context.moveTo(source.x, source.y)
         context.lineTo(target.x, target.y)
+        context.stroke()
       }
-      context.globalAlpha = hovered && !active ? 0.3 : 1
-      context.strokeStyle = active ? palette.active : palette.line
-      context.stroke()
     }
     for (const node of nodes) {
       context.globalAlpha = hovered && whole && !near.has(node) ? 0.2 : 1
@@ -129,18 +142,31 @@ function draw(
     context.fillStyle = palette.here
     for (const node of nodes) {
       context.globalAlpha = node === hovered ? 1 : hovered ? visible * 0.3 : visible
+      // (a name is centred on its node, so one beside the view can reach into it)
+      const reach = (node.label.length * 11) / zoom
+      if (node.x + reach < left || node.x - reach > right) continue
+      if (node.y < top || node.y - radius(node) - 20 / zoom > bottom) continue
       if (context.globalAlpha)
         context.fillText(node.label, node.x, node.y - radius(node) - 4 / zoom)
     }
   }
   const repaint = () => (frame ||= requestAnimationFrame(paint))
 
+  let last = performance.now()
   const simulation = forceSimulation(nodes)
     .force("charge", forceManyBody().strength(-50))
     .force("center", forceCenter().strength(whole ? 0.2 : 0.3))
     .force("link", forceLink(links).distance(30))
     .force("collide", forceCollide<Node>(radius).iterations(3))
-    .on("tick", repaint)
+    .on("tick", () => {
+      // a frame is one step; one that took longer makes up for the steps missed, so that the graph
+      // comes to rest as soon on a slow machine
+      const now = performance.now()
+      const missed = Math.min(4, Math.round((now - last) / (1000 / 60)) - 1)
+      last = now
+      if (missed > 0) simulation.tick(missed)
+      repaint()
+    })
   if (whole) simulation.force("radial", forceRadial(Math.min(width, height) * 0.4).strength(0.2))
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) simulation.stop().tick(300)
 

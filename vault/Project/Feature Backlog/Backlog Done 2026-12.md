@@ -7,6 +7,20 @@
 
 ## 2026-12-28
 
+C30 (Daniel, 2026-12-28): the graph of the whole site is faster (`engine/src/client/graph.ts`). Nearly all of its time went into drawing the lines, as one path of thousands that cross; each is now a path of its own. Lines and names outside the view are not drawn. A frame that took longer than a step of the layout makes up for the steps missed, up to four, so that the graph comes to rest as soon on a slow machine.
+
+Measured in Chromium without a GPU, a window of 1280 × 900 at two pixels a point:
+
+| graph | until it rests | a frame while it moves (median) |
+| --- | --- | --- |
+| CT-ML Wiki (456 nodes, 5,179 lines) | 42 s before, 7 s now | 137 ms, 99 ms (now with the steps made up for) |
+| Lenticulum.jl (940 nodes, 8,016 lines) | more than 45 s, 11 s | 239 ms, 166 ms |
+
+The script is 0.2 KB larger (8.3 KB, loaded when the graph is opened). Rust was considered and would not help: the layout, all it could take over, is 4 and 8 ms of a frame.
+
+Checked: the CT-ML Wiki built, no address or link lost, every page's content the same; its graph at rest, with the mouse on a node and zoomed in looks as before. Lenticulum.jl's graph was tried with its data on that build.
+Not checked: a machine with a GPU, Firefox, Safari, touch, dragging a node, the dark theme, the other sites.
+
 G5 (Daniel, 2026-12-28): a documentation for the users of the engine, [[Documentation/index|Documentation]], 16 pages in this vault: getting started, writing, publishing, all options and frontmatter keys, what the build's messages mean, how the engine works. What it shows is rendered by the engine on the page itself. `engine/test/documentation.test.ts` fails if an option or a colour is missing in it, or one is there that the engine does not have.
 
 C29, found by it: code is shown as it is written. Until now the step before parsing (`ofmText` in `engine/src/lib/transformers/ofm.ts`) also changed code: a callout's source had an empty `>` line more, `[[Note#A B]]` became `[[Note#a-b|A B]]`, text between two `%%` was gone, Mermaid's `%%{init}%%` too, and a `[[` in backticks in a table took the next cell with it. The pages of the CT-ML Wiki and Sophia are the same as before; five of Moonkale's changed, two with links in code, three with a table whose cells had run together. A Typst formula that fails is now reported by the build, as KaTeX's are.
