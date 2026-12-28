@@ -24,9 +24,11 @@ document.addEventListener("pointerover", ({ target }) => {
 })
 document.addEventListener("keydown", ({ key }) => key === "Escape" && close())
 
-/** the block at `target` alone; nothing if it is a heading, which stands for all below it */
+/** the block at `target` alone; nothing if it is a heading, which stands for all below it, or a line of
+ * a source file */
 function blockOf(target: HTMLElement, title?: string): HTMLElement | undefined {
-  if (/^H\d$/.test(target.tagName) || target.matches("article, section")) return undefined
+  if (/^H\d$/.test(target.tagName) || target.matches("article, section, [data-line]"))
+    return undefined
   const block = target.closest(".theorem, details") ?? target
   const parts: Node[] = [block]
   if (block instanceof HTMLLIElement) {

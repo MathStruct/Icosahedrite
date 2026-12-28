@@ -23,9 +23,15 @@ Without `dir` the build fetches the repository itself, at `ref` if you name a br
 | `` `lens` ``, `` `lens(x)` `` | the page of that function, if the code has one of the name; if several, a list of them |
 | `` `Lenses.lens` `` | the one of that module |
 | ``[`lens`](@ref)`` | the same, as Documenter.jl writes it |
-| `` `src/lens.jl:42` `` | that line on GitHub, at the commit the site was built from |
+| `` `src/lens.jl:42` `` | that line of the file, as it was when the site was built |
 
 A function that a note names gets a page: signature, docstring, its place in the repository, and the notes that speak of it. If a name in backticks is not meant as code, list it: `plain: ["alpha"]`.
+
+## The source beside the text
+
+A click on such a link opens the page of the function, or the file at its line, **beside the text**, on a site with the option `panes` and a window at least 1200 pixels wide. With Ctrl (⌘) it opens in a new tab as any link does. Elsewhere it is an ordinary link.
+
+Each source file that something on the site links to has a page of its own, highlighted, with a link to it in the repository. These pages are not in the search or the graph. With `sourcePages: false` within `code` there are none, and the links lead to the repository.
 
 ## Show the code itself
 
@@ -34,7 +40,7 @@ A function that a note names gets a page: signature, docstring, its place in the
 ```
 ````
 
-shows the definition of `lens` as it is in the file today. After the `#` there can also be a region, between `# region: name` and `# endregion`, or lines, `#L10-L20`. For lines the build asks for a short hash, and warns when they are no longer the same.
+shows the definition of `lens` as it is in the file today, and below it a link to the place in the file. After the `#` there can also be a region, between `# region: name` and `# endregion`, or lines, `#L10-L20`. For lines the build asks for a short hash, and warns when they are no longer the same.
 
 ## Examples that run
 

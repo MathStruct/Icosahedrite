@@ -12,6 +12,7 @@ import type { SocialImage } from "./socialImage"
 import type { Learning } from "./items"
 import type { Programs } from "./programs"
 import type { SiteIndex } from "./siteIndex"
+import type { SourcePage } from "./sourcePages"
 
 /** a page with cards */
 export interface CardPage {
@@ -37,6 +38,8 @@ interface Live {
   cardPages: CardPage[]
   /** pairs of pages side by side (`compare.ts`) */
   comparisons: Comparison[]
+  /** the source files that have a page (`sourcePages.ts`) */
+  sources: SourcePage[]
   /** the cards for the search */
   cardNotes: IndexedNote[]
   /** the slugs of the translations */
@@ -72,6 +75,7 @@ export const live: Live = ((globalThis as Record<symbol, unknown>)[
   cardPages: [],
   cardNotes: [],
   comparisons: [],
+  sources: [],
   brokenLinks: [],
   missingAnchors: [],
   ambiguousLinks: [],

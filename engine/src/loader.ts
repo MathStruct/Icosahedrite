@@ -60,7 +60,10 @@ export function vaultLoader(site: SiteConfig): Loader {
         const vault = await readVault(site.vault, site.ignorePatterns)
         if (site.code) {
           code ??= await readCode(site.code, path.join(engineRoot, "node_modules/.code"))
-          addCode(vault, code, site.locale, (m) => logger.warn(m), site.code)
+          live.sources = addCode(vault, code, site.locale, (m) => logger.warn(m), {
+            sourcePages: true,
+            ...site.code,
+          })
         }
         const before = rendered
         const allSlugs = JSON.stringify(vault.slugs)
@@ -169,9 +172,11 @@ export function vaultLoader(site: SiteConfig): Loader {
             return { ...card, slug, file, aliases }
           }),
           edges,
-          [...pairs.map(compareSlug), ...ownPageFiles(site.pages).keys()].filter(
-            (slug) => !slug.includes("["),
-          ),
+          [
+            ...pairs.map(compareSlug),
+            ...ownPageFiles(site.pages).keys(),
+            ...live.sources.map(({ slug }) => slug),
+          ].filter((slug) => !slug.includes("[")),
         )
         const context: PageContext = {
           index,

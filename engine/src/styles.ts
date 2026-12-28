@@ -7,6 +7,7 @@ import mathCss from "./styles/math.css?url"
 import mermaidCss from "./styles/mermaid.css?url"
 import programsCss from "./styles/programs.css?url"
 import referencesCss from "./styles/references.css?url"
+import sourceCss from "./styles/source.css?url"
 import tabsCss from "./styles/tabs.css?url"
 import theoremsCss from "./styles/theorems.css?url"
 import tikzCss from "./styles/tikz.css?url"
@@ -19,6 +20,7 @@ export const stylesheets: Record<string, string[]> = {
   tikz: [tikzFontCss, tikzCss],
   code: [codeCss],
   highlighting: [codeCss],
+  source: [codeCss, sourceCss],
   mermaid: [mermaidCss],
   tabs: [tabsCss],
   callouts: [calloutsCss],

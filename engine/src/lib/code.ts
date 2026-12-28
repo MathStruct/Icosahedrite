@@ -30,6 +30,7 @@ import { addFormalizations } from "./formalizations"
 import { leanFiles, leanPage } from "./leanPages"
 import { slugifyFilePath } from "./path"
 import type { CodeOptions } from "./site"
+import { languageOf, sourceSlug, type SourcePage } from "./sourcePages"
 import { definitionsIn, type Definition } from "./sources"
 import { stringsFor } from "./strings"
 import type { Note, Vault } from "./vault"
@@ -46,6 +47,8 @@ export interface CodeIndex {
   named: ReadonlyMap<string, string[]>
   /** the first parts of the names of this code's own symbols */
   modules: ReadonlySet<string>
+  /** the files that something links to, if they have pages of their own (`sourcePages.ts`) */
+  linked?: Set<string>
 }
 
 const git = (dir: string, ...args: string[]) =>
@@ -98,9 +101,17 @@ export async function readCode(options: CodeOptions, cache: string): Promise<Cod
 }
 
 const encodePath = (file: string) => file.split("/").map(encodeURIComponent).join("/")
-const sourceUrl = (code: CodeIndex, file: string, line?: number, end?: number) =>
-  `${code.repo}/blob/${code.commit}/${encodePath(file)}` +
-  (line ? `#L${line}${end && end > line ? `-L${end}` : ""}` : "")
+const repositoryUrl = (code: CodeIndex, file: string) =>
+  `${code.repo}/blob/${code.commit}/${encodePath(file)}`
+/** where a file is shown: on its page (`sourcePages.ts`), or in the repository */
+function sourceUrl(code: CodeIndex, file: string, line?: number, end?: number): string {
+  if (code.linked && sourceSlug(file)) {
+    code.linked.add(file)
+    return `/source/${encodePath(file)}${line ? `#l${line}` : ""}`
+  }
+  const lines = line ? `#L${line}${end && end > line ? `-L${end}` : ""}` : ""
+  return repositoryUrl(code, file) + lines
+}
 
 const lastOf = (name: string) => name.split(".").at(-1)!
 /** a module's page is that of its folder */
@@ -183,12 +194,6 @@ function filesBeside(body: string, code: CodeIndex): (at: number) => string[] {
   }
 }
 
-const extensions: Record<string, string> = {
-  jl: "julia",
-  lean: "lean",
-  hs: "haskell",
-  py: "python",
-}
 const digest = (text: string) => createHash("sha1").update(text).digest("hex").slice(0, 8)
 
 /** a part of a file: a symbol, a region, lines, or all of it */
@@ -292,7 +297,7 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
     if (found.problem) warn(found.problem)
     const { text, file, line, end } = found
     const marks = /^\s*```/m.test(text) ? "~~~" : "```"
-    const language = extensions[path.posix.extname(file).slice(1)] ?? ""
+    const language = languageOf(file)
     const source = `[\`${file}:${line}\`](${sourceUrl(code, file, line, end)})`
     return [`${marks}${language}`, ...text.split("\n"), marks, "", source]
       .map((l) => (indent + l).trimEnd())
@@ -460,14 +465,22 @@ function moduleOf(file: string, code: CodeIndex): string | undefined {
   return names.find((name) => code.modules.has(name))
 }
 
-/** the vault's notes with links to the code, and a page for each symbol that they name */
+/**
+ * The vault's notes with links to the code, and a page for each symbol that they name; returns the pages
+ * of the source files that are linked to, with `sourcePages`.
+ */
 export function addCode(
   vault: Vault,
-  code: CodeIndex,
+  { ...code }: CodeIndex,
   locale: string,
   warn: (message: string) => void,
-  { plain = [], leanFiles: withFiles = false }: Pick<CodeOptions, "plain" | "leanFiles"> = {},
-): void {
+  {
+    plain = [],
+    leanFiles: withFiles = false,
+    sourcePages = false,
+  }: Pick<CodeOptions, "plain" | "leanFiles" | "sourcePages"> = {},
+): SourcePage[] {
+  if (sourcePages) code.linked = new Set()
   const used = new Set<string>()
   /** those that a note names with their module or as a link, which are in the graph */
   const linked = new Set<string>()
@@ -606,4 +619,8 @@ export function addCode(
     else vault.notes.push(page)
     slugs.add(page.slug)
   }
+  return [...(code.linked ?? [])].sort().map((file) => ({
+    ...{ slug: sourceSlug(file)!, file, text: code.files.get(file)! },
+    href: repositoryUrl(code, file),
+  }))
 }

@@ -25,6 +25,7 @@ The search can also look through other sites, if the option `searchSites` names 
 On sites with the option `panes`, this one among them, on a window at least 1200 pixels wide:
 
 - **Alt and a click** on a link opens the page beside the one you read. The button in a link's preview does the same.
+- **A click** on the name of a function or on a place in the code opens it there too, the file at its line.
 - What you open stays in tabs while you go from page to page, until you close the browser's tab.
 - **The button beside the search** lists the theorems, definitions and cards of this page and of those it links to. Those that the text in view links to are marked.
 - The edges between the columns can be moved.

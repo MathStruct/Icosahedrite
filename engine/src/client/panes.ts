@@ -1,10 +1,10 @@
 /**
  * The columns that can be made wider, and what opens a page beside the one that is read: a click
- * with Alt on a link, the button in a link's preview, the button beside the search. The pane itself
+ * with Alt on a link, one on a name or place of code in the text, the button in a link's preview, the button beside the search. The pane itself
  * is `beside.ts`, loaded when it is first open.
  */
 import { movable } from "./divider"
-import { filePattern } from "./dom"
+import { base, filePattern } from "./dom"
 
 const root = document.documentElement
 const button = document.querySelector<HTMLElement>("[data-action=beside]")!
@@ -49,17 +49,31 @@ document.addEventListener("beside", (event) => {
 document.addEventListener("click", (event) => {
   const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]")
   if (!link || !wide.matches || event.defaultPrevented) return
+  const elsewhere = event.ctrlKey || event.metaKey || event.shiftKey
   // a link in the pane leads on in the pane, but one to the page that is read, or to be read
   const inside =
     link.closest(".pane") &&
     !link.matches(".as-page") &&
     link.pathname !== location.pathname &&
-    !(event.ctrlKey || event.metaKey || event.shiftKey)
+    !elsewhere
+  // code that a text names is read beside the text (E14)
+  const isCode =
+    !elsewhere &&
+    link.closest(".center article") &&
+    document.querySelector(".pane[data-code]") &&
+    link.pathname !== location.pathname &&
+    /^(code|source)\//.test(link.pathname.slice(base.length))
   const isPage =
     /^https?:/.test(link.protocol) &&
     link.origin === location.origin &&
     !filePattern.test(link.pathname)
-  if (!isPage || !(inside || event.altKey)) return
+  if (!isPage || !(inside || isCode || event.altKey)) return
   event.preventDefault()
-  beside().then(({ open }) => open(link.href))
+  beside().then(({ open }) => {
+    // the text gets narrower and its lines break elsewhere: the link stays where it was
+    const { top } = link.getBoundingClientRect()
+    open(link.href)
+    if (link.closest(".center"))
+      scrollBy({ top: link.getBoundingClientRect().top - top, behavior: "instant" })
+  })
 })

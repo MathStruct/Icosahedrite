@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { addCode, codeIndex, excerpt, linkCode, symbolOf } from "../src/lib/code"
 import { docMarkdown } from "../src/lib/documenter"
 import { slugIndex } from "../src/lib/path"
+import { sourceHtml, sourceSlug } from "../src/lib/sourcePages"
 import { definitionsIn, juliaBlocks, maskJulia } from "../src/lib/sources"
 import { buildTree, explorerTree } from "../src/lib/tree"
 import { parseNote, type Vault } from "../src/lib/vault"
@@ -292,4 +293,52 @@ test("a symbol that is named gets a page, others none", () => {
   assert.match(page, /^function · defined in \[`src\/lens\.jl:7`\]\(https:.*#L7-L11\)/)
   assert.match(page, /see \[`Pair`\]\(\/code\/Len\/Pair\) and \[`K`\]\(https:/)
   assert.match(page, /- `lens\(x::Int\)` \[`src\/lens\.jl:13`\]/)
+})
+
+test("with `sourcePages`, places in the code lead to a page of the file, and only linked files have one", () => {
+  const notes = [
+    parseNote(
+      "A.md",
+      "`Len.lens` `src/lens.jl:18-21` `data/x.json`\n\n```@file src/lens.jl#Pair\n```\n",
+    ),
+  ]
+  const vault: Vault = {
+    ...{ dir: "/v", notes, cards: [], problems: [], slugs: ["A"], collisions: [] },
+    index: slugIndex(["A"]),
+  }
+  const code = codeIndex(new Map([...files, ["data/x.json", "{}"]]), place)
+  const sources = addCode(vault, code, "en", assert.fail, { sourcePages: true })
+  const { body } = vault.notes[0]
+  assert.match(body, /\[`src\/lens\.jl:18-21`\]\(\/source\/src\/lens\.jl#l18\)/)
+  assert.match(body, /```\n\n\[`src\/lens\.jl:18`\]\(\/source\/src\/lens\.jl#l18\)/)
+  // `x.json` below the site would be a file
+  assert.match(body, /\[`data\/x\.json`\]\(https:/)
+  assert.match(
+    vault.notes[1].body,
+    /^function · defined in \[`src\/lens\.jl:7`\]\(\/source\/src\/lens\.jl#l7\)/,
+  )
+  assert.deepEqual(
+    sources.map(({ slug, href }) => [slug, href]),
+    [
+      // `K`, to which the docstring leads, is there
+      ["source/src/Len.jl", "https://github.com/o/r/blob/abc/src/Len.jl"],
+      ["source/src/lens.jl", "https://github.com/o/r/blob/abc/src/lens.jl"],
+    ],
+  )
+  assert.deepEqual(addCode({ ...vault, notes: [] }, code, "en", assert.fail), [])
+})
+
+test("a source file's lines are numbered from 1, escaped, and coloured by class", async () => {
+  const html = await sourceHtml({ file: "a.jl", text: '# a < b\r\n\r\nx = "é"\r\n' })
+  assert.deepEqual(html.match(/id="l\d+"/g), ['id="l1"', 'id="l2"', 'id="l3"'])
+  assert.match(html, /<span data-line id="l1"><b class="s\w{12}"># a &lt; b<\/b><\/span>\n/)
+  assert.match(html, /^<style>\.s\w{12}\{color:light-dark\(#616A74,#7D8590\)\}/)
+  assert.ok(!html.includes("style="))
+  // a language that is not known is shown as it is
+  assert.match(
+    await sourceHtml({ file: "a.sph", text: "namespace a" }),
+    /^<pre class="source"><code data-language="text"[^>]*><span data-line id="l1">namespace a</,
+  )
+  assert.equal(sourceSlug("b/c d.ts"), "source/b/c-d.ts")
+  assert.equal(sourceSlug("b/c.json"), undefined)
 })

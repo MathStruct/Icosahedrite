@@ -61,9 +61,11 @@ interface Props {
   isListing?: boolean
   /** needs the width of the right column */
   isWide?: boolean
+  /** the page of a source file, which is not for search engines */
+  isSource?: boolean
 }
 
-const { title, slug, note, isListing = false, isWide = false } = Astro.props
+const { title, slug, note, isListing = false, isWide = false, isSource = false } = Astro.props
 const site = loadSite()
 const { base } = splitBaseUrl(site.baseUrl)
 const shell = await siteShell()
@@ -104,7 +106,7 @@ const description =
 const social = frontmatter.socialDescription
 const ogDescription = typeof social === "string" ? social : description
 // the one of a page's addresses that search engines show; a preview of a branch is not to be found
-const canonical = slug !== "404" && !site.branch && absoluteUrl(slug, site.baseUrl)
+const canonical = slug !== "404" && !site.branch && !isSource && absoluteUrl(slug, site.baseUrl)
 const fullTitle = title + site.pageTitleSuffix
 const commentsOff = frontmatter.comments === false || frontmatter.comments === "false"
 // the page a mouse rests on is fetched before the click, where the browser can (Q-ADR-0006)
@@ -141,7 +143,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:image" content={absoluteUrl(ogImage, site.baseUrl)} />
     <meta name="twitter:card" content="summary_large_image" />
-    {site.branch && <meta name="robots" content="noindex" />}
+    {(site.branch || isSource) && <meta name="robots" content="noindex" />}
     <meta name="generator" content="icosahedrite" />
     <link rel="icon" href={`${base}/static/icon.png`} />
     {
@@ -242,6 +244,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
             site.commentsEnabled &&
             slug !== "404" &&
             !slug.startsWith("tags/") &&
+            !isSource &&
             !commentsOff && <Comments {...site.comments} />
         }
       </main>

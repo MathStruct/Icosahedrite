@@ -68,7 +68,12 @@ export async function show(tab: string, anchor = "") {
     const target = anchor && box.querySelector<HTMLElement>(`[data-id="${CSS.escape(anchor)}"]`)
     if (target) {
       target.closest("details")?.setAttribute("open", "")
-      pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 16
+      box.querySelector(".target")?.classList.remove("target")
+      target.classList.add("target")
+      // above a line of code, some of those before it
+      const above = target.matches("[data-line]") ? 100 : 16
+      pane.scrollTop +=
+        target.getBoundingClientRect().top - pane.getBoundingClientRect().top - above
     } else pane.scrollTop = places.get(tab) ?? 0
   } catch (error) {
     contents.delete(tab)

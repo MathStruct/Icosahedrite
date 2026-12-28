@@ -39,6 +39,7 @@ Paths are from `site.config.ts`, if nothing else is said.
 | `ref` | the repository's main branch | the branch, tag or commit to fetch |
 | `plain` | `[]` | names that never become links |
 | `leanFiles` | `false` | a page for each Lean file |
+| `sourcePages` | `true` | links to places in the code lead to a page with the file; `false`: to the repository |
 
 `examples` is an object with `julia`, itself an object:
 

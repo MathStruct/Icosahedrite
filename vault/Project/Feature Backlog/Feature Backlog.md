@@ -42,7 +42,7 @@ below, mark it done there or remove it.
 
 G4 is put off. G5 and C29 (2026-12-28) needed nothing open.
 
-E14, E11 and E12 (2026-12-28) can start; E13 waits for the first `.sph` files, Moonkale's B-121 ([[Backlog E Code and Markdown]]).
+E11 and E12 (2026-12-28) can start; E13 waits for the first `.sph` files, Moonkale's B-121 ([[Backlog E Code and Markdown]]).
 
 ## Proposed order
 
@@ -61,7 +61,7 @@ collections and a pass, not as template rewrites.
 | 1 parity | (C10, C11 and C13 are done) | the sites build with the engine; `tools/parity.ts compare` green in CI |
 | 2 index and math | (all done; the fonts are cut by C17) | shared macros, theorems, one index in two passes |
 | 3 typed graph and split layout | (all done) | cards and page edges, split frame, card rail, branch previews and comparisons |
-| 4 code | (all done; E11 to E14, asked for later, are open) | symbol index both ways, anchored includes, symbols in the graph |
+| 4 code | (all done; E11 to E13, asked for later, are open) | symbol index both ways, anchored includes, symbols in the graph |
 | 5 polish and deferred | (all done) | pages beside the page, Documenter.jl replaced, names and statements linked to their code |
 
 C24 to C27 (2026-12-26) come from the review of Quartz 5 ([[Quartz 5 Reviewed]]) and had no phase; all are done.

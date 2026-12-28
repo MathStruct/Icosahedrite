@@ -13,6 +13,10 @@ const instead: Record<string, string> = {
   "--shiki-dark:#6A737D": "--shiki-dark:#7D8590",
 }
 
+/** the colour of a theme, or the one that stands in for it */
+export const readable = (theme: "light" | "dark", colour: string) =>
+  (instead[`--shiki-${theme}:${colour.toUpperCase()}`] ?? colour).split(":").at(-1)!
+
 export function rehypeCodeContrast() {
   return (tree: Hast) => {
     visit(tree, "element", ({ properties }) => {
