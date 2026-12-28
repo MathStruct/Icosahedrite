@@ -23,7 +23,8 @@ function load(url: string): Promise<Document> {
 const nameOf = (href: string) => href.split("/").at(-1)!.split(".").slice(0, -2).join(".")
 
 /**
- * A copy of the page's heading and article, and the element with the id `anchor` in it. The
+ * A copy of the page's heading and article, its ids as `data-id`, and the element that had the id
+ * `anchor`. The
  * stylesheets the page has and this one lacks (formulas, code, …) are added first.
  */
 export async function pageContent(url: string, anchor = "") {
@@ -43,6 +44,9 @@ export async function pageContent(url: string, anchor = "") {
   for (const link of content.querySelectorAll('a[href^="#"]'))
     link.setAttribute("href", url + link.getAttribute("href"))
   // the ids are this page's; those in a drawing are what its parts refer to
-  for (const node of content.querySelectorAll("[id]:not(svg, svg *)")) node.removeAttribute("id")
+  for (const node of content.querySelectorAll<HTMLElement>("[id]:not(svg, svg *)")) {
+    node.dataset.id = node.id
+    node.removeAttribute("id")
+  }
   return { content, target }
 }

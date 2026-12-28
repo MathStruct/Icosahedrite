@@ -1,0 +1,54 @@
+---
+/**
+ * What the right column needs to show another page beside the one that is read (D6): its tabs, the
+ * pane, and the lines that make the columns wider. `src/client/panes.ts` is its script; without
+ * scripts nothing of it is shown.
+ */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  locale: string
+  /** the right column has something of the page's own */
+  hasPage: boolean
+}
+
+const strings = stringsFor(Astro.props.locale)
+const line = {
+  class: "divider",
+  role: "separator",
+  tabindex: "0",
+  "aria-orientation": "vertical",
+  "aria-label": strings.columnWidth,
+} as const
+---
+
+<div {...line} data-name="right" data-side="right" data-range="14 35"></div>
+<div {...line} data-name="pane" data-side="right" data-range="25 65"></div>
+<nav class="pane-tabs" aria-label={strings.beside} data-close={strings.close}>
+  {
+    Astro.props.hasPage && (
+      <button type="button" data-tab="page">
+        {strings.thisPage}
+      </button>
+    )
+  }
+  <button type="button" data-tab="statements">{strings.statements}</button>
+  <span class="opened"></span>
+  <button type="button" class="close" data-close="all" aria-label={strings.close}></button>
+</nav>
+<section
+  class="pane"
+  tabindex="0"
+  aria-label={strings.beside}
+  data-here={strings.onThisPage}
+  data-none={strings.noStatements}
+  data-hint={strings.besideHint}
+>
+</section>
+<template id="open-beside">
+  <button type="button" class="open-beside">{strings.openBeside}</button>
+</template>
+
+<script>
+  import "../client/panes"
+</script>

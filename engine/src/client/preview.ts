@@ -3,7 +3,7 @@
  * theorem, reference or other block of it that the link names.
  */
 import previewCss from "../styles/preview.css?url"
-import { addStylesheet, element } from "./dom"
+import { addStylesheet, element, filePattern } from "./dom"
 import { pageContent } from "./pageContent"
 
 const margin = 8
@@ -47,7 +47,7 @@ function blockOf(target: HTMLElement, title?: string): HTMLElement | undefined {
 async function contentOf(
   url: URL,
 ): Promise<{ content: Node; target: HTMLElement | null } | undefined> {
-  const file = url.pathname.match(/\.(?:(png|jpe?g|gif|svg|webp|avif)|pdf|zip|csv|txt|mp4|webm)$/i)
+  const file = url.pathname.match(filePattern)
   if (file) {
     const image = file[1] && element("img", { src: url.href, alt: "" })
     return image ? { content: image, target: null } : undefined
@@ -75,6 +75,15 @@ export async function preview(link: HTMLAnchorElement, x: number, y: number) {
 
   page.target?.closest("details")?.setAttribute("open", "")
   const box = element("div", { class: "preview", popover: "manual" }, page.content)
+  // with the option `panes`
+  const beside = document.querySelector<HTMLTemplateElement>("#open-beside")
+  if (beside && !filePattern.test(url.pathname)) {
+    box.prepend(beside.content.cloneNode(true))
+    box.querySelector<HTMLElement>(".open-beside")!.onclick = () => {
+      document.dispatchEvent(new CustomEvent("beside", { detail: link.href }))
+      close()
+    }
+  }
   document.body.append(box)
   box.showPopover()
   // a link may be broken over lines: at the part under the mouse

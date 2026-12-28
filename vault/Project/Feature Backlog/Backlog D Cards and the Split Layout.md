@@ -42,11 +42,9 @@ A functor $F : \mathcal{C} \to \mathcal{D}$ preserves identities and composition
 - Incoming edges are grouped by type ("referenced by 3 cards as an example of").
 - The split frame is CSS (two columns, order by `layout: side-right`), printable without JS; one
   draggable divider (~30 lines, desktop only) sets `flex-basis` and stores one ratio per path in
-  `localStorage`. Tabs, tear-out windows, docking and libraries (Dockview, Golden Layout) are
-  deferred (D6).
+  `localStorage`. Tabs and other pages beside the text are D6 ([[Q-ADR-0025 Pages beside the page]]), without a library;
+  tear-out windows and docking are left out.
 - Open configuration: the default right pane per site (per page overridable), the default ratio,
   independently scrolling panes.
 
-| id | feature | status | needs | priority | cost | why |
-|---|---|---|---|---|---|---|
-| D6 | Several panes in a VS Code-like arrangement | proposed | D4 | low | 30–50 KB library, lazy, or ~4 KB custom (expectation) | deferred: only if D4 and D5 prove too little |
+No row is open.

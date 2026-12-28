@@ -94,6 +94,9 @@ export interface Options {
   /** show the cards and pages that a page has a typed edge to beside it, wide enough to read, and
    * not only their names; a page says so itself with `layout: split` or `layout: plain` (default false) */
   split: boolean
+  /** let a reader on a desktop make the columns beside a page wider, and open other pages, and the
+   * theorems, definitions and cards that belong to the page, beside it (default false) */
+  panes: boolean
   /** how many notes a page names that belong with it by the links and tags they share, and have no
    * link to it (default 0) */
   related: number
@@ -210,6 +213,7 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   rss: true,
   feeds: [],
   split: false,
+  panes: false,
   related: 0,
   socialImages: false,
   statuses: ["stub", "growing", "evergreen"],
@@ -303,6 +307,7 @@ const checks: Record<keyof Options, Check> = {
       Array.isArray(v) && v.every((f) => typeof f === "string" && /^#[^/#].*|^[^/#].*\/$/.test(f)),
   ],
   split: flag,
+  panes: flag,
   related: [
     "a number from 0 to 20",
     (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 20,

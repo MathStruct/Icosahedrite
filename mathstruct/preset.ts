@@ -13,6 +13,8 @@ export default {
     clef: { ...wordmark, image: "wordmark-clef.svg", size: [73, 18.8] },
   },
   wordmark: "integral",
+  // other pages beside the one that is read (Q-ADR-0025)
+  panes: true,
   // the sites whose search index is that of this engine
   searchSites: [
     { name: "MathStruct", url: "mathstruct.org" },

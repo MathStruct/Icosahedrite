@@ -7,8 +7,11 @@ import { stringsFor } from "../lib/strings"
 
 interface Props {
   locale: string
+  /** the page can have another one beside it (`Panes.astro`) */
+  hasPanes: boolean
 }
 
+const { hasPanes } = Astro.props
 const strings = stringsFor(Astro.props.locale)
 ---
 
@@ -28,6 +31,19 @@ const strings = stringsFor(Astro.props.locale)
   >
     <i></i>
   </button>
+  {
+    hasPanes && (
+      <button
+        type="button"
+        class="beside"
+        data-action="beside"
+        aria-label={strings.beside}
+        title={strings.beside}
+      >
+        <i />
+      </button>
+    )
+  }
 </div>
 
 <style is:global>
