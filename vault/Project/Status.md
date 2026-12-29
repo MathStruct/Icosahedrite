@@ -20,12 +20,14 @@ Checked for E7: the CT-ML Wiki, LenticulumLM and Sophia built with `main` and wi
 | branch | state |
 |---|---|
 | `main` | what the sites build from (FiniteFields, wiki-template and Moonkale: from a commit of it) |
-| `claude/sharp-cannon-8yw2cq` | C30 (pull request 59) |
-| `claude/graph-kinds-direction-zoom` | C31, on top of C30 (pull request 60) |
+| `claude/graph-kinds-direction-zoom` | C31 (pull request 60) |
 | `claude/source-beside-page` | E14, on top of C31 (pull request 61) |
 
 ## Done last
 
+- C32 ([[Backlog Done 2026-12]]): the language of a page is chosen at its upper right, with the option `languages`. Lenticulum.jl's branch
+  `claude/sharp-cannon-8yw2cq` uses it; it must be merged after this one, since its build fails with an engine that does not know the option.
+  [[Q-ADR-0027 The chosen language is kept in the browser]] is proposed.
 - C2 ([[Backlog Done 2026-12]], [[Q-ADR-0010 Proofs, hints and solutions fold]]): proofs, hints and solutions fold, exercises are
   numbered and linked to as theorems are. No note uses them yet.
 - C1 ([[Backlog Done 2026-12]], [[Q-ADR-0009 Theorems are callouts with an id]]): theorems with a number, and links that name them. The CT-ML Wiki (78)

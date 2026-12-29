@@ -138,4 +138,8 @@ All else in the folder is published, also a file that no note uses: pictures, PD
 
 ## Translations
 
-`Note.zh.md` beside `Note.md` is its Chinese translation. Each links to the other under its title. A translation is reached only so: it is not in the search, the graph or the lists. Chinese is the only language that can be used in this way today. The whole interface can be English, German or Chinese by the option `locale`.
+`Note.de.md` beside `Note.md` is its German translation, `Note.zh.md` its Chinese one (`Note.en.md` an English one, on a site in another language). `title` in its frontmatter is its title; without one it has the original's file name. In its text, links are written as in the original and lead to the translations of their targets, where there are some. A translation is not in the search, the graph or the lists.
+
+A page with translations has the languages at its upper right. With the option `languages` ([[Site Options]]) every note has them, and a language it is not translated into leads to the original. The choice is kept in the browser, for all sites at the same address: a page that has a translation into the chosen language opens in it, any other in the original, with a line that says so. A link to a place on a page (`#…`) always opens the page it names, since the headings of a translation are others.
+
+The interface around a translation is in its language; that of the site is set by the option `locale`.
