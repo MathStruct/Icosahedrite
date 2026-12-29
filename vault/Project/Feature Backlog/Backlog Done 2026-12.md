@@ -5,6 +5,22 @@
 
 > Sources: original to this repository; the notes and tools named in each entry.
 
+## 2026-12-29
+
+C33 (Daniel, 2026-12-29): the columns beside a page fold (`engine/src/components/FoldBar.astro`, `engine/src/client/page.ts`, `engine/src/styles/layout.css`). Each has a button at its top that makes it a strip with that button alone, the right one from 1200px, the left one from 801; the browser keeps it for every page and site. The text stays as wide as it can be otherwise, in the middle. A page opened beside the text (`panes`) shows also where the right column is folded.
+
+- The reader mode is gone: it hid both columns, but showed the one the mouse or the keyboard was in, which after the click on its button was the left. Both columns folded are what it was for.
+- The columns begin at the top of the window, 4.5rem higher than before.
+- The word in the search field is in its middle. Where the column is made too narrow for it, the field is a round button with the icon.
+
+Checked: Chromium at 1920, 1400, 1300, 1000 and 390px: folding, a reload, the search by its key, the pane, the narrowest left column, a table wider than the text, two pages side by side, dark, print, no scripts; the CT-ML Wiki built with `main` and with this: no address lost, no link newly broken, 0.2 KB more script and data in the browser.
+Not checked: Firefox, Safari, a screen reader, a page with `split`, the other sites.
+
+C32 (Daniel, 2026-12-29): a reader chooses the language of a page at its upper right, and the choice is kept ([[Q-ADR-0027 The chosen language is kept in the browser]], accepted; `engine/src/lib/languages.ts`, `engine/src/components/LanguageSwitch.astro`). Translations may be German and English as well as Chinese (`Note.de.md`). With the new option `languages` every note offers them, and one that is not translated is shown in the original, with a line that says so. The choice on a site in another language no longer calls the original English. For Lenticulum.jl, whose Chinese notes stood in a folder of their own; there they now stand beside their originals.
+
+Checked: Lenticulum.jl with its notes moved, mathstruct.org and the CT-ML Wiki built with and without the change: no address lost, no link newly broken; the last two have the same content on every page. At most 8.2 KB of script on a page of the wiki, of a budget of 10. In Chromium on Lenticulum.jl: each choice, the fallback, a reload, a link with `#…`, the old addresses, a phone's width, no JavaScript.
+Not checked: Firefox, Safari, a screen reader, a site with German translations, a site whose own language is not English, the other sites.
+
 ## 2026-12-28
 
 E11 (Daniel, 2026-12-28): the option `code` reads Rust (`engine/src/lib/rust.ts`). Functions, methods, types, traits, constants, macros and modules by crate, with their doc comments; the crates come from `Cargo.toml`, the modules from `mod` and `#[path]`. `` `Store::open` `` and `` `store::Store::open` `` lead to an item also where a crate gives it on from another module; a variant or field leads to its enum or struct, which is shown whole. A plain word, `` `open` ``, is a name only near the file that defines it. Rules: [[Notes about Code#Rust]].
@@ -49,11 +65,6 @@ Not checked: a machine with a GPU, Firefox, Safari, touch, dragging a node, the 
 G5 (Daniel, 2026-12-28): a documentation for the users of the engine, [[Documentation/index|Documentation]], 16 pages in this vault: getting started, writing, publishing, all options and frontmatter keys, what the build's messages mean, how the engine works. What it shows is rendered by the engine on the page itself. `engine/test/documentation.test.ts` fails if an option or a colour is missing in it, or one is there that the engine does not have.
 
 C29, found by it: code is shown as it is written. Until now the step before parsing (`ofmText` in `engine/src/lib/transformers/ofm.ts`) also changed code: a callout's source had an empty `>` line more, `[[Note#A B]]` became `[[Note#a-b|A B]]`, text between two `%%` was gone, Mermaid's `%%{init}%%` too, and a `[[` in backticks in a table took the next cell with it. The pages of the CT-ML Wiki and Sophia are the same as before; five of Moonkale's changed, two with links in code, three with a table whose cells had run together. A Typst formula that fails is now reported by the build, as KaTeX's are.
-
-C32 (Daniel, 2026-12-29): a reader chooses the language of a page at its upper right, and the choice is kept ([[Q-ADR-0027 The chosen language is kept in the browser]], proposed; `engine/src/lib/languages.ts`, `engine/src/components/LanguageSwitch.astro`). Translations may be German and English as well as Chinese (`Note.de.md`). With the new option `languages` every note offers them, and one that is not translated is shown in the original, with a line that says so. The choice on a site in another language no longer calls the original English. For Lenticulum.jl, whose Chinese notes stood in a folder of their own; there they now stand beside their originals.
-
-Checked: Lenticulum.jl with its notes moved, mathstruct.org and the CT-ML Wiki built with and without the change: no address lost, no link newly broken; the last two have the same content on every page. At most 8.2 KB of script on a page of the wiki, of a budget of 10. In Chromium on Lenticulum.jl: each choice, the fallback, a reload, a link with `#…`, the old addresses, a phone's width, no JavaScript.
-Not checked: Firefox, Safari, a screen reader, a site with German translations, a site whose own language is not English, the other sites.
 
 ## 2026-12-27
 

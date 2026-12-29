@@ -127,7 +127,7 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 
 ### §6 Client features and the size budget
 
-Features a reader has today: light/dark mode (remembered), reader mode, full-text search across
+Features a reader has today: light/dark mode (remembered), columns that fold (remembered; the reader mode until C33), full-text search across
 this site and `searchSites`, link previews on hover, local and global graph, file explorer, table of
 contents with the current heading marked, backlinks, recent notes, callout folding, copy buttons
 on code, Mermaid diagrams, giscus comments, navigation without full reloads. Formulas

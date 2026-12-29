@@ -1,15 +1,25 @@
 /**
- * The script of every page: the theme and reader buttons, the current headings in the table of
- * contents, the bar of a phone that makes room for the text, and what opens the search, the graph and the previews, whose own scripts load on first
+ * The script of every page: the buttons for the theme and for folding the columns, the current
+ * headings in the table of contents, the bar of a phone that makes room for the text, and what opens the search, the graph and the previews, whose own scripts load on first
  * use.
  */
-import { applyChoices, readerKey, themeKey } from "./choices"
+import { applyChoices, foldKey, themeKey } from "./choices"
 import { themeOf } from "../lib/theme"
 
 const root = document.documentElement
 
 const openSearch = (start = "") => import("./search").then(({ open }) => open(start))
 const openGraph = () => import("./graph").then(({ openSite }) => openSite())
+
+function fold(side: "left" | "right") {
+  const key = foldKey(side)
+  if (localStorage.getItem(key)) localStorage.removeItem(key)
+  else localStorage.setItem(key, "on")
+  applyChoices()
+  // a list that was not shown could not scroll to the page
+  if (side === "left")
+    document.querySelector(".explorer [aria-current]")?.scrollIntoView({ block: "nearest" })
+}
 
 const actions: Record<string, () => unknown> = {
   search: () => openSearch(),
@@ -22,12 +32,11 @@ const actions: Record<string, () => unknown> = {
     applyChoices()
     document.dispatchEvent(new Event("themechange"))
   },
-  reader() {
-    if (sessionStorage.getItem(readerKey)) sessionStorage.removeItem(readerKey)
-    else sessionStorage.setItem(readerKey, "on")
-    applyChoices()
-  },
+  left: () => fold("left"),
+  right: () => fold("right"),
 }
+// which columns are folded, for the buttons
+applyChoices()
 document.addEventListener("click", ({ target }) => {
   const button = target instanceof Element && target.closest<HTMLElement>("button[data-action]")
   if (button) actions[button.dataset.action!]?.()

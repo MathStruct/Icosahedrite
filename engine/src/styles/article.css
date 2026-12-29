@@ -109,7 +109,7 @@ article {
     /* one too wide for the column goes on over the right bar, up to the window's edge */
     .page:not(.split, .compares) article > & {
       @media (min-width: 1200.02px) {
-        --page: min(1500px, 100vw);
+        --page: min(var(--width), 100vw);
         --column: calc(var(--page) - var(--left-column) - var(--right-column) - 10px);
         position: relative;
         z-index: 1;

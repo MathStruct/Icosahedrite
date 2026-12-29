@@ -1,6 +1,6 @@
 ---
 /**
- * Search, light or dark, reader mode: buttons whose script is `src/client/page.ts`. Without
+ * Search, light or dark: buttons whose script is `src/client/page.ts`. Without
  * scripts they are not shown.
  */
 import { stringsFor } from "../lib/strings"
@@ -16,19 +16,16 @@ const strings = stringsFor(Astro.props.locale)
 ---
 
 <div class="controls">
-  <button type="button" class="search-button" data-action="search" aria-keyshortcuts="Control+K">
+  <button
+    type="button"
+    class="search-button"
+    data-action="search"
+    aria-label={strings.search}
+    aria-keyshortcuts="Control+K"
+  >
     <i></i><span>{strings.search}</span>
   </button>
   <button type="button" class="theme" data-action="theme" aria-label={strings.theme} title={strings.theme}>
-    <i></i>
-  </button>
-  <button
-    type="button"
-    class="reader"
-    data-action="reader"
-    aria-label={strings.readerMode}
-    title={strings.readerMode}
-  >
     <i></i>
   </button>
   {
@@ -52,6 +49,10 @@ const strings = stringsFor(Astro.props.locale)
     gap: 0.5rem;
     @media (scripting: none) {
       display: none;
+    }
+    @media (min-width: 801px) {
+      flex-wrap: wrap;
+      container: controls / inline-size;
     }
     @media (max-width: 800px) {
       margin-left: auto;
@@ -83,42 +84,24 @@ const strings = stringsFor(Astro.props.locale)
     }
     .search-button {
       --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='6.5'/%3E%3Cpath d='m13.5 13.5 5 5'/%3E%3C/svg%3E");
-      @media (min-width: 801px) {
-        flex: 1;
-        justify-content: start;
-        gap: 0.6rem;
-        padding: 0 0.9rem;
-      }
-      @media (max-width: 800px) {
-        span {
-          display: none;
-        }
-      }
       span {
+        display: none;
         font: 0.9rem var(--bodyFont);
         color: var(--tertiary);
+      }
+      /* the word in the middle of the field; where it has no room, the icon alone */
+      @container controls (min-width: 14rem) {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        padding: 0 0.9rem;
+        span {
+          display: block;
+        }
       }
     }
     .theme {
       --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M10 2a8 8 0 0 1 0 16z'/%3E%3C/svg%3E");
-    }
-    .reader {
-      --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M10 5C8 3.3 5 3 1.5 3v13c3.5 0 6.5.3 8.5 2 2-1.7 5-2 8.5-2V3C15 3 12 3.3 10 5zm0 0v13'/%3E%3C/svg%3E");
-      @media (max-width: 800px) {
-        display: none;
-      }
-    }
-  }
-
-  /* reader mode: the columns beside the page show when they are wanted */
-  :root[reader-mode] .sidebar {
-    @media (min-width: 801px) {
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      &:hover,
-      &:focus-within {
-        opacity: 1;
-      }
     }
   }
 </style>

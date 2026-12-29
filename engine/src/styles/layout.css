@@ -6,7 +6,10 @@
   /* the option `panes` lets a reader move them (`src/client/panes.ts`) */
   --left-column: var(--left, 320px);
   --right-column: var(--right, 320px);
-  max-width: 1500px;
+  /* the text gets no wider by a column that is folded (`components/FoldBar.astro`) */
+  --folded: 3.5rem;
+  --width: calc(1500px - var(--less-left, 0px) - var(--less-right, 0px));
+  max-width: var(--width);
   margin: 0 auto;
   display: grid;
   grid-template:
@@ -24,13 +27,45 @@
     grid-template: "left" auto "center" auto "right" auto "footer" auto / minmax(0, 1fr);
   }
 }
+@media (min-width: 801px) {
+  :root[fold-left] {
+    & .page {
+      --left-column: var(--folded);
+      --less-left: calc(var(--left, 320px) - var(--folded));
+      @media (max-width: 1200px) {
+        grid-template-columns: var(--folded) minmax(0, 1fr);
+      }
+    }
+    & .left.sidebar {
+      padding: 0;
+      & > :not(.fold-bar) {
+        display: none;
+      }
+    }
+  }
+}
+@media (min-width: 1200.02px) {
+  :root[fold-right]:not([beside]) {
+    & .page:not(.compares) {
+      --right-column: var(--folded);
+      --less-right: calc(var(--right, 320px) - var(--folded));
+      grid-template-columns: var(--left-column) minmax(0, 1fr) var(--folded);
+    }
+    & .page:not(.compares) > .right.sidebar {
+      padding: 0;
+      & > :not(.fold-bar) {
+        display: none;
+      }
+    }
+  }
+}
 
 .sidebar {
   position: sticky;
   top: 0;
   box-sizing: border-box;
   height: 100vh;
-  padding: 6rem 2rem 2rem;
+  padding: 1.5rem 2rem 2rem;
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
