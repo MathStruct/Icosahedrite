@@ -6,7 +6,7 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { translationLanguages } from "./path"
+import { translationLanguages } from "./translationLanguages"
 import type { Dates, DateSource } from "./transformers/dates"
 
 /** another site whose search index is searched after this one's */

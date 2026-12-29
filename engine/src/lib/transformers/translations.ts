@@ -8,7 +8,8 @@
 import type { Root as Hast } from "hast"
 import { visit } from "unist-util-visit"
 import type { VFile } from "vfile"
-import { simplifySlug, slugifyFilePath, translationLanguages, translationOf } from "../path"
+import { simplifySlug, slugifyFilePath, translationOf } from "../path"
+import { translationLanguages } from "../translationLanguages"
 
 /** the locale of a translation's page */
 export const translationLocales: Record<string, string> = { en: "en-GB", de: "de-DE", zh: "zh-CN" }
