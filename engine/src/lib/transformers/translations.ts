@@ -1,20 +1,18 @@
 /**
  * Translations of single pages (`Note.zh.md` beside `Note.md`, Q-SPEC-001 §4.2), ported from
  * Quartz's `Translations` (`quartz/plugins/transformers/translations.ts`): an original learns
- * its translations, a translation its original and language, and a link in a translation goes
+ * its translations, a translation the same and its original and language, and a link in a translation goes
  * to the translation of its target where there is one. Runs after `links.ts`, whose `data-slug`
  * it reads.
  */
 import type { Root as Hast } from "hast"
 import { visit } from "unist-util-visit"
 import type { VFile } from "vfile"
-import { simplifySlug, slugifyFilePath, translationLanguages, translationOf } from "../path"
+import { simplifySlug, slugifyFilePath, translationOf } from "../path"
+import { translationLanguages } from "../translationLanguages"
 
-/** what the language switch calls the languages */
-export const translationLabels: Record<string, string> = { zh: "中文" }
 /** the locale of a translation's page */
-export const translationLocales: Record<string, string> = { zh: "zh-CN" }
-export const originalLanguage = { lang: "en", label: "English" }
+export const translationLocales: Record<string, string> = { en: "en-GB", de: "de-DE", zh: "zh-CN" }
 
 export function rehypeTranslations(slugs: ReadonlySet<string>, base: string) {
   return () => (tree: Hast, file: VFile) => {
@@ -22,16 +20,14 @@ export function rehypeTranslations(slugs: ReadonlySet<string>, base: string) {
     const stem = file.data.relativePath!.replace(/\.md$/, "")
     const lang = translationOf(stem)
 
-    if (!lang) {
-      const translations: Record<string, string> = {}
-      for (const l of translationLanguages) {
-        if (slugs.has(`${slug}-${l}`)) translations[l] = `${slug}-${l}`
-      }
-      if (Object.keys(translations).length > 0) file.data.translations = translations
-      return
+    const original = lang ? slugifyFilePath(`${stem.slice(0, -lang.length - 1)}.md`) : slug
+    const translations: Record<string, string> = {}
+    for (const l of translationLanguages) {
+      if (slugs.has(`${original}-${l}`)) translations[l] = `${original}-${l}`
     }
+    if (Object.keys(translations).length > 0) file.data.translations = translations
+    if (!lang) return
 
-    const original = slugifyFilePath(`${stem.slice(0, -lang.length - 1)}.md`)
     file.data.translation = { lang, original: slugs.has(original) ? original : undefined }
     const fm = file.data.frontmatter
     if (fm) {

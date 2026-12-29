@@ -37,3 +37,4 @@ their status line.
 | [[Q-ADR-0024 A page for each Lean file]] | with `leanFiles`, a page per Lean file has its text and all its declarations in order; declarations that no note names get no page of their own | accepted 2026-12-26 |
 | [[Q-ADR-0025 Pages beside the page]] | with the option `panes`, the right column has tabs: other pages, and the statements a page relies on; no library, no windows | accepted 2026-12-27 |
 | [[Q-ADR-0026 Source files open beside the page]] | a source file that the site links to has a page, `source/<path>`; a click on a link to code opens it in the pane | accepted 2026-12-28 |
+| [[Q-ADR-0027 The chosen language is kept in the browser]] | every note offers the languages of the site; an original goes to its translation for a reader who chose that language, and stands in where there is none | proposed 2026-12-29 |

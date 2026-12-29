@@ -37,6 +37,9 @@ import { absoluteUrl, extraFeeds } from "../lib/feeds"
 import { live } from "../lib/live"
 import { loadSite, splitBaseUrl } from "../lib/site"
 import { stringsFor } from "../lib/strings"
+import { languageKey } from "../lib/languageKey"
+import { languageChoices } from "../lib/languages"
+import { pageHref } from "../lib/path"
 import { translationLocales } from "../lib/transformers/translations"
 import { siteShell } from "../siteShell"
 import { stylesheets } from "../styles"
@@ -109,6 +112,21 @@ const ogDescription = typeof social === "string" ? social : description
 const canonical = slug !== "404" && !site.branch && !isSource && absoluteUrl(slug, site.baseUrl)
 const fullTitle = title + site.pageTitleSuffix
 const commentsOff = frontmatter.comments === false || frontmatter.comments === "false"
+// a symbol of the code is in no language
+const languages =
+  note && slug !== "404" && !frontmatter.symbol
+    ? languageChoices({ slug, translation, translations: note.data.translations }, site)
+    : []
+/** an original's translations, for a reader who chose their language */
+const translated = translation
+  ? []
+  : languages.filter(({ current, missing }) => !current && !missing)
+const toTranslation =
+  translated.length > 0 &&
+  // a link to a place on the page stays: a translation has other headings
+  `if(!location.hash){const to=${JSON.stringify(
+    Object.fromEntries(translated.map(({ lang, slug }) => [lang, pageHref(slug, base)])),
+  ).replaceAll("<", "\\u003c")}[localStorage.${languageKey}];if(to)location.replace(to)}`
 // the page a mouse rests on is fetched before the click, where the browser can (Q-ADR-0006)
 const prefetch = JSON.stringify({
   prefetch: [
@@ -134,6 +152,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    {toTranslation && <script is:inline set:html={toTranslation} />}
     {description && <meta name="description" content={description} />}
     <meta property="og:site_name" content={site.pageTitle} />
     <meta property="og:title" content={fullTitle} />
@@ -223,9 +242,9 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
       </div>
       <main class="center">
         <header class="popover-hint">
+          {languages.length > 0 && <LanguageSwitch choices={languages} locale={locale} />}
           <Breadcrumbs crumbs={crumbs} locale={locale} />
           <h1 class="article-title">{title}</h1>
-          <LanguageSwitch translation={translation} translations={note?.data.translations} />
           {note && !isIndex && <ContentMeta note={note} locale={locale} />}
           {note && isNote && <TagList tags={note.data.tags} />}
           {note && isNote && <Shortcuts toc={note.data.toc} locale={locale} />}
