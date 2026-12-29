@@ -298,6 +298,8 @@ describe("the markdown pipeline", () => {
       body: "x",
     })
     assert.deepEqual(o.translations, { zh: "Note-zh" })
+    // a translation knows the others too
+    assert.deepEqual(r.translations, { zh: "Note-zh" })
   })
 
   test("embeds of notes, sections and blocks are expanded", async () => {

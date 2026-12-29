@@ -6,6 +6,7 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { translationLanguages } from "./path"
 import type { Dates, DateSource } from "./transformers/dates"
 
 /** another site whose search index is searched after this one's */
@@ -75,6 +76,10 @@ export interface Options {
   pageTitleSuffix: string
   /** the language of the interface and of dates (default `en-US`) */
   locale: string
+  /** the languages offered on every note, its own first (`["en", "de", "zh"]`); a note without a
+   * translation into one (`Note.de.md`) is shown as it is. Default none: only a note with
+   * translations has a choice */
+  languages: string[]
   /** glob patterns of the vault left out of the build, besides those of every site */
   ignorePatterns: string[]
   /** the math engines, tried in order per formula: `katex`, `typst`, `mathjax` (default KaTeX) */
@@ -206,6 +211,7 @@ const defaults: Omit<Options, "baseUrl" | "pageTitle"> = {
   vault: "notes",
   pageTitleSuffix: "",
   locale: "en-US",
+  languages: [],
   ignorePatterns: [],
   math: "katex",
   dateSources: ["frontmatter", "git", "filesystem"],
@@ -292,6 +298,7 @@ const checks: Record<keyof Options, Check> = {
   pageTitle: text,
   pageTitleSuffix: text,
   locale: text,
+  languages: listOf(oneOf(...translationLanguages)),
   ignorePatterns: texts,
   math: [
     `${engine[0]}, or a list of them`,

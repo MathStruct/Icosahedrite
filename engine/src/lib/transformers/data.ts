@@ -61,7 +61,7 @@ declare module "vfile" {
     features: Set<Feature>
     /** set on a translation */
     translation: { lang: string; original?: string }
-    /** set on an original: its translations' slugs by language */
+    /** the slugs of the translations by language, on the original and on each of them */
     translations: Record<string, string>
   }
 }
