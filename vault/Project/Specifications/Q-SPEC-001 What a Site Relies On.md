@@ -113,7 +113,7 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
    the build lists it (A15).
    A link to a place that its page does not have (`Note#heading`) stays a link and is listed too.
 7. A build in CI stops if a URL that the live site has would be gone without a redirect, unless
-   `removedPaths` names it (C13). Pages of the code's symbols (`code/`, option `code`) may go: a build
+   `removedPaths` names it (C13). Pages of the code's symbols and files (`code/`, `source/`, option `code`) may go: a build
    only reports them (Q-ADR-0021).
 
 ### §5 Emitted files besides pages

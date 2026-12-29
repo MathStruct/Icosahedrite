@@ -250,6 +250,9 @@ export interface CodeOptions {
   plain?: string[]
   /** a page for each Lean file, with its text and all its declarations in their order (default false) */
   leanFiles?: boolean
+  /** a page for each source file that the site links to, which such links lead to rather than to the
+   * repository (default true) */
+  sourcePages?: boolean
 }
 
 export interface ExampleOptions {
@@ -327,13 +330,13 @@ const checks: Record<keyof Options, Check> = {
   ],
   shortcuts: texts,
   code: [
-    "an object with a `repo`, a list `sources`, and maybe `dir`, `ref`, a list `plain` and `leanFiles`",
+    "an object with a `repo`, a list `sources`, and maybe `dir`, `ref`, a list `plain`, `leanFiles` and `sourcePages`",
     (v) =>
       fields("repo")[1](v) &&
       isObject(v) &&
       texts[1](v.sources) &&
       (v.plain === undefined || texts[1](v.plain)) &&
-      (v.leanFiles === undefined || flag[1](v.leanFiles)) &&
+      [v.leanFiles, v.sourcePages].every((given) => given === undefined || flag[1](given)) &&
       [v.dir, v.ref].every((given) => given === undefined || typeof given === "string"),
   ],
   examples: [

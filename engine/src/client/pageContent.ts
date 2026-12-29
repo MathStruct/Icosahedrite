@@ -41,6 +41,7 @@ export async function pageContent(url: string, anchor = "") {
   const content = document.createDocumentFragment()
   for (const part of page.querySelectorAll(".popover-hint")) content.append(part.cloneNode(true))
   const target = anchor ? content.querySelector<HTMLElement>(`[id="${CSS.escape(anchor)}"]`) : null
+  target?.classList.add("target")
   for (const link of content.querySelectorAll('a[href^="#"]'))
     link.setAttribute("href", url + link.getAttribute("href"))
   // the ids are this page's; those in a drawing are what its parts refer to

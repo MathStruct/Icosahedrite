@@ -7,6 +7,13 @@
 
 ## 2026-12-28
 
+E14 (Daniel, 2026-12-28): a click on code in a text opens it beside the text ([[Q-ADR-0026 Source files open beside the page]]). A place in the code, `` `src/lens.jl:42` ``, and the line below an excerpt lead to a page of the site with the file, highlighted, at that line, and no longer to GitHub; a name leads to its symbol's page as before. On a site with `panes` both open in the pane with a plain click, and the link that was clicked stays where it was. Files that something links to have such a page, `source/<path>` (`engine/src/lib/sourcePages.ts`); option `sourcePages` within `code`, on unless switched off.
+
+Measured on Lenticulum.jl, the only site with `code` in the checkouts here: 322 files have a page, 16 MB; the site grows from 127 to 143 MB and the build takes 152 s instead of 138 (one run each; the earlier one ran beside another build). The largest page is 62 KB compressed. No address is lost, no link newly broken; the links of 3,537 pages changed, from GitHub to these pages.
+
+Checked: Chromium, Lenticulum.jl's site: a place, a name and from its page to the source, a second place, Ctrl and a click, the preview, a phone's width, without JavaScript, the dark theme. The click that keeps its link in place, the dev server, and a Rust and a TypeScript file on a small site of the same code, after that. The CT-ML Wiki built, its pages the same.
+Not checked: Firefox, Safari, GitHub Pages itself answering `source/…/lens.jl` (as `lens.jl.html`), Rust and TypeScript on a real site.
+
 C31 (Daniel, 2026-12-28): the graph shows kinds, directions and what is prominent (`engine/src/client/graph.ts`, `graphView.ts`; `engine/src/lib/graph.ts`).
 
 - **Kinds.** Cards are squares in one colour, pages about code (those below `code/`) dots in another, tags rings; a legend names those the site has. The colours are the variables `--graph-card` and `--graph-code`, which a site's stylesheet can set. `static/graph.json` has the positions of the cards (`cards`).

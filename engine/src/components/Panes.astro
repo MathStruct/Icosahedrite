@@ -4,6 +4,7 @@
  * pane, and the lines that make the columns wider. `src/client/panes.ts` is its script; without
  * scripts nothing of it is shown.
  */
+import { loadSite } from "../lib/site"
 import { stringsFor } from "../lib/strings"
 
 interface Props {
@@ -40,6 +41,7 @@ const line = {
   class="pane"
   tabindex="0"
   aria-label={strings.beside}
+  data-code={loadSite().code && ""}
   data-here={strings.onThisPage}
   data-none={strings.noStatements}
   data-hint={strings.besideHint}

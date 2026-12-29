@@ -146,7 +146,7 @@ export function publishedUrls(site: SiteConfig): AstroIntegration {
         const lost = lostSince(previous, live.index.files, live.ambiguousLinks, site)
         if (lost.tags.length) logger.info(`tag pages that are gone: ${lost.tags.join(", ")}`)
         if (lost.symbols.length)
-          logger.info(`pages of symbols that are gone: ${lost.symbols.join(", ")}`)
+          logger.info(`pages of symbols and source files that are gone: ${lost.symbols.join(", ")}`)
         const problem = describeLost(lost)
         if (!problem) {
           logger.info(
