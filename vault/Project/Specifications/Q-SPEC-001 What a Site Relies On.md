@@ -97,7 +97,7 @@ ox-hugo, Obsidian features no vault uses) need not be supported.
 1. A note `a/b/Note Name.md` is served at `<baseUrl>/a/b/Note-Name` (spaces become `-`, `&`
    becomes `-and-`, `%` becomes `-percent`, `?` and `#` are dropped; case is kept;
    `engine/src/lib/path.ts`). `index.md` is the folder's page.
-2. A translation `Note.zh.md` is served at `Note-zh`; it is reachable only from its original's
+2. A translation `Note.zh.md` (`de`, `en`, `zh`) is served at `Note-zh`; it is reachable only from its original's
    language switch and left out of search, graph, explorer, listings, backlinks, recent notes,
    sitemap and RSS (`MATHSTRUCT.md`, Translations).
 3. Folder pages at each folder's path, tag pages at `tags/<tag>`, an alias redirect page per

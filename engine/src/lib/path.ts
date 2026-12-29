@@ -7,9 +7,8 @@
  * A *simple slug* drops the trailing `index`: `a/` (a folder), `/` (the root).
  */
 import { slug as slugAnchor } from "github-slugger"
+import { translationLanguages } from "./translationLanguages"
 
-/** languages a note may be translated into: `Note.zh.md` beside `Note.md` */
-export const translationLanguages = ["zh"] as const
 const translationSuffix = new RegExp(`\\.(${translationLanguages.join("|")})$`)
 
 /** `Note.zh` -> `Note-zh`; anything else unchanged */
