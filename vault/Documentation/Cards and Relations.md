@@ -62,7 +62,7 @@ Both ends show the edge, each in its own direction: "Requires" here is "Required
 
 `generalizes`, `specializes`, `contrasts`, `equivalent`, `example`, `requires`, `proves`, `implements`, `formalizes`, `defined-by`, and `related`, which is meant if there is none.
 
-Any other word can be a type, and is shown as it is written. An edge is a link also for the graph and the backlinks.
+Any other word can be a type, and is shown as it is written. An edge is a link also for the graph and the backlinks; the graph shows its direction, unless its type reads the same both ways, as *Contrasts with* does.
 
 ## Split pages
 
