@@ -1,7 +1,7 @@
 /**
  * The site's code beside its notes (E1, E3, E4, E6, Q-ADR-0017), with the option `code`. In a note
  *
- *   [`lens`](@ref)   [[Lenticulum.lens]]   `Lenticulum.lens`   `lib/x/src/lens.jl:42`
+ *   [`lens`](@ref)   [[Lenticulum.lens]]   `Lenticulum.lens`   `lib/x/src/lens.jl:42`   `store::Store`
  *
  * lead to a symbol's page or to a line of a file. So does `lens` alone, or `lens(x)`, if the code has a
  * symbol of that name (E8, Q-ADR-0021); if it has several, to a page that lists them. And
@@ -29,9 +29,10 @@ import { docMarkdown, readDocumenter } from "./documenter"
 import { addFormalizations } from "./formalizations"
 import { leanFiles, leanPage } from "./leanPages"
 import { slugifyFilePath } from "./path"
+import { rustMarkdown, rustPath } from "./rust"
 import type { CodeOptions } from "./site"
 import { languageOf, sourceSlug, type SourcePage } from "./sourcePages"
-import { definitionsIn, type Definition } from "./sources"
+import { codeIn, type Definition } from "./sources"
 import { stringsFor } from "./strings"
 import type { Note, Vault } from "./vault"
 
@@ -47,6 +48,8 @@ export interface CodeIndex {
   named: ReadonlyMap<string, string[]>
   /** the first parts of the names of this code's own symbols */
   modules: ReadonlySet<string>
+  /** Rust's packages by the name Cargo has for them, with their crates': `my-lens`, `my_lens` */
+  packages: ReadonlyMap<string, string>
   /** the files that something links to, if they have pages of their own (`sourcePages.ts`) */
   linked?: Set<string>
 }
@@ -69,21 +72,40 @@ async function fetched({ repo, ref = "HEAD" }: CodeOptions, cache: string): Prom
 export function codeIndex(
   files: ReadonlyMap<string, string>,
   place: Pick<CodeIndex, "repo" | "commit" | "dir">,
+  manifests?: ReadonlyMap<string, string>,
 ): CodeIndex {
   const symbols = new Map<string, Definition[]>()
-  for (const definition of definitionsIn(files)) {
+  const { definitions, packages } = codeIn(files, manifests)
+  for (const definition of definitions) {
     // Lean's namespace may have the name of a Julia module
     const taken = symbols.get(definition.name)?.[0].language
     const name =
-      taken && taken !== definition.language ? `lean.${definition.name}` : definition.name
+      taken && taken !== definition.language
+        ? `${definition.language}.${definition.name}`
+        : definition.name
     symbols.set(name, [...(symbols.get(name) ?? []), definition])
   }
+  // `Shape::area` is the method, and not the field of that name
+  for (const [name, all] of symbols)
+    if (all.some(({ partOf }) => !partOf))
+      symbols.set(
+        name,
+        all.filter(({ partOf }) => !partOf),
+      )
   const named = new Map<string, string[]>()
   const own = [...symbols].filter(([, all]) => all.some(({ foreign }) => !foreign))
   const modules = new Set(own.map(([name]) => name.split(".")).flatMap(([m, x]) => (x ? [m] : [])))
   for (const name of symbols.keys())
     named.set(lastOf(name), [...(named.get(lastOf(name)) ?? []), name])
-  return { ...place, repo: place.repo.replace(/\/+$/, ""), files, symbols, named, modules }
+  return {
+    ...place,
+    repo: place.repo.replace(/\/+$/, ""),
+    files,
+    symbols,
+    named,
+    modules,
+    packages,
+  }
 }
 
 export async function readCode(options: CodeOptions, cache: string): Promise<CodeIndex> {
@@ -91,13 +113,21 @@ export async function readCode(options: CodeOptions, cache: string): Promise<Cod
   const names = await globby(options.sources, { cwd: dir, gitignore: true })
   const read = async (name: string) => [name, await readFile(path.join(dir, name), "utf8")] as const
   const files = new Map(await Promise.all(names.sort().map(read)))
+  // what the crates are called, and where they begin
+  const above = (file: string): string[] =>
+    file === "." ? [] : [path.posix.dirname(file), ...above(path.posix.dirname(file))]
+  const folders = new Set([...files.keys()].filter((f) => f.endsWith(".rs")).flatMap(above))
+  const manifests = [...folders]
+    .map((folder) => path.posix.join(folder, "Cargo.toml"))
+    .filter((file) => existsSync(path.join(dir, file)))
   let commit = options.ref ?? "HEAD"
   try {
     commit = git(dir, "rev-parse", "HEAD")
   } catch {
     // no repository: the links lead to the newest version
   }
-  return codeIndex(files, { repo: options.repo, commit, dir })
+  const place = { repo: options.repo, commit, dir }
+  return codeIndex(files, place, new Map(await Promise.all(manifests.sort().map(read))))
 }
 
 const encodePath = (file: string) => file.split("/").map(encodeURIComponent).join("/")
@@ -127,6 +157,71 @@ const symbolAt = ({ name, language }: Definition, code: CodeIndex) =>
 const allNamed = (name: string, code: CodeIndex) =>
   (code.named.get(lastOf(name)) ?? []).filter((k) => k === name || k.endsWith(`.${name}`))
 
+const isRust = (name: string, code: CodeIndex) => code.symbols.get(name)?.[0].language === "rust"
+/** a name as its language writes it */
+const shownName = (name: string, code: CodeIndex) =>
+  isRust(name, code) ? rustPath(name.replace(/^rust\./, "")) : name.replace(/^lean\./, "")
+
+/** `crate::a::b`, `Shape::area(…)`, `a::m!`: the path */
+const rustName = /^((?:[\p{L}_][\p{L}\p{N}_]*::)+[\p{L}_][\p{L}\p{N}_]*!?)(?:[(\[{].*[)\]}])?$/u
+/** Rust's own names, which code may use for something of its own too */
+const rustsOwn =
+  /^(?:[iu](?:8|16|32|64|128|size)|f(?:32|64)|bool|char|str|Self|String|Vec|Box|Option|Result|Default|Clone|Copy|Debug|Drop|Iterator)$/
+/** more meanings than these say nothing: `new` */
+const mostMeanings = 12
+
+/** those of the names that are meant: in the file that the text is about, no test, in its own crate */
+function nearest(
+  names: readonly string[],
+  code: CodeIndex,
+  { from, beside = [] }: { from?: string; beside?: readonly string[] },
+): string[] {
+  const definitions = (name: string) => code.symbols.get(name)!
+  for (const file of beside) {
+    const there = names.filter((name) => definitions(name).some((d) => d.file === file))
+    if (there.length === 1) return there
+  }
+  const some = (wanted: (name: string) => boolean, all: readonly string[]) =>
+    all.some(wanted) ? all.filter(wanted) : [...all]
+  const tested = some((name) => definitions(name).some(({ test }) => !test), names)
+  const crate = from?.split(".")[0]
+  return crate ? some((name) => name.startsWith(`${crate}.`), tested) : tested
+}
+
+/**
+ * The items that a path of Rust's may mean. It need not be the one where the item is defined: a crate
+ * gives on names of its modules, `store::Store` for `store::sql::Store`.
+ */
+export function rustMeanings(
+  written: string,
+  code: CodeIndex,
+  seen: { from?: string; beside?: readonly string[] } = {},
+): string[] {
+  const parts = written.replace(/^(?:(?:crate|self|super)::)+/, "").split("::")
+  const inCrate = written.startsWith("crate::") ? seen.from?.split(".")[0] : undefined
+  const known = (code.named.get(parts.at(-1)!) ?? []).filter(
+    (name) => isRust(name, code) && (!inCrate || name.startsWith(`${inCrate}.`)),
+  )
+  const name = parts.join(".")
+  if (known.includes(name)) return [name]
+  const all = known.filter((k) => k.endsWith(`.${name}`))
+  if (all.length) return nearest(all, code, seen)
+  if (!inCrate && !code.modules.has(parts[0])) return []
+  return nearest(
+    known.filter((k) => {
+      const rest = k.split(".")
+      if (!inCrate && rest[0] !== parts[0]) return false
+      return parts.every((part) => {
+        const at = rest.indexOf(part)
+        rest.splice(0, at + 1)
+        return at >= 0
+      })
+    }),
+    code,
+    seen,
+  )
+}
+
 /** the symbol that a name means, seen from a module: `lens`, `Lenticulum.lens` */
 export function symbolOf(name: string, code: CodeIndex, from?: string): string | undefined {
   if (code.symbols.has(name)) return name
@@ -146,24 +241,46 @@ export function symbolOf(name: string, code: CodeIndex, from?: string): string |
  * The symbols that a name in backticks may mean; `beside` are the files that the text names with it,
  * the nearest first, and one that has the symbol decides. Else what the code adds to another package's
  * function counts if it is documented here (`size` is not this code's for its `Base.size`), and a
- * plain word is no lemma: `map`, `copy` and `inner` are names in Lean's namespaces.
+ * plain word is no lemma: `map`, `copy` and `inner` are names in Lean's namespaces. In Rust it is meant
+ * only if it is `called`, `open()`, and a function by itself, not a type's; and fields, variants, modules and what a trait asks for (`fmt`) are
+ * meant only with the name before them, `Error::Io`.
  */
 export function meaningsOf(
   name: string,
   code: CodeIndex,
-  { from, beside = [] }: { from?: string; beside?: readonly string[] } = {},
+  {
+    from,
+    beside = [],
+    called,
+  }: { from?: string; beside?: readonly string[]; called?: boolean } = {},
 ): string[] {
-  const named = allNamed(name, code)
+  const named = allNamed(name, code).filter((known) =>
+    code.symbols
+      .get(known)!
+      .some(({ partOf, kind, language }) => language !== "rust" || (!partOf && kind !== "module")),
+  )
   for (const file of beside) {
     const there = named.filter((known) => code.symbols.get(known)!.some((d) => d.file === file))
     if (there.length === 1) return there
   }
   const isWord = /^\p{Ll}+$/u.test(name)
   const all = named.filter((known) =>
-    code.symbols
-      .get(known)!
-      .some(({ foreign, doc, language }) => (!foreign || doc) && !(isWord && language === "lean")),
+    code.symbols.get(known)!.some(({ foreign, doc, language, kind, ofTrait, test }) => {
+      // `Op` is hardly the one of a test, `keeps_its_order` is
+      if (language === "rust")
+        return (
+          !ofTrait &&
+          !rustsOwn.test(name) &&
+          !(isWord && !(called && kind === "function")) &&
+          !(test && !name.includes("_"))
+        )
+      return (!foreign || doc) && !(isWord && language === "lean")
+    }),
   )
+  if (all.some((known) => isRust(known, code))) {
+    const near = nearest(all, code, { from })
+    return near.length > mostMeanings ? [] : near
+  }
   const near = all.length > 1 && from ? symbolOf(name, code, from) : undefined
   return near && near.startsWith(`${from!.split(".")[0]}.`) ? [near] : all
 }
@@ -201,7 +318,8 @@ export function excerpt(
   code: CodeIndex,
   target: string,
 ): { text: string; file: string; line: number; end: number; problem?: string } | string {
-  const [file, part] = target.split(/#(.*)/, 2)
+  const [file, written] = target.split(/#(.*)/, 2)
+  const part = written?.replaceAll("::", ".")
   const source = code.files.get(file)
   if (source === undefined) return `there is no ${file} in the site's code`
   const lines = source.split("\n")
@@ -279,6 +397,12 @@ export interface CodeNames {
   file?: string
 }
 
+/** the crate that a package's or its own name means */
+function crateOf(name: string, code: CodeIndex): string | undefined {
+  const crate = code.packages.get(name) ?? ([...code.packages.values()].includes(name) && name)
+  return crate && isRust(crate, code) ? crate : undefined
+}
+
 /** a text with links in place of the names of code, and with the code of `@file` fences */
 export function linkCode(body: string, code: CodeIndex, names: CodeNames): string {
   const { hrefOf, listOf, pageOf, plain, isNote, warn, from, file: about } = names
@@ -286,6 +410,12 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
     const symbol = symbolOf(name, code, from)
     const href = symbol && hrefOf(symbol)
     return href && `[${text}](${href})`
+  }
+  /** a link to what a path of Rust's means */
+  const linkRust = (text: string, written: string, files: readonly string[]) => {
+    const meanings = rustMeanings(written, code, { from, beside: files })
+    const href = meanings.length === 1 ? hrefOf(meanings[0]) : listOf?.(written, meanings)
+    return meanings.length && href ? `[${text}](${href})` : undefined
   }
   const fence = /^([ \t]*(?:>[ \t]*)*)```@file[ \t]+(\S+)[ \t]*\n(?:\1[^\n]*\n)*?\1```[ \t]*$/gm
   const shown = body.replace(fence, (_all, indent: string, target: string) => {
@@ -312,17 +442,30 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
         .replace(/^`+|`+$/g, "")
         .replace(/\(.*$/, "")
         .trim()
+      const files = about ? [about] : []
+      if (name.includes("::")) {
+        const linked = linkRust(refText, name, files)
+        if (!linked) warn(`@ref: there is no ${name} in the site's code`)
+        return linked ?? refText
+      }
       const known = isSymbol.test(name)
       const list = () => {
-        const meanings = known ? meaningsOf(name, code, { from }) : []
+        const meanings = known ? meaningsOf(name, code, { from, beside: files, called: true }) : []
         const href = meanings.length > 1 && listOf?.(name, meanings)
         return href && `[${refText}](${href})`
       }
-      const linked = known && (link(refText, name) || list())
+      const [near, ...others] =
+        about?.endsWith(".rs") && known
+          ? meaningsOf(name, code, { from, beside: files, called: true })
+          : []
+      const href = near && !others.length && hrefOf(near)
+      const linked = href ? `[${refText}](${href})` : known && (link(refText, name) || list())
       if (!linked) warn(`@ref: there is no ${name} in the site's code`)
       return linked || refText
     }
     if (wiki !== undefined) {
+      if (rustName.test(wiki) && !all.startsWith("!"))
+        return linkRust(label || `\`${wiki}\``, wiki, about ? [about] : []) ?? all
       const name = wiki.replace(/^src\//, "")
       if ((name === wiki && !name.includes(".")) || all.startsWith("!") || isNote(wiki)) return all
       return link(label || `\`${name}\``, name) ?? all
@@ -335,10 +478,15 @@ export function linkCode(body: string, code: CodeIndex, names: CodeNames): strin
       if (file)
         return `[${all}](${sourceUrl(code, file, Number(at[2]) || undefined, Number(at[3]) || undefined)})`
       if (inline.includes(".") && code.symbols.has(inline)) return link(all, inline) ?? all
+      const files = [...(about ? [about] : []), ...beside(rest.at(-3))]
+      const rust = inline.match(rustName)?.[1]
+      if (rust && !plain?.has(rust)) return linkRust(all, rust, files) ?? all
+      const crate = /[-_]/.test(inline) && !plain?.has(inline) && crateOf(inline, code)
+      if (crate) return `[${all}](${hrefOf(crate, true)})`
       const name = inline.match(isBare)?.[1]
       if (!name || !isSymbol.test(name.replace(/^@/, "")) || plain?.has(name)) return all
-      const files = [...(about ? [about] : []), ...beside(rest.at(-3))]
-      const meanings = meaningsOf(name, code, { from, beside: files })
+      const called = name !== inline
+      const meanings = meaningsOf(name, code, { from, beside: files, called })
       const href = meanings.length === 1 ? hrefOf(meanings[0], true) : listOf?.(name, meanings)
       return meanings.length && href ? `[${all}](${href})` : all
     }
@@ -370,8 +518,62 @@ interface Addresses {
   pageOf: (file: string) => string | undefined
   /** where a symbol is shown that has no page: on its file's, or in the repository */
   placeOf: (name: string) => string
+  /** the note that is a file of the repository */
+  noteOf: (file: string) => string | undefined
   /** a definition's place on its file's page */
   onPage: (definition: Definition) => string | undefined
+}
+
+/**
+ * A doc comment's links to files, `[…](../notes/a.md)`, and the notes beside it that it names, `a.md`.
+ * What is no file, as rustdoc's own pages, is no link.
+ */
+function linkFiles(
+  text: string,
+  file: string,
+  code: CodeIndex,
+  noteOf: Addresses["noteOf"],
+): string {
+  const at = (target: string) => path.posix.join(path.posix.dirname(file), target)
+  const hrefOf = (written: string) => {
+    let target = written.replace(/#.*$/, "")
+    try {
+      target = decodeURI(target)
+    } catch {
+      // written with a `%` that encodes nothing
+    }
+    const there = at(target)
+    if (there.startsWith("..")) return undefined
+    const exists = existsSync(path.join(code.dir, there))
+    return noteOf(there) ?? (exists ? repositoryUrl(code, there) : undefined)
+  }
+  const isRelative = (target: string) => !/^(?:[a-z][\w+.-]*:|[#/@])/i.test(target)
+  return text
+    .split(/(^(?<ticks>`{3,}|~{3,})[^]*?^\k<ticks>[ \t]*$)/m)
+    .filter((part) => part !== undefined && !/^(`{3,}|~{3,})$/.test(part))
+    .map((part) =>
+      /^(`{3,}|~{3,})/.test(part)
+        ? part
+        : part
+            .replace(
+              /^\[([^\]\n]+)\]:[ \t]*(\S+)[ \t]*$/gm,
+              (all, name: string, target: string) => {
+                if (!isRelative(target)) return all
+                const href = hrefOf(target)
+                return href ? `[${name}]: ${href}` : ""
+              },
+            )
+            .replace(/\[([^\[\]\n]*)\]\(([^()\s]+)\)/g, (all, label: string, target: string) => {
+              if (!isRelative(target)) return all
+              const href = hrefOf(target)
+              return href ? `[${label}](${href})` : label
+            })
+            .replace(/(?<![`[])`([^`\s]+\.md)`(?![`\]])/g, (all, name: string) => {
+              const href = noteOf(at(name))
+              return href ? `[${all}](${href})` : all
+            }),
+    )
+    .join("")
 }
 
 /** a docstring as markdown, with its links; `refs` makes those to pages with an address of their own */
@@ -379,18 +581,25 @@ function linkedDoc(
   name: string,
   doc: string,
   code: CodeIndex,
-  { hrefOf, pageOf, placeOf }: Addresses,
+  { hrefOf, pageOf, placeOf, noteOf }: Addresses,
   refs: (text: string) => string,
 ): string {
   const from = name.split(".").slice(0, -1).join(".")
-  return linkCode(refs(docMarkdown(doc)), code, {
-    // a symbol without a page is shown where it is defined
-    hrefOf: (other) => (other === name ? undefined : (hrefOf(other) ?? placeOf(other))),
-    pageOf,
-    isNote: () => false,
-    warn: () => {},
-    from: code.symbols.get(name)![0].kind === "module" ? name : from,
-  })
+  const [{ file }] = code.symbols.get(name)!
+  const rust = isRust(name, code)
+  return linkCode(
+    rust ? linkFiles(rustMarkdown(doc), file, code, noteOf) : refs(docMarkdown(doc)),
+    code,
+    {
+      ...(rust ? { file } : {}),
+      // a symbol without a page is shown where it is defined
+      hrefOf: (other) => (other === name ? undefined : (hrefOf(other) ?? placeOf(other))),
+      pageOf,
+      isNote: () => false,
+      warn: () => {},
+      from: code.symbols.get(name)![0].kind === "module" ? name : from,
+    },
+  )
 }
 
 function symbolNote(
@@ -411,7 +620,7 @@ function symbolNote(
   const signed = docs[0] && /^(?: {4}|\t)/.test(docs[0])
   const others = all.filter((definition) => definition !== main)
   const shown = others.slice(0, 20)
-  const title = name.replace(/^lean\./, "")
+  const title = shownName(name, code)
   const inFile = addresses.onPage(main)
   const body = [
     `${main.kind} · ${strings.definedIn} ${place(main)}` +
@@ -447,22 +656,23 @@ function listNote(
   const first = code.symbols.get(meanings[0])![0]
   const body = meanings.map((meaning) => {
     const all = code.symbols.get(meaning)!
-    const { kind, file, line, end } = mainOf(all)
+    const { kind, file, line, end, partOf = meaning } = mainOf(all)
     const place = `[\`${file}:${line}\`](${sourceUrl(code, file, line, end)})`
-    return `- [\`${meaning}\`](/${symbolSlug(meaning, code)}): ${kind}, ${stringsFor(locale).definedIn} ${place}`
+    return `- [\`${shownName(meaning, code)}\`](/${symbolSlug(partOf, code)}): ${kind}, ${stringsFor(locale).definedIn} ${place}`
   })
   return {
     ...{ file: fileFrom(vault, code, first), slug: listSlug(name), title: name, aliases: [] },
     ...{ frontmatter: { title: name, symbol: name, tags: [] }, body: body.join("\n") },
   }
 }
-const listSlug = (name: string) => `code/${encodeSegment(name)}`
+const listSlug = (name: string) => `code/${encodeSegment(name.replaceAll("::", "."))}`
 
 /** the module that a file beside the code is about: `lib/Mycelium.jl/energy.md` */
 function moduleOf(file: string, code: CodeIndex): string | undefined {
   const folders = file.split("/").slice(0, -1).reverse()
   const names = folders.map((folder) => folder.replace(/\.jl$/, ""))
-  return names.find((name) => code.modules.has(name))
+  const known = [...names, ...names.map((name) => name.replaceAll("-", "_"))]
+  return known.find((name) => code.modules.has(name))
 }
 
 /**
@@ -510,7 +720,9 @@ export function addCode(
     const [first] = code.symbols.get(name)!
     return onPage(first) ?? sourceUrl(code, first.file, first.line, first.end)
   }
-  const use = (name: string, alone = false) => {
+  const use = (named: string, alone = false) => {
+    // an enum shows its variants, a struct its fields
+    const name = code.symbols.get(named)?.[0].partOf ?? named
     used.add(name)
     if (!alone) linked.add(name)
     return hrefTo(symbolSlug(name, code))
@@ -522,13 +734,36 @@ export function addCode(
       return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, inEdges(v)]))
     const written = typeof value === "string" && value.match(/^\[\[([^\[\]|#]+)\]\]$/)?.[1]
     if (!written || isNote(written)) return value
+    if (rustName.test(written)) {
+      const [meant, ...others] = rustMeanings(written, code)
+      return meant && !others.length ? `[[${use(meant).slice(1)}]]` : value
+    }
     const symbol = symbolOf(written.replace(/^src\//, ""), code)
     return symbol && (written.startsWith("src/") || written.includes("."))
       ? `[[${use(symbol).slice(1)}]]`
       : value
   }
-  const hrefOf = (name: string) => (used.has(name) ? use(name, true) : undefined)
-  const addresses: Addresses = { hrefOf, pageOf, placeOf, onPage }
+  const hrefOf = (name: string) =>
+    used.has(code.symbols.get(name)?.[0].partOf ?? name) ? use(name, true) : undefined
+  /** the file that a note is beside, `store.md` at `store.rs`: what it defines is meant first */
+  const sourceOf = ({ file }: Note): string | undefined => {
+    const beside = file.replace(/\.md$/, ".rs")
+    return [inRepository(beside), beside].find((name) => code.files.has(name))
+  }
+  const modulesOf = new Map(
+    [...code.symbols].flatMap(([name, [first]]) =>
+      first.kind === "module" && first.language === "rust" && first.line === 1
+        ? [[first.file, name] as const]
+        : [],
+    ),
+  )
+  const inRepository = (file: string) =>
+    path.relative(code.dir, path.join(vault.dir, file)).split(path.sep).join("/")
+  const noteAddresses = new Map(
+    vault.notes.map(({ file, slug }) => [inRepository(file), hrefTo(slug)]),
+  )
+  const noteOf = (file: string) => noteAddresses.get(file)
+  const addresses: Addresses = { hrefOf, pageOf, placeOf, noteOf, onPage }
   const documenter = readDocumenter(vault.notes, {
     ...{ code, warn, use: (name: string) => use(name, true) },
     symbolOf: (name, from) => symbolOf(name, code, from),
@@ -546,9 +781,10 @@ export function addCode(
   const notes = [...vault.notes]
   const formalized = addFormalizations(vault.notes, code, (name) => use(name, true), locale, warn)
   for (const note of [...vault.notes, ...vault.cards]) {
-    const from = documenter.from.get(note) ?? moduleOf(note.file, code)
+    const file = sourceOf(note)
+    const from = documenter.from.get(note) ?? modulesOf.get(file ?? "") ?? moduleOf(note.file, code)
     note.body = linkCode(documenter.refs(note.body), code, {
-      ...{ hrefOf: use, listOf, plain: stays, isNote, from },
+      ...{ hrefOf: use, listOf, plain: stays, isNote, from, file },
       pageOf: (file) => {
         const href = pageOf(file)
         if (href) linkedFiles.add(href)
