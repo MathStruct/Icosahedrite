@@ -1,6 +1,6 @@
 /**
  * The words the engine itself puts on a page, in the languages the sites use: English, German, and
- * Chinese on the translations (`Note.zh.md`). Another language is another object of this type.
+ * Chinese, a translation (`Note.zh.md`) in its own. Another language is another object of this type.
  */
 const en = {
   explorer: "Explorer",
@@ -72,6 +72,9 @@ const en = {
   next: "Next",
   status: { stub: "Stub", growing: "Growing", evergreen: "Evergreen" } as Record<string, string>,
   feedOf: (name: string) => `Feed of ${name}`,
+  language: "Language",
+  languageName: "English",
+  notTranslated: "This page is not available in English yet.",
 }
 
 export type Strings = typeof en
@@ -148,6 +151,9 @@ const de: Strings = {
   next: "Weiter",
   status: { stub: "Skizze", growing: "In Arbeit", evergreen: "Ausgereift" },
   feedOf: (name) => `Feed von ${name}`,
+  language: "Sprache",
+  languageName: "Deutsch",
+  notTranslated: "Diese Seite gibt es noch nicht auf Deutsch.",
 }
 
 /** as Quartz's `zh-CN` */
@@ -221,6 +227,9 @@ const zh: Strings = {
   next: "下一篇",
   status: { stub: "草稿", growing: "完善中", evergreen: "成熟" },
   feedOf: (name) => `${name}的订阅源`,
+  language: "语言",
+  languageName: "中文",
+  notTranslated: "本页尚无中文版。",
 }
 
 const languages: Record<string, Strings> = { en, de, zh }

@@ -15,6 +15,7 @@ Paths are from `site.config.ts`, if nothing else is said.
 | `vault` | `"notes"` | the folder of the notes |
 | `extends` | `[]` | files with options that this site's own go over ([[Colours, Fonts and Own Pages#Several sites that look alike]]) |
 | `locale` | `"en-US"` | the language of the interface and of dates. The interface has English, German (`de-DE`) and Chinese (`zh-CN`) |
+| `languages` | `[]` | the languages offered on every note, `["en", "de", "zh"]`; a note without a translation is shown as it is. Without the option only notes with a translation have a choice ([[Writing Notes#Translations]]) |
 | `pageTitleSuffix` | `""` | stands after a page's title in the browser's tab |
 | `cname` | `false` | writes a `CNAME` file from `baseUrl`, for a domain of one's own |
 | `ignorePatterns` | `[]` | patterns of files that are not published, `["templates", "**/*.canvas"]` |

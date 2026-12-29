@@ -1,46 +1,72 @@
 ---
 /**
- * On a page with a translation a link to it ("中文"), on a translation one back to the original
- * ("English"). The only way to a translation: it is in no listing, feed or search.
+ * The languages of a page, at its upper right: a link to each translation, and on a translation
+ * one to the original. A language the site offers (`languages`) and the page does not have leads to
+ * the original. The only way to a translation: it is in no listing, feed or search.
  */
-import type { CollectionEntry } from "astro:content"
+import type { LanguageChoice } from "../lib/languages"
 import { pageHref } from "../lib/path"
 import { loadSite, splitBaseUrl } from "../lib/site"
-import { originalLanguage, translationLabels } from "../lib/transformers/translations"
+import { stringsFor } from "../lib/strings"
 
-type Data = CollectionEntry<"notes">["data"]
 interface Props {
-  translation?: Data["translation"]
-  translations?: Data["translations"]
+  choices: LanguageChoice[]
+  locale: string
 }
 
-const { translation, translations = {} } = Astro.props
+const { choices, locale } = Astro.props
 const { base } = splitBaseUrl(loadSite().baseUrl)
-const links = Object.entries<string>(translations).map(([lang, slug]) => ({
-  lang,
-  slug,
-  label: translationLabels[lang] ?? lang,
-}))
-if (translation?.original) links.unshift({ ...originalLanguage, slug: translation.original })
 ---
 
-{
-  links.length > 0 && (
-    <p class="language-switch">
-      {links.map(({ lang, slug, label }) => (
-        <a href={pageHref(slug, base)} lang={lang} hreflang={lang} rel="alternate">
-          {label}
-        </a>
-      ))}
-    </p>
-  )
-}
+<nav class="language-switch" aria-label={stringsFor(locale).language}>
+  {
+    choices.map(({ lang, label, slug, current, missing }) => (
+      <a
+        href={pageHref(slug, base)}
+        lang={lang}
+        hreflang={missing ? undefined : lang}
+        rel={current || missing ? undefined : "alternate"}
+        aria-current={current ? "true" : undefined}
+        class={missing && "missing"}
+        title={missing}
+      >
+        {label}
+      </a>
+    ))
+  }
+  <small role="status"></small>
+</nav>
+<script>
+  import "../client/languages"
+</script>
 
 <style is:global>
   .language-switch {
+    float: right;
     display: flex;
-    gap: 0.75rem;
-    margin: 0.25rem 0 1rem;
-    font-size: 0.9rem;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 0 0.75rem;
+    max-width: 60%;
+    margin: 0.1rem 0 0.5rem 1rem;
+    font-size: 0.85rem;
+    & > a[aria-current] {
+      color: var(--dark);
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+    & > .missing {
+      color: var(--tertiary);
+      font-weight: 400;
+      /* without scripts there is nothing to tell */
+      @media (scripting: none) {
+        display: none;
+      }
+    }
+    & > small {
+      flex-basis: 100%;
+      text-align: right;
+      color: var(--tertiary);
+    }
   }
 </style>
