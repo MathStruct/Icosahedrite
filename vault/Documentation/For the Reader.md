@@ -10,7 +10,7 @@ What every site made with icosahedrite offers those who read it.
 | search for a tag | Ctrl+Shift+K, or `#tag` and then words |
 | see what a link leads to | rest the mouse on it; Escape closes it |
 | light or dark | the button; the browser keeps it. At first it is what your system says |
-| only the text | the button for the reader mode |
+| only the text | the buttons at the top of the left and the right column fold them; the browser keeps it |
 | the map of all notes | the button at the small graph, or Ctrl+G |
 | copy a formula or diagram as it was written | select it and copy, or rest the mouse on it and use its button |
 

@@ -1,6 +1,6 @@
 #design
 
-> **Status: proposed (2026-12-29, Claude, built for C32).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-SPEC-001 What a Site Relies On]] §4.2, [[Backlog Done 2026-12]].
+> **Status: accepted (2026-12-29, Daniel; proposed by Claude, built for C32).** Related: [[Q-ADR-0002 Static, small and not bound to Obsidian]], [[Q-SPEC-001 What a Site Relies On]] §4.2, [[Backlog Done 2026-12]].
 
 > Sources: Daniel, 2026-12-29 (translations mirror their articles, a reader selects the language, at least English, German and Chinese, and what is not translated falls back to English); `engine/src/lib/languages.ts`, `engine/src/client/languages.ts`.
 

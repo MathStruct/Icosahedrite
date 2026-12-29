@@ -35,6 +35,10 @@ const wordmark = wordmarkOf(site)
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
+    /* beside the button that folds the column */
+    @media (min-width: 801px) {
+      padding-right: 1.2rem;
+    }
   }
   .site-title {
     display: flex;

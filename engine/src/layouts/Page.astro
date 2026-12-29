@@ -17,6 +17,7 @@ import CopyButtons from "../components/CopyButtons.astro"
 import CopySource from "../components/CopySource.astro"
 import Diagrams from "../components/Diagrams.astro"
 import Explorer from "../components/Explorer.astro"
+import FoldBar from "../components/FoldBar.astro"
 import Footer from "../components/Footer.astro"
 import Graph from "../components/Graph.astro"
 import LanguageSwitch from "../components/LanguageSwitch.astro"
@@ -186,7 +187,8 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     {[...styles].map((href) => <link rel="stylesheet" href={href} />)}
     <script is:inline>
       // as in src/client/choices.ts, before the first paint
-      document.documentElement.toggleAttribute("reader-mode", !!sessionStorage.reader)
+      for (const fold of ["fold-left", "fold-right"])
+        document.documentElement.toggleAttribute(fold, !!localStorage[fold])
       if (localStorage.theme) document.documentElement.setAttribute("saved-theme", localStorage.theme)
     </script>
     {
@@ -222,6 +224,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
     }
     <div class:list={["page", { split: rail, compares: isWide }]}>
       <div class="left sidebar">
+        <FoldBar side="left" locale={locale} />
         <PageTitle />
         <Controls locale={locale} hasPanes={hasPanes} />
         <Explorer slug={place} locale={locale} />
@@ -268,6 +271,7 @@ const hasContent = isNote || slug === "404" || Boolean(note?.rendered?.html)
         }
       </main>
       <div class="right sidebar">
+        {!isWide && <FoldBar side="right" locale={locale} />}
         {rail && <SplitPane locale={locale} />}
         {hasPanes && <Panes locale={locale} hasPage={isNote} />}
         {

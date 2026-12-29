@@ -1,0 +1,52 @@
+---
+/** The button that folds the column beside the page to a strip, and back (`src/client/page.ts`) */
+import { stringsFor } from "../lib/strings"
+
+interface Props {
+  side: "left" | "right"
+  locale: string
+}
+
+const { side, locale } = Astro.props
+const strings = stringsFor(locale)
+const label = side === "left" ? strings.leftBar : strings.rightBar
+---
+
+<button type="button" class="fold-bar" data-action={side} aria-expanded="true" aria-label={label} title={label}></button>
+
+<style is:global>
+  .fold-bar {
+    display: none;
+    @media (min-width: 801px) and (scripting: enabled) {
+      .left > & {
+        display: block;
+      }
+    }
+    @media (min-width: 1200.02px) and (scripting: enabled) {
+      .right > & {
+        display: block;
+        scale: -1 1;
+      }
+      /* the pane beside the page has its own */
+      :root[beside] .right > & {
+        display: none;
+      }
+    }
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    right: 1rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    background: var(--tertiary);
+    cursor: pointer;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='1.5' y='3' width='17' height='14' rx='2'/%3E%3Cpath d='M7 3v14'/%3E%3Cpath d='M3.7 6.5h1.2M3.7 9h1.2' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / 18px no-repeat;
+    &:hover,
+    &:focus-visible {
+      background: var(--dark);
+    }
+  }
+</style>
