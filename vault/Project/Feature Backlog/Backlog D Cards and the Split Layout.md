@@ -6,6 +6,7 @@
 
 > Sources: Daniel, 2026-12-17 (*Icosahedrite: Feature & Architecture Specification (v2)*,
 > section D; row ids follow it, D7 is its comparison route); [[Q-ADR-0002 Static, small and not bound to Obsidian]].
+> Daniel, 2027-01-01 (the two reviews of Icosahedrite).
 
 ## The design the rows implement
 
@@ -47,4 +48,47 @@ A functor $F : \mathcal{C} \to \mathcal{D}$ preserves identities and composition
 - Open configuration: the default right pane per site (per page overridable), the default ratio,
   independently scrolling panes.
 
-No row is open.
+| id | feature | status | needs | priority | cost | why |
+|---|---|---|---|---|---|---|
+| D8 | Let a typed edge name a statement within a page. Carry its id through both passes, backlinks and moves | proposed | — | high | links on the pages concerned | C1 gives a theorem an anchor, but D1 drops the fragment. Two results on one page may have different prerequisites |
+| D9 | Let a collection supply a kind of its own and check its relations once in the index | proposed | D8 | high | none | a dataset or a musical work should need no change to the page shell |
+| D10 | Publish the index as data with stable ids, kinds, locations and outgoing edges in both their written and resolved form | proposed | D8 | high | separate files, none on a visit | Moonkale and other readers need the relation key and its note even when the site changes language |
+| D11 | Resolve links between sites against a small copy of each site's published names at a known revision | proposed | D10 | high | ordinary links only | a theorem in one vault can lead to its proof in another even when the build is offline |
+| D12 | Select, order and group entries from the index at build time. Write a list or table where the author asks for it | proposed | D8 | high | the rows shown, no script | keep a list of open problems or a table of implementations by language up to date |
+| D13 | Suggest a reading order from prerequisites, with a choice of where to stop and a report of cycles | proposed | D12 | medium | links where requested | C8 gives the author's order and F9 orders reviews. A reader starting at one theorem may need a different route |
+| D14 | Show one relation at a time as a hierarchy, a proof or dependency diagram, or a table of evidence | proposed | D12 | medium | HTML or SVG on the chosen page | follow one proof or compare generalizations without opening the whole graph |
+| D15 | Offer a corpus of selected notes and statements as JSON Lines with text, math source, edges, revision and licence | proposed | D10 | low | one download apart from the pages | make a reproducible dataset for training or evaluation without scraping HTML |
+| D16 | Report what needs review when a statement changes and record which revision a reviewer checked | proposed | D8 | high | none | a correction can leave a proof, translation, example or flashcard out of date while every link still works |
+| D17 | Keep a short history of a result by id, with links to the old wording and the revisions that used it | proposed | D8 | medium | a link and a separate history page | show when an assumption fell away or a conjecture was settled, even across a move |
+
+## From a statement to its uses
+
+D8 extends C1, D1 and E4. Try two theorems in one note, each with its own proof and one shared
+definition. A link to either theorem must reach just that theorem from both directions. Keep
+page links valid. Check duplicate ids, missing fragments and a move between files. Decide how
+an id survives the move before promising it to another site.
+
+D9 would let a site name source and target kinds, an inverse, symmetry and where transitivity
+holds. Keep a direct assertion distinct from an inferred one. Unknown types in old notes must
+still read as before. Let collections contribute entries to pass 1 without knowing the layout.
+Try a collection outside mathematics. Keep the index usable without Astro, a server or a database.
+
+D10 keeps the compact, localized `static/graph.json` for drawing. A separate export could give
+Moonkale, Sophia and the learning app the same ids and direct neighbours. For D11 exchange only
+the public names, kinds, titles and addresses needed for links. Pin the manifest and report a
+missing or stale target. Try two sites that link to one another without either build fetching
+the other live. D15 needs an explicit choice of redistributable material. Leave drafts and
+unlicensed inclusions out.
+
+## What to derive at build time
+
+D12 could list theorems with no proof or put theory, Lean, Julia, Rust and tests in columns.
+Distinguish no entry from a failed test. Limit the rows or split long tables across pages.
+For D13 walk only the prerequisites of the starting point, count a shared one once and show a
+cycle to the author. Storing all reachable pairs can take quadratic space even for a chain.
+D14 can use the same selection for an implementation map or a timeline with dates from D17.
+
+D16 could compare hashes of the statement and its assumptions with those last reviewed along
+each dependency. Show the path to the change, distinguish direct from indirect uses and stop
+at cycles. A change asks for review, it does not disprove anything. D17 could start with
+author-written changes linked to commits. Keep old texts off the current page.
