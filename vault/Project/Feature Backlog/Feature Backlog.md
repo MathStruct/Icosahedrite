@@ -7,6 +7,7 @@
 > dependency graph and the proposed order. Priorities are proposals until Daniel sets them.
 
 > Sources: original to this repository; [[Q-ADR-0003 Rebuild the engine on Astro]], [[Q-SPEC-001 What a Site Relies On]], [[QP-001 Every page downloads every feature]]; Daniel, 2026-12-17 (*Icosahedrite: Feature & Architecture Specification (v2)*, sections C–E and the phases).
+> Daniel, 2027-01-01 (the two reviews of Icosahedrite).
 
 Status: *planned* (specified or asked for, not started), *proposed* (an idea with a reason, no
 specification), *partial*, *done*. Priority: **high**, **medium**, **low**.
@@ -43,6 +44,23 @@ below, mark it done there or remove it.
 G4 is put off. G5 and C29 (2026-12-28) needed nothing open.
 
 E12 (2026-12-28) can start; E13 waits for the first `.sph` files, Moonkale's B-121 ([[Backlog E Code and Markdown]]).
+
+## The two reviews of 2027-01-01
+
+These are proposals. The earlier phases below keep their original scope.
+
+- [[Backlog A Astro Rebuild]] has the checks across sites (A17), then tags (A18). The checkout name (A19) can change independently.
+- [[Backlog D Cards and the Split Layout]] has shared tests (D18) before reference resolution (D19). Statements (D8) can start independently. D9, D10, D12, D16 and D17 build on it. D10 supplies D11 and D15. D12 supplies D13 and D14.
+- [[Backlog E Code and Markdown]] can start E15 to E17 now. E18 and E20 need D8 and E15. E19 needs D8.
+- [[Backlog C Site Improvements]] has notation (C34, after D8), ways to read a page (C35) and measurements (C36) before trying C37 and C38.
+
+Start the integration with [Moonkale PR #193](https://github.com/MathStruct/Moonkale/pull/193)
+at D18 and WP-86. Use the same Lenticulum example for D19 and WP-87, then for D8 and E15.
+[[Backlog D Cards and the Split Layout]] maps the remaining work on both sides.
+Use D12 to show where evidence is missing. A17 and C36 can run independently. The costs are expectations with
+each feature enabled. A separate export takes space on the host but costs a reader nothing
+until requested. Check that an ordinary page on a site that leaves the feature off gains no
+requests, scripts or styles.
 
 ## Proposed order
 
