@@ -50,12 +50,14 @@ E12 (2026-12-28) can start; E13 waits for the first `.sph` files, Moonkale's B-1
 These are proposals. The earlier phases below keep their original scope.
 
 - [[Backlog A Astro Rebuild]] has the checks across sites (A17), then tags (A18). The checkout name (A19) can change independently.
-- [[Backlog D Cards and the Split Layout]] starts with statements (D8). D9, D10, D12, D16 and D17 build on it. D10 supplies D11 and D15. D12 supplies D13 and D14.
+- [[Backlog D Cards and the Split Layout]] has shared tests (D18) before reference resolution (D19). Statements (D8) can start independently. D9, D10, D12, D16 and D17 build on it. D10 supplies D11 and D15. D12 supplies D13 and D14.
 - [[Backlog E Code and Markdown]] can start E15 to E17 now. E18 and E20 need D8 and E15. E19 needs D8.
 - [[Backlog C Site Improvements]] has notation (C34, after D8), ways to read a page (C35) and measurements (C36) before trying C37 and C38.
 
-Try D8 and E15 together on one theorem with two possible declarations. Then use D12 to show
-where evidence is missing. A17 and C36 can run independently. The costs are expectations with
+Start the integration with [Moonkale PR #193](https://github.com/MathStruct/Moonkale/pull/193)
+at D18 and WP-86. Use the same Lenticulum example for D19 and WP-87, then for D8 and E15.
+[[Backlog D Cards and the Split Layout]] maps the remaining work on both sides.
+Use D12 to show where evidence is missing. A17 and C36 can run independently. The costs are expectations with
 each feature enabled. A separate export takes space on the host but costs a reader nothing
 until requested. Check that an ordinary page on a site that leaves the feature off gains no
 requests, scripts or styles.

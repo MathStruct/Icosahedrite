@@ -6,7 +6,9 @@
 
 > Sources: Daniel, 2026-12-17 (*Icosahedrite: Feature & Architecture Specification (v2)*,
 > section D; row ids follow it, D7 is its comparison route); [[Q-ADR-0002 Static, small and not bound to Obsidian]].
-> Daniel, 2027-01-01 (the two reviews of Icosahedrite).
+> Daniel, 2027-01-01 (the two reviews and integration with Moonkale).
+> [Moonkale PR #193](https://github.com/MathStruct/Moonkale/pull/193), WP-86 to WP-97.
+> Code: `engine/src/lib/path.ts` (`transformLink`), `edges.ts`, `formalizations.ts` and `graph.ts` in the same folder.
 
 ## The design the rows implement
 
@@ -60,6 +62,62 @@ A functor $F : \mathcal{C} \to \mathcal{D}$ preserves identities and composition
 | D15 | Offer a corpus of selected notes and statements as JSON Lines with text, math source, edges, revision and licence | proposed | D10 | low | one download apart from the pages | make a reproducible dataset for training or evaluation without scraping HTML |
 | D16 | Report what needs review when a statement changes and record which revision a reviewer checked | proposed | D8 | high | none | a correction can leave a proof, translation, example or flashcard out of date while every link still works |
 | D17 | Keep a short history of a result by id, with links to the old wording and the revisions that used it | proposed | D8 | medium | a link and a separate history page | show when an assumption fell away or a conjecture was settled, even across a move |
+| D18 | Check the publisher and Moonkale against the same examples and hand-written answers (WP-86) | proposed | — | high | none, tests only | two programs can agree on the wrong target |
+| D19 | Resolve each reference once for a published project and carry the answer through links, diagnostics, typed edges and backlinks (WP-87) | proposed | D18 | high | build time only, ordinary links as before | a link followed in the editor should reach the same object on the site |
+
+## Agreeing with Moonkale
+
+**D18.** Start with [WP-86's Lenticulum example](https://github.com/MathStruct/Moonkale/blob/497c16c0566a35c798325028ec9673dc7cee1ec4/markdown/Backlog/Backlog%20Website%20and%20Reviews.md).
+Use one versioned set of inputs and expected answers. Moonkale supplies the comparison command.
+Icosahedrite supplies a test command that reads the same directory and reports what its build
+actually resolved. Pin the fixture revision in both repositories. Each suite must also run
+offline on its own. No checkout of a moving branch and no test data shipped to readers.
+
+1. Put two statements on one page. Give one a formalization row for Lean's
+   `hasFDerivAt_loss` with its extra assumption. Include a Julia implementation, an alias,
+   a link back, a link within the page, duplicate page names and a missing fragment.
+2. Compare each occurrence by source path and span before merging repeated edges. Check the
+   written reference, relation, outcome, target id and fragment or candidate ids. Check the
+   emitted URL and reverse link against that answer. Ignore translated labels, array positions
+   and drawing order. Keep the two statements distinct even when their page is the same.
+3. Run each implementation against the expected answers. Deliberately change a target and
+   require a failure naming the file, span, expected and actual answers. List unsupported
+   cases explicitly. Promote each to a required test with D19, D8 or E15 as it lands.
+
+**D19.** From `Algebra/Theorem.md`, try the short name `Definition` with both
+`Definition.md` and `Algebra/Definition.md` present. Today `transformLink` falls back to a
+path from the vault root for a non-unique name. Moonkale's editor prefers the same directory
+and its index prefers the shortest path. Record this disagreement before changing any rule.
+
+For the shared subset, propose the following cases for review against
+[[Q-SPEC-001 What a Site Relies On]] §3 and §4.5–6. Keep existing sites' resolution until a change is
+agreed and tested. Moonkale's ordinary folders can keep their own conventions.
+
+- An explicit path or site qualifier constrains the search. A unique short name resolves.
+  In the duplicate example report both candidates and offer a qualified spelling. Never
+  silently substitute a different site, page or declaration when an explicit target fails.
+- An alias changes the label only. Resolve a fragment on the selected page, including the
+  current page. Distinguish a missing page, a missing anchor and a duplicate id. A page
+  match alone cannot establish a statement link. Keep the existing missing-anchor warning and page link.
+- Distinguish a confirmed target, a heuristic suggestion, ambiguity, a missing target and a
+  stale external revision. Report the source span and the available choices. Only a confirmed
+  target supplies a definite reverse edge. Test that a rename only changes references to it.
+
+WP-88 owns editor latency. For the publisher, reuse the build index and compare build time
+and peak memory on the same 100,000-file fixture with 100 references, including one beyond
+the current 20,000-file lookup limit. These are proposed test sizes. Check that the ordinary page
+gains no requests or scripts and that the browser never needs the full resolution index.
+
+## How the remaining work fits together
+
+| Moonkale | Icosahedrite | check on the shared example |
+|---|---|---|
+| WP-89, WP-90 | D8, D9, D10, E15 | Moving a statement preserves its id. Changing assumptions changes its revision. Keep location and content separate from identity. Compare typed edges, card ids, code targets and both directions of the formalization row. |
+| WP-25, WP-91 | D10, D11 | Pin the public manifest by site and revision. With two offline snapshots follow a Wiki link to a Lenticulum proof. A stale snapshot identifies the site and revision even if a local namesake exists. |
+| WP-92, WP-93, WP-94 | E18, D16, D17, E20 | Distinguish a narrower proof, missing evidence and a failed test. Change an assumption and compare which dependants need review. A move alone leaves evidence current. |
+| WP-95 | C34 | The same letter in two sections leads to the right definition in each. |
+| WP-96 | E19 | Publish selected successful and failed runs. Identify missing metadata and exclude private paths and secrets. Keep large artifacts separate. |
+| WP-97 | E17, E18 | The publisher records Lean output and its inputs. Changing imports or toolchain makes it stale in both views. Reading a page or opening the vault never runs Lean. |
 
 ## From a statement to its uses
 
